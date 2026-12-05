@@ -42,6 +42,31 @@ for n in FROM_REPO:
     if rows(a) > 0:
         if safe_copy(a, b, n): print("  repo -> local  %-32s %d rows" % (n, rows(b)))
 
+
+import re as _re
+def iso_fix_inbox(path):
+    """The sensor inbox has twice (12-02, 12-04 2026) come back with older rows'
+    dates as M/D/YY and times without leading zeros - an iCloud/stale-copy
+    rewrite, not the Shortcut's own format. Normalise the REPO copy in place and
+    report how many rows were repaired. Never touches the local iCloud file."""
+    out, fixed = [], 0
+    for i, ln in enumerate(open(path).read().split("\n")):
+        if i == 0 or not ln.strip():
+            if ln.strip() and not ln.strip(",").strip() == "": out.append(ln)
+            continue
+        if not ln.strip(","): continue
+        f = ln.split(",")
+        m = _re.fullmatch(r"(\d{1,2})/(\d{1,2})/(\d{2,4})", f[0])
+        if m:
+            mo, dd, yy = m.groups(); yy = int(yy); yy += 2000 if yy < 100 else 0
+            f[0] = "%04d-%02d-%02d" % (yy, int(mo), int(dd)); fixed += 1
+        m = _re.fullmatch(r"(\d{1,2}):(\d{2})", f[1])
+        if m: f[1] = "%02d:%s" % (int(m.group(1)), m.group(2))
+        out.append(",".join(f))
+    if fixed:
+        open(path, "w").write("\n".join(out) + "\n")
+        print("  ! %s: %d rows had M/D/YY dates (stale iCloud rewrite) - normalised in repo copy" % (os.path.basename(path), fixed))
+
 for n in TO_REPO:
     a, b = os.path.join(L, n), os.path.join(R, n)
     ra, rb = rows(a), rows(b)
@@ -54,6 +79,8 @@ for n in TO_REPO:
     gained = ra - rb
     if safe_copy(a, b, n):
         print("  local -> repo  %-32s %d rows%s" % (n, ra, "  (+%d new)" % gained if gained else ""))
+        if n == "home_sensors_inbox.csv":
+            iso_fix_inbox(b)
 
 if locked:
     print("\n*** iCloud LOCKED these files - skipped this run, retry later: ***")
