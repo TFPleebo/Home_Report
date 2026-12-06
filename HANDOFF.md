@@ -124,7 +124,10 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 
 ## 9. Open items / to-do
 
-- [ ] **Fix the sensor-file forking** (Append to Text File; one automation device; optionally the GitHub-ingest Action).
+- [ ] **Fix the sensor-file forking** — *parked 12-06 by Lee for when he has time to focus.* Steps, in order:
+  1. Change the Home Temp Report save step to **"Append to Text File"** (Make New Line on). ~5 min, biggest win.
+  2. Run the scheduled reports from **one device only**.
+  3. *Optional:* GitHub ingest, so new readings reach the repo without the Mac. Lee creates a fine-grained token (Home_Report only, Contents read/write) and adds one "Get Contents of URL" step to the Shortcut; Claude writes the Action (dedupe on the **whole row**, one run at a time) and changes `sync_local.py` to merge rows both ways.
 - [ ] Plug the heat lamp back into the WeMo before the first hard freeze; consider a 4 AM lamp check or forecast-Low condition.
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
 - [ ] Yardstick sensor further into the crawl; leak sensor at the grate; 38–40 °F crawl alert.
