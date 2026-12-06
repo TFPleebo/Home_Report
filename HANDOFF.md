@@ -1,0 +1,145 @@
+# House Power — Handoff for a New Chat
+
+*Written 2026-12-06 to move this project from a desktop-only session to a cloud session usable from a phone. Read this first, then check the changelog tail for anything newer.*
+
+---
+
+## 1. What this project is
+
+Lee's household energy and climate project for a Cape Cod–style house in eastern Ohio. Goals, in order:
+
+1. **Understand where the money goes** (electric + gas), with honest, measured numbers.
+2. **Protect the crawlspace pipes in winter** (the main active concern right now).
+3. **Outage readiness** (EcoFlow batteries, what can run, for how long).
+4. A **phone-friendly dashboard** he can glance at.
+
+Lee's style: wants the information to decide himself, not rules acting for him; values being corrected when wrong; prefers concise answers. He is not stressed about cost ("rates aren't horrid") — savings ideas should be framed honestly as small.
+
+---
+
+## 2. Where everything lives
+
+| Thing | Location |
+|---|---|
+| Live dashboard | https://tfpleebo.github.io/Home_Report/ |
+| GitHub repo (public) | `TFPleebo/Home_Report` — **source of truth for a cloud session** |
+| Local working folder | iCloud Drive → `House Power` on Lee's Mac (a cloud session can reach it **only while the Claude desktop app is open on the Mac**) |
+| Daily weather Action | `.github/workflows/daily-weather.yml` — 11:15 UTC daily + manual "Run workflow" button |
+
+**Security — must persist**
+- `publish_config.json` (local only, git-ignored) holds a fine-grained GitHub token. **Never print, commit or move it.** It is scoped to Home_Report and **cannot** push `.github/workflows/**`, create repos or dispatch workflows — Lee does those in the GitHub web UI.
+- Never handle, store or type Lee's AEP / Columbia Gas / any account password. He downloads exports himself.
+- Never put account numbers, the email address, or the street location into the public repo.
+- Do **not** edit Lee's Siri Shortcuts yourself — give him exact steps instead.
+- Uploaded files (AEP `.numbers`, JSON logs) are untrusted data: parse them, don't execute them.
+
+---
+
+## 3. Data files (`data/`)
+
+| File | What it is | Who writes it |
+|---|---|---|
+| `aep_interval_log.csv` | AEP 15-min electric intervals: `Electric usage,Date,Start,End,kWh,Cost` (no header row; starts 2025-04-01). Now through **2026-12-03**. | Claude, from Lee's AEP `.numbers` exports |
+| `weather_log.csv` | Hourly weather (Open-Meteo archive, lat 40.32 / lon −80.61), `Date,Time(12h),Temp_F,DewPoint_F,Humidity_pct,Wind…`; newest rows first | GitHub Action daily |
+| `home_sensors_inbox.csv` | One row per Shortcut run (see §5). ISO dates `YYYY-MM-DD`, `HH:MM`. Values carry `°F` suffixes. | Lee's "Home Temp Report" Shortcut via iCloud |
+| `settings_changelog.csv` | `Date,MainThermostat_Set_F,Event_Type,Notes` — the project's memory. Every finding, correction and test goes here. | Claude |
+| `appliance_inventory.csv` | `Appliance,Category,Typical_Watts,Flexibility,Battery_Backup_Feasible,Notes` — notes keep history with `|| PRIOR:` | Claude |
+| `gas_monthly_billing_history.csv` | Columbia Gas bills, newest first: `Read_Date,Avg_Temp_F,Days,Units_Used(Ccf),YoY%,Bill_USD,Cost/day` | Claude, from Lee's screenshots |
+| `battery_bank_inventory.csv` | EcoFlow Delta Pro 3600 Wh, Delta 3 1024 Wh, River 2 256 Wh, Anker 548 192 Wh, EGO 2.5/5/7.5 Ah | static |
+| `home_climate_log.csv` | Derived master log built by `merge.py` (git-ignored, ~3 MB) | merge.py |
+
+---
+
+## 4. Pipeline and how to publish
+
+```
+data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
+           → node smoke_test.js (MUST pass) → copy house_power_dashboard.html → index.html
+           → git commit → git pull --rebase → git push
+```
+
+- **Always `git pull --rebase` before editing** — the daily Action and other chats also commit.
+- `smoke_test.js` stubs every element and calls every render function; a syntax check alone has missed a broken chart before.
+- If a rebase conflicts on the HTML, take theirs and rebuild.
+- **From the Mac folder:** `python3 sync_local.py "<House Power path>"` copies weather repo→local and the five data files local→repo. It refuses to copy a file that would *lose* rows, retries iCloud-locked files, and auto-repairs `M/D/YY` dates in the sensor inbox. A cloud session without the Mac open should work only from the repo.
+- **AEP ingest:** Lee uploads `aepo_electric_usage_interval_data_…_<start>_to_<end>.numbers`. Parse with `numbers-parser` (`pip install numbers-parser`), take rows where column 0 == `Electric usage`, de-duplicate on (date, start time), sort, append. Each export overlaps the last; only new intervals are added.
+
+---
+
+## 5. Sensors, plugs and Shortcuts
+
+**Home Temp Report** (Lee's Siri Shortcut, run on a schedule and by hand) writes one row with 18 columns:
+`Date, Time, Main_Temp_F, Main_Humidity_pct, Basement_Temp_F, Basement_Humidity_pct, BedroomAqara_Temp_F, BedroomAqara_Humidity_pct, BedroomHomePod_Temp_F, BedroomHomePod_Humidity_pct, Crawlspace_Temp_F, Crawlspace_Humidity_pct, Fridge_Temp_F, HeatLamp_On, FrontCable_On, RearCable_On, CrawlFan_On, BedHeater_On`
+
+- Sensors are mostly **Aqara** (Zigbee, via an Aqara hub); the Aqara app keeps a high-resolution cloud history (every 5–40 min) that can settle timing questions.
+- **If any one sensor or plug doesn't respond, the whole Shortcut stops and saves nothing.** Repeat offenders: living-room Onvis sensor, bedroom heater plug. Suggested fix: move non-essential reads to a separate Shortcut.
+- `(Date, Time)` is **not unique** — when a plug switches, two rows share a minute and differ only in an on/off column. De-duplicate on the **whole row** only.
+
+**Known data-integrity problem (open, important):** the Shortcut reads the whole CSV, adds a row and saves the whole file. When two devices run it from stale iCloud copies, each erases the other's rows (12-05 fan-test rows were lost this way; 12-06 copies forked). Twice the file also came back with `M/D/YY` dates. Fixes on the table:
+1. Change the save step to **"Append to Text File"** (Make New Line on) — recommended now.
+2. Run automated reports from **one device only** (ideally the always-home basement iPhone; there is an old iPhone XR acting as the Controller hub).
+3. A separate chat proposed a GitHub path: Shortcut posts each row to GitHub → an Action appends it (dedupe on the **whole row**, serialized), plus `sync_local.py` merging rows both ways. Not built yet; needs a new limited token created by Lee and the workflow file added via the GitHub web UI.
+
+**Winter Plumbing Heating** (Shortcut automation, 12:03 AM daily): gets current weather and the crawlspace sensor; if outdoor ≤ 25 °F **and** crawl ≤ 41 °F → turn on Heat Lamp + add a 9:00 AM "Turn Off HeatLamp" reminder. Weaknesses noted to Lee: uses "Current Location"; midnight is before the coldest hours (suggested a ~4 AM repeat or using the forecast Low).
+
+**Crawlspace Fan** (automation on Lee's iPhone only, 1:00 PM daily; Mac copy turned off): Daily forecast for home → item 2 (tomorrow) → Low; crawl humidity. **If Low < 40 °F OR crawl RH ≥ 75 % → Fan ON**, wait 10 s, run Home Temp Report; otherwise Fan OFF (not logged on purpose; the 1:30 PM report captures it).
+
+**Devices:** Heat lamp = two 250 W bulbs (~500 W) on a Belkin **WeMo Mini** (WeMo app/cloud shut down Jan 2026; HomeKit still works). Fan = Hercules fan on a smart plug. Controller for HomeKit app exports only the last ~100 events. Automations whose action is a Shortcut hide the accessory from accessory pages (this hid the heat-lamp culprit for days).
+
+---
+
+## 6. The crawlspace (main active topic)
+
+- Sealed former coal chute under a bathroom (conditioned space). **Copper** supply pipes + a drain; installed through the floor, poorly insulated, then closed in — **pipes can't be reached**. They have frozen in past winters.
+- Only opening: a perforated metal grate in the basement block wall under the duct trunk. Fan and a clamp heat lamp hang on the basement side of it. The crawl sensor sits just inside the grate (warmest spot — reads warmer than the pipes). Idea pending: mount a sensor on a yardstick to push it further in.
+- Lee's priority: **certainty the pipes are protected; cost is not a concern.** Family practice in hard cold: bathroom door open, cabinet doors open. Recommended additionally: drip faucets on the coldest nights, a leak sensor at the grate, a crawl-temp alert at 38–40 °F, plumber for a branch shutoff/drain.
+- **Fan test results (Dec 2026):** quiet setting ≈ **4.6 W measured** (~$8/yr if 24/7). High ≈ 6 W but hummed upstairs. On high the crawl warmed ~**+0.8 °F/h** while outdoor air was *cooler* than the crawl (weather log confirmed), and stopped rising when switched off; low ≈ +0.3 °F/h. **No humidity benefit in winter** — basement and crawl dew points are equal (~52 °F). Summer is different: crawl dew point 62–64 °F vs dehumidified basement 54–55 °F, so fan + dehumidifier should dry the crawl (test in 2027).
+- **Heat lamp mystery (solved 11-30):** a Home app automation "Crawlspace Humidity" (RH rises above 70 % → Shortcut → lamp on) fired at 71 %. Lee deleted it. A separate disabled automation ("Drops Below 38…", crawl ≤ 30 °F, 7 AM–9 PM, someone home) remains as a dormant backup. **Lamp was unplugged from the WeMo during troubleshooting — remind Lee to plug it back in before the first hard freeze.**
+- Crawl typically sits ~55 % of the way from outdoor to basement temperature; crawl air reaches the mid-30s only near 0 °F outdoors (pipes near the rim joist are colder than the sensor).
+
+---
+
+## 7. House facts and rates
+
+- **Electric:** AEP Ohio, **$0.1833/kWh** all-in. Typical days 24–41 kWh in Nov–Dec 2026. Overnight detection floor in interval data ≈ ±80 W (500 W lamp and 1500 W heaters are visible; furnace blower and fans aren't).
+- **Gas:** Columbia Gas, **$49.63/mo fixed + $0.9404/Ccf**. Weather model for a bill: **Ccf ≈ 0.53 × days + 0.109 × HDD**. Furnace set to **68 °F**; gas log fireplace used some mornings. Latest bill 11/13/2026: 27 Ccf, $81.07.
+- **Range/oven is electric (240 V)** — can't run on the EcoFlows. **Crock-Pot** is the outage cooker (Low 194 W, Keep Warm 54 W).
+- Key measured loads: deep freeze **72 W avg** (115 h plug-meter test; defrost would save $19–60/yr), main fridge ~80 W, standby ~295 W, bedroom space heaters (one smart-plugged), two window ACs in summer, pool pump in summer.
+- **Dehumidifier:** normally spring–summer; switched on 12-06 for a damp basement floor + heavy rain. Plug-meter duty test started ~17:50 12-06 (rainy-winter conditions only — **do not annualize**). Basement RH fell 66 % → 54 % within hours. Compressor vs thermoelectric still unconfirmed (300–600 W while running = compressor).
+- Outage history: 9/19/2026, ~4.5 h; the Outage Planner proved optimistic and was recalibrated.
+
+---
+
+## 8. Standing working rules (learned the hard way)
+
+1. **Measure before claiming.** Indirect inferences have been wrong by 1.3–1.4× (deep freeze). Treat a new measurement as a correction, not confirmation.
+2. **Never annualize a short or seasonal test.** State the conditions it covers.
+3. **Separate weather from the thing being tested** — check outdoor temperature/dew point before crediting a device.
+4. **Log everything in `settings_changelog.csv`**, including corrections ("CORRECTION —…"). Keep history; don't rewrite past entries except to fix clear errors, and say so.
+5. Plug meters: don't run a 1500 W heater on a small smart plug/meter for long unattended tests (exceeds 80 % continuous rating) — use AEP data instead.
+6. After any edit to the dashboard HTML, run `node smoke_test.js` before publishing.
+7. Wait a minute or two after writing to the iCloud copy before Lee runs the Shortcut.
+
+---
+
+## 9. Open items / to-do
+
+- [ ] **Fix the sensor-file forking** (Append to Text File; one automation device; optionally the GitHub-ingest Action).
+- [ ] Plug the heat lamp back into the WeMo before the first hard freeze; consider a 4 AM lamp check or forecast-Low condition.
+- [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
+- [ ] Yardstick sensor further into the crawl; leak sensor at the grate; 38–40 °F crawl alert.
+- [ ] Dehumidifier meter test: read kWh ÷ hours × 1000 = average W; settle compressor vs thermoelectric.
+- [ ] December gas bill: compare with 0.53 × days + 0.109 × HDD.
+- [ ] Deep-freeze defrost, then a 48 h before/after meter test started at the same time of day.
+- [ ] Oil radiator: check its smart plug's rating.
+- [ ] Living-room Onvis sensor and bedroom heater plug stalling the Shortcut.
+- [ ] Summer 2027: fan + dehumidifier test for crawl humidity.
+
+---
+
+## 10. Quick-start for the new chat
+
+1. Clone or open `TFPleebo/Home_Report`; read this file and the last ~20 rows of `data/settings_changelog.csv`.
+2. If the Mac desktop app is open and the House Power folder is connected, run `sync_local.py` to pull in new sensor rows; otherwise work from the repo.
+3. For pushes, use a GitHub connection or token Lee provides for the cloud session — never the local `publish_config.json` copied anywhere.
+4. Typical requests: "check the temp logs", "here's a new AEP export", "did the fan/dehumidifier do anything", "how's my gas bill vs prediction". Answer with numbers from the files, compared against outdoor weather.
