@@ -94,7 +94,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - Only opening: a perforated metal grate in the basement block wall under the duct trunk. Fan and a clamp heat lamp hang on the basement side of it. The crawl sensor sits just inside the grate (warmest spot — reads warmer than the pipes). Idea pending: mount a sensor on a yardstick to push it further in.
 - Lee's priority: **certainty the pipes are protected; cost is not a concern.** Family practice in hard cold: bathroom door open, cabinet doors open. Recommended additionally: drip faucets on the coldest nights, a leak sensor at the grate, a crawl-temp alert at 38–40 °F, plumber for a branch shutoff/drain.
 - **Fan test results (Dec 2026):** quiet setting ≈ **4.6 W measured** (~$8/yr if 24/7). High ≈ 6 W but hummed upstairs. On high the crawl warmed ~**+0.8 °F/h** while outdoor air was *cooler* than the crawl (weather log confirmed), and stopped rising when switched off; low ≈ +0.3 °F/h. **No humidity benefit in winter** — basement and crawl dew points are equal (~52 °F). Summer is different: crawl dew point 62–64 °F vs dehumidified basement 54–55 °F, so fan + dehumidifier should dry the crawl (test in 2027).
-- **Heat lamp mystery (solved 11-30):** a Home app automation "Crawlspace Humidity" (RH rises above 70 % → Shortcut → lamp on) fired at 71 %. Lee deleted it. A separate disabled automation ("Drops Below 38…", crawl ≤ 30 °F, 7 AM–9 PM, someone home) remains as a dormant backup. **Lamp was unplugged from the WeMo during troubleshooting — remind Lee to plug it back in before the first hard freeze.**
+- **Heat lamp mystery (solved 11-30):** a Home app automation "Crawlspace Humidity" (RH rises above 70 % → Shortcut → lamp on) fired at 71 %. Lee deleted it. The backup automation ("Drops Below 38…", crawl ≤ 30 °F) was deleted 12-06; Lee may rebuild it. The lamp is plugged back into the WeMo (12-06).
 - Crawl typically sits ~55 % of the way from outdoor to basement temperature; crawl air reaches the mid-30s only near 0 °F outdoors (pipes near the rim joist are colder than the sensor).
 
 ---
@@ -128,9 +128,10 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
   1. Change the Home Temp Report save step to **"Append to Text File"** (Make New Line on). ~5 min, biggest win.
   2. Run the scheduled reports from **one device only**.
   3. *Optional:* GitHub ingest, so new readings reach the repo without the Mac. Lee creates a fine-grained token (Home_Report only, Contents read/write) and adds one "Get Contents of URL" step to the Shortcut; Claude writes the Action (dedupe on the **whole row**, one run at a time) and changes `sync_local.py` to merge rows both ways.
-- [ ] Plug the heat lamp back into the WeMo before the first hard freeze; consider a 4 AM lamp check or forecast-Low condition. (Unconfirmed as of 12-06; HeatLamp_On only shows the plug's state, not whether the bulbs are connected.)
-- [ ] Confirm which devices run Home Temp Report on a schedule, and at what times. The 12-06 fork shows at least two devices were saving the file.
-- [ ] Confirm the "Drops Below 38" backup automation is still disabled (turned off 11-30).
+- [x] Heat lamp plugged back into the WeMo (confirmed by Lee 12-06).
+- [ ] Consider a 4 AM lamp check or a forecast-Low condition for Winter Plumbing Heating.
+- [ ] Confirm which device(s) run the Home Temp Report schedule. Times, from Lee's 12-06 screenshot: 6:00, 7:30, 9:00, 11:00 AM; 12:58, 1:30, 3:15, 5:00, 6:02, 7:00, 9:00, 11:01 PM; 3:01, 4:30 AM (14/day). Plus the 1 PM fan automation's extra run on the iPhone. The 12-06 fork shows at least two devices were saving the file.
+- [x] "Drops Below 38" backup automation: Lee DELETED it 12-06 (it had been disabled since 11-30). He may rebuild it later. The heat lamp's only automation is now Winter Plumbing Heating.
 - [ ] Fridge sensor: "Not working" at 06:24 12-06, then a bad 61.9F reading at 07:30, normal since. It was flaky in Nov and fresh batteries fixed it. Watch for a repeat.
 - Note: Lee's phone reading from 17:09 12-06 never reached the Mac or GitHub. It only appears if the phone's iCloud copy syncs back.
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
