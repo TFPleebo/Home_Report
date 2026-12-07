@@ -213,7 +213,7 @@ def refit_model(daily):
     return best
 
 
-def build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas):
+def build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas, extra_lines=()):
     # Per-5°F-bin day counts (bins start at -10°F, 22 bins to 100°F)
     counts = [0] * 22
     for _, t, _, _ in daily:
@@ -304,6 +304,7 @@ def build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt
         "// Last real reading per indoor sensor — a display of latest known values, not a prediction.",
         f"const ROOM_SNAPSHOT = {js(rooms)};",
         f"const ROOM_SNAPSHOT_AS_OF = {js(last_sensor_dt or 'unknown')};",
+        *extra_lines,
         END,
     ]
     return "\n".join(lines)
@@ -320,7 +321,12 @@ def main():
     settings = read_settings()
     gas_by_month, last_gas = read_gas()
 
-    block = build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas)
+    # Ahead tab: night history, recent readings, crawlspace formula, graded predictions.
+    import ahead_data
+    extra, pred_status = ahead_data.build(daily, refit_model(daily))
+    print("  predictions: " + pred_status)
+
+    block = build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas, extra)
 
     html = DASHBOARD.read_text()
     pat = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)

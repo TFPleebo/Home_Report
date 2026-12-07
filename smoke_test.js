@@ -54,7 +54,7 @@ global.fetch = () => new Promise(() => {});   // never resolves - not testing ne
 // Functions that need a real user gesture, real network, or arguments.
 // These are exercised by hand, not here.
 const SKIP = new Set([
-  'loadCurrentWeather', 'toggleNote', 'togglePerfNote', 'showTab', 'setTemp',
+  'loadCurrentWeather', 'loadAheadWeather', 'toggleNote', 'togglePerfNote', 'showTab', 'setTemp',
   'shiftRecent', 'selectRecentDay', 'selectMonthlyAccuracy', 'applyOutagePreset',
   'addCustomBattery', 'addCustomAppliance', 'removeCustomBattery', 'removeCustomAppliance',
   'setChecked', 'setStation', 'appendApplianceOption', 'makeBatteryRowEl',

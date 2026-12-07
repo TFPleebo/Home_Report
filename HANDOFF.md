@@ -50,6 +50,18 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 
 ---
 
+## 3b. Dashboard "Ahead" tab (added 12-07)
+
+First tab of the dashboard, built by `ahead_data.py` (called from `update_dashboard_data.py`):
+- **Outlook**: tonight's headline, a pipe-margin bar (outdoor low · predicted crawl low · basement vs the 40°F line) and status chips. Each item shows only when it matters (rules in `AH_SHOW` in the page).
+- **Tomorrow's Call**: outdoor low, crawl low, kWh. The GitHub Action locks in tomorrow's call each morning in `predictions/predictions.csv` (only when `GITHUB_ACTIONS=true`; never rewritten). The page grades each call once actuals arrive. The crawl formula is fit only on no-fan/no-lamp days (refit every build; leave-one-out miss ~1.5°F), so on fan nights the gap = the fan's effect.
+- **Weather Twin**: closest past days to tomorrow's forecast (low/high/dew point, same season). Lamp tile only for days since lamp logging began (2026-11-09).
+- **Outage Drill** (first card on the Outage tab): 24 h no-power simulation from the latest readings + hourly forecast, using measured cooling rates (`DRILL` constants in the page, each with its source).
+- Forecast: the page fetches Open-Meteo live; each build also saves `FORECAST_SNAPSHOT` (Open-Meteo, falling back to the National Weather Service: KHLG observations + hourly forecast) for when the live fetch fails.
+- `predictions/` sits outside `data/` on purpose: `publish_dashboard.py` replaces `data/` wholesale from the Mac.
+
+**Mac caution:** `publish_dashboard.py` copies the Mac's own `house_power_dashboard.html`, `update_dashboard_data.py` and `smoke_test.js` over GitHub's. Until the Mac folder has the new versions (plus `ahead_data.py`), a Mac publish would remove the Ahead tab. Copy them from GitHub to the Mac before any Mac publish.
+
 ## 4. Pipeline and how to publish
 
 ```
@@ -128,6 +140,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
   1. Change the Home Temp Report save step to **"Append to Text File"** (Make New Line on). ~5 min, biggest win.
   2. Run the scheduled reports from **one device only**.
   3. *Optional:* GitHub ingest, so new readings reach the repo without the Mac. Lee creates a fine-grained token (Home_Report only, Contents read/write) and adds one "Get Contents of URL" step to the Shortcut; Claude writes the Action (dedupe on the **whole row**, one run at a time) and changes `sync_local.py` to merge rows both ways.
+- [ ] **Copy the new dashboard files to the Mac** (`ahead_data.py`, `update_dashboard_data.py`, `house_power_dashboard.html`, `smoke_test.js`) next time it's online, before any Mac publish.
 - [x] Heat lamp plugged back into the WeMo (confirmed by Lee 12-06).
 - [ ] Consider a 4 AM lamp check or a forecast-Low condition for Winter Plumbing Heating.
 - [x] Home Temp Report schedule does NOT run on the Mac: all of the Mac's time automations for it are turned off (screenshot 12-06). The schedule runs on **Lee's own iPhone**. Still to check: the old basement iPhone XR (same iCloud account) may have its own Home Temp Report or fan automations — look in its Shortcuts → Automation tab. The Mac rows on 12-06 were manual runs while Lee was at the computer, and those manual runs from a stale iCloud copy are the likely cause of the 12-06 fork. Times: 6:00, 7:30, 9:00, 11:00 AM; 12:58, 1:30, 3:15, 5:00, 6:02, 7:00, 9:00, 11:01 PM; 3:01, 4:30 AM (14/day). Plus the 1 PM fan automation's extra run on the iPhone. The 12-06 fork shows at least two devices were saving the file.
