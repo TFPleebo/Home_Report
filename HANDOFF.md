@@ -24,7 +24,7 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 | Live dashboard | https://tfpleebo.github.io/Home_Report/ |
 | GitHub repo (public) | `TFPleebo/Home_Report` — **source of truth for a cloud session** |
 | Local working folder | iCloud Drive → `House Power` on Lee's Mac (a cloud session can reach it **only while the Claude desktop app is open on the Mac**) |
-| Daily weather Action | `.github/workflows/daily-weather.yml` — 11:15 UTC daily + manual "Run workflow" button |
+| Daily weather Action | `.github/workflows/daily-weather.yml` — scheduled 11:15 UTC daily, but GitHub's scheduler often starts it hours late (08:55–19:41 UTC seen Dec 2–6) + manual "Run workflow" button |
 
 **Security — must persist**
 - `publish_config.json` (local only, git-ignored) holds a fine-grained GitHub token. **Never print, commit or move it.** It is scoped to Home_Report and **cannot** push `.github/workflows/**`, create repos or dispatch workflows — Lee does those in the GitHub web UI.
