@@ -124,11 +124,15 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 
 ## 9. Open items / to-do
 
-- [ ] **Fix the sensor-file forking** — *parked 12-06 by Lee for when he has time to focus.* Steps, in order:
+- [ ] **Fix the sensor-file forking** — *parked 12-06 by Lee for when he has time to focus; moved up the list the same evening.* **Nothing pushes sensor readings to GitHub unless a Mac chat runs `sync_local.py`** (confirmed 12-06 — the only scheduled task is the old, disabled weather pull). Until this is fixed, a cloud chat sees no new readings, including the crawlspace on cold nights. Stopgap: Lee reads the Home or Aqara app directly. Steps, in order:
   1. Change the Home Temp Report save step to **"Append to Text File"** (Make New Line on). ~5 min, biggest win.
   2. Run the scheduled reports from **one device only**.
   3. *Optional:* GitHub ingest, so new readings reach the repo without the Mac. Lee creates a fine-grained token (Home_Report only, Contents read/write) and adds one "Get Contents of URL" step to the Shortcut; Claude writes the Action (dedupe on the **whole row**, one run at a time) and changes `sync_local.py` to merge rows both ways.
-- [ ] Plug the heat lamp back into the WeMo before the first hard freeze; consider a 4 AM lamp check or forecast-Low condition.
+- [ ] Plug the heat lamp back into the WeMo before the first hard freeze; consider a 4 AM lamp check or forecast-Low condition. (Unconfirmed as of 12-06; HeatLamp_On only shows the plug's state, not whether the bulbs are connected.)
+- [ ] Confirm which devices run Home Temp Report on a schedule, and at what times. The 12-06 fork shows at least two devices were saving the file.
+- [ ] Confirm the "Drops Below 38" backup automation is still disabled (turned off 11-30).
+- [ ] Fridge sensor: "Not working" at 06:24 12-06, then a bad 61.9F reading at 07:30, normal since. It was flaky in Nov and fresh batteries fixed it. Watch for a repeat.
+- Note: Lee's phone reading from 17:09 12-06 never reached the Mac or GitHub. It only appears if the phone's iCloud copy syncs back.
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
 - [ ] Yardstick sensor further into the crawl; leak sensor at the grate; 38–40 °F crawl alert.
 - [ ] Dehumidifier meter test: read kWh ÷ hours × 1000 = average W; settle compressor vs thermoelectric.
