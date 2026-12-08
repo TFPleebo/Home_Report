@@ -153,7 +153,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - [ ] December gas bill: compare with 0.53 × days + 0.109 × HDD.
 - [ ] Deep-freeze defrost, then a 48 h before/after meter test started at the same time of day.
 - [ ] Oil radiator: check its smart plug's rating.
-- [ ] Living-room Onvis sensor and bedroom heater plug stalling the Shortcut.
+- [ ] Flaky accessories stalling the Shortcut: living-room Onvis sensor, bedroom heater plug, and HomePods (Lee 12-08: several HomePods "just being a pain"; the living-room HomePod showed No Response at 03:53). HomePod temperature readings were already known to be biased (read ~5.6°F low vs the Aqara in summer). Option: drop HomePod reads from Home Temp Report or move them to a separate Shortcut so one HomePod can't block the whole report.
 - [ ] Summer 2027: fan + dehumidifier test for crawl humidity.
 
 ---
