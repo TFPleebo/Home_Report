@@ -315,9 +315,26 @@ def log_prediction(model, fit, sensors, snap):
     return "logged prediction for %s (forecast: %s)" % (target, snap["source"])
 
 
-def graded_predictions(history, daily_records):
+def sensor_day_summary(sensors):
+    """Crawl low, fan and lamp per calendar day straight from the readings, so a call can be
+    graded on the crawlspace before that day's outdoor weather reaches the weather log."""
+    out = defaultdict(lambda: {"c": [], "fan": None, "lamp": None})
+    for dt, main, base, _, crawl, _, lamp, fan in sensors:
+        d = out[dt.date().isoformat()]
+        if crawl is not None:
+            d["c"].append(crawl)
+        if fan is not None:
+            d["fan"] = max(d["fan"] or 0, fan)
+        if lamp is not None:
+            d["lamp"] = max(d["lamp"] or 0, lamp)
+    return {k: (round(min(v["c"]), 1) if len(v["c"]) >= MIN_CRAWL_READINGS else None, v["fan"], v["lamp"])
+            for k, v in out.items()}
+
+
+def graded_predictions(history, daily_records, sensors=()):
     """Each prediction with its actuals filled in where the data has arrived."""
     by_day = {h[0]: h for h in history}
+    sens = sensor_day_summary(sensors)
     kwh_by_day = {r[0]: r[3] for r in daily_records}
     out = []
     for p in read_predictions():
@@ -328,8 +345,9 @@ def graded_predictions(history, daily_records):
             "fcLow": _f(p["fc_out_low"]), "fcHigh": _f(p["fc_out_high"]),
             "predCrawl": _f(p["pred_crawl_low"]), "predKwh": _f(p["pred_kwh"]),
             "actLow": h[1] if h else None, "actHigh": h[2] if h else None,
-            "actCrawl": h[4] if h else None,
-            "fan": h[8] if h else None, "lamp": h[7] if h else None,
+            "actCrawl": h[4] if h else (sens.get(d, (None,))[0]),
+            "fan": h[8] if h else (sens.get(d, (None, None))[1]),
+            "lamp": h[7] if h else (sens.get(d, (None, None, None))[2]),
             "actKwh": kwh_by_day.get(d),
         })
     return out
@@ -342,7 +360,7 @@ def build(daily_records, model_fit):
     model = fit_crawl_model(wx, history)
     snap = fetch_snapshot()
     status = log_prediction(model, model_fit, sensors, snap)
-    preds = graded_predictions(history, daily_records)
+    preds = graded_predictions(history, daily_records, sensors)
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
     lines = [
         "",
