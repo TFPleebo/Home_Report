@@ -117,7 +117,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - **Gas:** Columbia Gas, **$49.63/mo fixed + $0.9404/Ccf**. Weather model for a bill: **Ccf ≈ 0.53 × days + 0.109 × HDD**. Furnace set to **68 °F**; gas log fireplace used some mornings. Latest bill 11/13/2026: 27 Ccf, $81.07.
 - **Range/oven is electric (240 V)** — can't run on the EcoFlows. **Crock-Pot** is the outage cooker (Low 194 W, Keep Warm 54 W).
 - Key measured loads: deep freeze **72 W avg** (115 h plug-meter test; defrost would save $19–60/yr), main fridge ~80 W, standby ~295 W, bedroom space heaters (one smart-plugged), two window ACs in summer, pool pump in summer.
-- **Dehumidifier:** normally spring–summer; switched on 12-06 for a damp basement floor + heavy rain. Plug-meter duty test started ~17:50 12-06 (rainy-winter conditions only — **do not annualize**). Basement RH fell 66 % → 54 % within hours. Compressor vs thermoelectric still unconfirmed (300–600 W while running = compressor).
+- **Dehumidifier:** compressor unit, normally spring–summer. Ran 12-06 ~12:30 → 12-08 01:15 for a damp basement floor + heavy rain; basement RH 66% → low 50s. Meter: 7.312 kWh over 31.4 h (~233 W avg, ~364 W while running nonstop, ~$1.34 total). Rainy-winter episode only — do not annualize.
 - Outage history: 9/19/2026, ~4.5 h; the Outage Planner proved optimistic and was recalibrated.
 
 ---
@@ -149,7 +149,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - Note: Lee's phone reading from 17:09 12-06 never reached the Mac or GitHub. It only appears if the phone's iCloud copy syncs back.
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
 - [ ] Yardstick sensor further into the crawl; leak sensor at the grate; 38–40 °F crawl alert.
-- [ ] Dehumidifier meter test: read kWh ÷ hours × 1000 = average W; settle compressor vs thermoelectric.
+- [x] Dehumidifier meter test done 12-08: compressor unit, ~364 W running, 7.312 kWh over 31.4 h.
 - [ ] December gas bill: compare with 0.53 × days + 0.109 × HDD.
 - [ ] Deep-freeze defrost, then a 48 h before/after meter test started at the same time of day.
 - [ ] Oil radiator: check its smart plug's rating.
