@@ -158,6 +158,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - [ ] Oil radiator: check its smart plug's rating.
 - [ ] Flaky accessories stalling the Shortcut: living-room Onvis sensor, bedroom heater plug, and HomePods (Lee 12-08: several HomePods "just being a pain"; the living-room HomePod showed No Response at 03:53). HomePod temperature readings were already known to be biased (read ~5.6°F low vs the Aqara in summer). Option: drop HomePod reads from Home Temp Report or move them to a separate Shortcut so one HomePod can't block the whole report.
 - [ ] Summer 2027: fan + dehumidifier test for crawl humidity.
+- [ ] **Pool pump tracking (spring 2027, Lee parked it 12-10 - not needed in winter).** Order matters: Claude first makes `sensor-ingest.yml` accept 18 or 19 values, adds `PoolPump_On` as the LAST column of `home_sensors_inbox.csv` (old rows blank), and adds the pump to `DEVICES` in `live_data.py` and the widget (wattage once metered). Only then Lee adds the pump's Power State to the END of the Shortcut's Text row. Same order for any future column.
 
 ---
 
