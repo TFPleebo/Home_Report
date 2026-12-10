@@ -9,6 +9,11 @@ on:
   schedule:
     - cron: "*/20 * * * *"
   workflow_dispatch:
+    inputs:
+      test:
+        description: "Send a test notification"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -29,6 +34,17 @@ jobs:
             watchdog.py
             data/home_sensors_inbox.csv
           sparse-checkout-cone-mode: false
+
+      - name: Test notification
+        if: inputs.test
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: |
+          if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set"; exit 1; fi
+          curl -fsS -H "Title: House Power test" -H "Tags: white_check_mark" \
+            -H "Click: https://tfpleebo.github.io/Home_Report/" \
+            -d "Alerts are working. You'll get one of these if a Home Temp Report is missed." \
+            "https://ntfy.sh/$TOPIC" > /dev/null && echo "test sent"
 
       - name: Look for a missed report
         id: wd
