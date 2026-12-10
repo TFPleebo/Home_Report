@@ -94,6 +94,10 @@ def main():
     sent = json.loads(SENT.read_text()) if SENT.exists() else {}
     cutoff = (now - timedelta(days=4)).isoformat()
     sent = {k: v for k, v in sent.items() if v >= cutoff}
+    # once the fan is back on, forget tonight's fan-off alert so a later switch-off alerts again
+    fan = next((d for d in s.get("devices", []) if d["name"] == "Crawlspace fan"), None)
+    if fan and fan.get("on") == 1:
+        sent = {k: v for k, v in sent.items() if not k.startswith("fan-off-cold-")}
     t = topic()
     for key, title, msg in check(s, now):
         if key in sent:
