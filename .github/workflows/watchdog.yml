@@ -42,6 +42,7 @@ jobs:
         run: |
           TOPIC=$(printf '%s' "$TOPIC" | tr -d '[:space:]`"' | sed 's#^https\?://ntfy.sh/##')
           if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set"; exit 1; fi
+          case "$TOPIC" in housepower-*) echo "topic looks right (${#TOPIC} characters)";; *) echo "topic does NOT start with housepower- (${#TOPIC} characters)";; esac
           curl -fsS -H "Title: House Power test" -H "Tags: white_check_mark" \
             -H "Click: https://tfpleebo.github.io/Home_Report/" \
             -d "Alerts are working. You'll get one of these if a Home Temp Report is missed." \
