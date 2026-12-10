@@ -1,0 +1,76 @@
+# Sensor readings straight from the phone.
+# The Home Temp Report Shortcut sends each new row here (a GitHub "repository_dispatch"
+# with event_type "sensor_row"); this job appends it to data/home_sensors_inbox.csv.
+#  - The row arrives as untrusted text: it is passed through an environment variable,
+#    never pasted into the script, and must match the inbox's 18-column layout.
+#  - A row already in the file (identical in EVERY column) is skipped - two real rows
+#    can share a minute when a plug switches, so date+time alone is not a duplicate.
+#  - Runs one at a time (concurrency group) so two readings can't collide.
+#  - payload "test": true validates the row and stops without committing.
+name: Sensor ingest
+
+on:
+  repository_dispatch:
+    types: [sensor_row]
+
+concurrency:
+  group: sensor-ingest
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  append:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - name: Append the row
+        id: append
+        env:
+          ROW: ${{ github.event.client_payload.row }}
+          TEST: ${{ github.event.client_payload.test }}
+        run: |
+          python3 - <<'PY'
+          import os, re, sys
+          row = (os.environ.get("ROW") or "").strip().replace("\r", "")
+          path = "data/home_sensors_inbox.csv"
+          header = open(path, encoding="utf-8").readline().rstrip("\n")
+          ncols = len(header.split(","))
+          if "\n" in row or not re.fullmatch(r"\d{4}-\d{2}-\d{2},\d{2}:\d{2},[^\n]*", row):
+              sys.exit("rejected: row must start YYYY-MM-DD,HH:MM - got %r" % row[:80])
+          if len(row.split(",")) != ncols:
+              sys.exit("rejected: %d columns, expected %d" % (len(row.split(",")), ncols))
+          lines = set(l.rstrip("\n") for l in open(path, encoding="utf-8"))
+          out = os.environ["GITHUB_OUTPUT"]
+          if os.environ.get("TEST", "").lower() == "true":
+              print("TEST OK - valid row, not committed:", row)
+              open(out, "a").write("changed=false\n"); sys.exit(0)
+          if row in lines:
+              print("duplicate - already in the file:", row)
+              open(out, "a").write("changed=false\n"); sys.exit(0)
+          data = open(path, encoding="utf-8").read()
+          with open(path, "a", encoding="utf-8") as f:
+              if not data.endswith("\n"): f.write("\n")
+              f.write(row + "\n")
+          print("appended:", row)
+          open(out, "a").write("changed=true\n")
+          PY
+
+      - name: Commit and push
+        if: steps.append.outputs.changed == 'true'
+        run: |
+          git config user.name "House Power Bot"
+          git config user.email "actions@users.noreply.github.com"
+          git add data/home_sensors_inbox.csv
+          git commit -m "Sensor reading from phone"
+          for i in 1 2 3 4 5; do
+            git push && exit 0
+            git pull --rebase origin main || exit 1
+            sleep $((i * 3))
+          done
+          exit 1

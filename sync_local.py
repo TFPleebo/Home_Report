@@ -2,8 +2,9 @@
 """Sync data files between the iCloud folder and this repo clone, in the right direction.
 
 Direction matters:
-  weather_log.csv        repo -> local   (GitHub Action is authoritative)
-  everything else        local -> repo   (Shortcut / uploads / Claude write there)
+  weather_log.csv                         repo -> local   (GitHub Action is authoritative)
+  sensor inbox + settings changelog       MERGED into repo (written on both sides)
+  everything else                         local -> repo   (uploads / Claude write there)
 
 Prints a LOUD warning if a local->repo file would LOSE rows, and refuses to shrink it.
 """
@@ -67,7 +68,42 @@ def iso_fix_inbox(path):
         open(path, "w").write("\n".join(out) + "\n")
         print("  ! %s: %d rows had M/D/YY dates (stale iCloud rewrite) - normalised in repo copy" % (os.path.basename(path), fixed))
 
-for n in TO_REPO:
+# These two files are written on BOTH sides (the phone now sends sensor rows straight to
+# GitHub; Claude adds changelog entries in the repo), so they are MERGED, never copied:
+# every line from either side is kept, exact duplicates dropped. The iCloud copy is left
+# untouched - the Shortcut owns it.
+MERGE = ["home_sensors_inbox.csv", "settings_changelog.csv"]
+
+def merge_into_repo(a, b, n):
+    for i in range(5):
+        try:
+            loc = [l.rstrip("\r\n") for l in open(a, encoding="utf-8", errors="replace")]
+            break
+        except OSError as e:
+            last = e; time.sleep(3)
+    else:
+        locked.append("%s: %s" % (n, last)); return
+    rep = [l.rstrip("\r\n") for l in open(b, encoding="utf-8")] if os.path.exists(b) else []
+    if not loc: return
+    header = rep[0] if rep else loc[0]
+    have = set(rep)
+    new = [l for l in loc[1:] if l.strip() and l not in have]
+    body = [l for l in rep[1:] if l.strip()] + new
+    if n == "home_sensors_inbox.csv":      # keep the inbox in time order
+        body.sort(key=lambda l: tuple(l.split(",")[:2]))
+    if new:
+        open(b, "w", encoding="utf-8").write("\n".join([header] + body) + "\n")
+    print("  merged         %-32s +%d from local, %d rows" % (n, len(new), len(body) + 1))
+    if n == "home_sensors_inbox.csv":
+        iso_fix_inbox(b)
+
+for n in MERGE:
+    a, b = os.path.join(L, n), os.path.join(R, n)
+    if rows(a) < 0:
+        print("  SKIP (unreadable locally)        %-20s" % n); continue
+    merge_into_repo(a, b, n)
+
+for n in [x for x in TO_REPO if x not in MERGE]:
     a, b = os.path.join(L, n), os.path.join(R, n)
     ra, rb = rows(a), rows(b)
     if ra < 0:
