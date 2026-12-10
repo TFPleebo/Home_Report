@@ -43,7 +43,7 @@ jobs:
           TOPIC=$(printf '%s' "$TOPIC" | tr -d '[:space:]`"' | sed 's#^https\?://ntfy.sh/##')
           if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set"; exit 1; fi
           case "$TOPIC" in housepower-*) echo "topic looks right (${#TOPIC} characters)";; *) echo "topic does NOT start with housepower- (${#TOPIC} characters)";; esac
-          curl -fsS -H "Title: House Power test" -H "Tags: white_check_mark" \
+          curl -fsS -H "Title: House Power test" -H "Tags: white_check_mark" -H "Priority: high" \
             -H "Click: https://tfpleebo.github.io/Home_Report/" \
             -d "Alerts are working. You'll get one of these if a Home Temp Report is missed." \
             "https://ntfy.sh/$TOPIC" > /dev/null && echo "test sent"
@@ -74,7 +74,7 @@ jobs:
           SLOT=$(date -d "$MISSED" +"%-I:%M %p")
           curl -fsS \
             -H "Title: Home Temp Report missed ${SLOT}" \
-            -H "Tags: warning" \
+            -H "Tags: warning" -H "Priority: high" \
             -H "Click: https://tfpleebo.github.io/Home_Report/" \
             -d "No reading arrived for the ${SLOT} report. Last one: ${LAST}. A sensor, HomePod or plug probably didn't answer - open Home to check." \
             "https://ntfy.sh/$TOPIC"
