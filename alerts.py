@@ -3,7 +3,7 @@
 Reads status.json (written by live_data.py moments before) and sends an ntfy notification
 when a plug-switched device looks like it's in the wrong state:
 
-  Heat lamp  - still on after 10 AM, or on 6+ hours while it's above 35°F outside
+  Heat lamp  - on while it's above 35°F outside (on cold days it's meant to stay on, whatever the time)
   Cables     - front or rear heat cable on while it's above 40°F outside
   Fan        - OFF while tonight's low is under 40°F (its own 1 PM rule says it should be on)
 
@@ -25,6 +25,7 @@ ROOT = Path(__file__).resolve().parent
 STATUS = ROOT / "status.json"
 SENT = ROOT / "alerts" / "sent.json"
 PAGE = "https://tfpleebo.github.io/Home_Report/"
+LAMP_MILD_F = 35      # outside temperature above which the lamp is treated as left on
 
 
 def topic():
@@ -47,16 +48,10 @@ def check(s, now):
     dev = {d["name"]: d for d in s.get("devices", [])}
 
     lamp = dev.get("Heat lamp")
-    if lamp and lamp.get("on") == 1:
+    if lamp and lamp.get("on") == 1 and outdoor is not None and outdoor > LAMP_MILD_F:
         since = datetime.strptime(lamp["onSince"], "%Y-%m-%d %H:%M") if lamp.get("onSince") else as_of
-        hours = (now - since).total_seconds() / 3600
-        if now.hour >= 10 and since.date() <= now.date():
-            out.append((f"lamp-after10-{since:%Y%m%d%H%M}-{now:%Y%m%d}", "Heat lamp still on",
-                        f"On since {fmt_clock(since)} and it's past 10 AM. Outside is {outdoor:.0f}°F."
-                        if outdoor is not None else f"On since {fmt_clock(since)} and it's past 10 AM."))
-        elif hours >= 6 and outdoor is not None and outdoor > 35:
-            out.append((f"lamp-long-{since:%Y%m%d%H%M}", "Heat lamp on 6+ hours",
-                        f"On since {fmt_clock(since)} ({hours:.0f} h) while it's {outdoor:.0f}°F outside."))
+        out.append((f"lamp-mild-{since:%Y%m%d%H%M}", "Heat lamp on in mild weather",
+                    f"It's {outdoor:.0f}°F outside and the heat lamp is still on (since {fmt_clock(since)})."))
 
     for name in ("Front cable", "Rear cable"):
         c = dev.get(name)
