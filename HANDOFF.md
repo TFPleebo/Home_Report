@@ -87,7 +87,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - **If any one sensor or plug doesn't respond, the whole Shortcut stops and saves nothing.** Repeat offenders: living-room Onvis sensor, bedroom heater plug. Suggested fix: move non-essential reads to a separate Shortcut.
 - `(Date, Time)` is **not unique** — when a plug switches, two rows share a minute and differ only in an on/off column. De-duplicate on the **whole row** only.
 
-**Known data-integrity problem (open, important):** the Shortcut reads the whole CSV, adds a row and saves the whole file. When two devices run it from stale iCloud copies, each erases the other's rows (12-05 fan-test rows were lost this way; 12-06 copies forked). Twice the file also came back with `M/D/YY` dates. Fixes on the table:
+**Data-integrity problem (FIXED 12-10, see to-do list):** the Shortcut reads the whole CSV, adds a row and saves the whole file. When two devices run it from stale iCloud copies, each erases the other's rows (12-05 fan-test rows were lost this way; 12-06 copies forked). Twice the file also came back with `M/D/YY` dates. Fixes on the table:
 1. Change the save step to **"Append to Text File"** (Make New Line on) — recommended now.
 2. Run automated reports from **one device only** (ideally the always-home basement iPhone; there is an old iPhone XR acting as the Controller hub).
 3. A separate chat proposed a GitHub path: Shortcut posts each row to GitHub → an Action appends it (dedupe on the **whole row**, serialized), plus `sync_local.py` merging rows both ways. Not built yet; needs a new limited token created by Lee and the workflow file added via the GitHub web UI.
@@ -136,10 +136,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 
 ## 9. Open items / to-do
 
-- [ ] **Fix the sensor-file forking** — *parked 12-06 by Lee for when he has time to focus; moved up the list the same evening.* **Nothing pushes sensor readings to GitHub unless a Mac chat runs `sync_local.py`** (confirmed 12-06 — the only scheduled task is the old, disabled weather pull). Until this is fixed, a cloud chat sees no new readings, including the crawlspace on cold nights. Stopgap: Lee reads the Home or Aqara app directly. Steps, in order:
-  1. Change the Home Temp Report save step to **"Append to Text File"** (Make New Line on). ~5 min, biggest win.
-  2. Run the scheduled reports from **one device only**.
-  3. *Optional:* GitHub ingest, so new readings reach the repo without the Mac. Lee creates a fine-grained token (Home_Report only, Contents read/write) and adds one "Get Contents of URL" step to the Shortcut; Claude writes the Action (dedupe on the **whole row**, one run at a time) and changes `sync_local.py` to merge rows both ways.
+- [x] **Sensor-file forking FIXED 12-10.** Home Temp Report now uses **Append to Text File** (Make New Line on) instead of rewriting the whole file, then a **Get Contents of URL** step POSTs the row to GitHub (`repository_dispatch` `sensor_row`, fine-grained token in the Shortcut's Authorization header). The `Sensor ingest` Action checks the row (date/time start, 18 columns), skips exact duplicates and commits it as House Power Bot. Verified from the Mac (09:32) and Lee's iPhone (09:36). Readings now reach GitHub within a minute without the Mac. `sync_local.py` merges rows both ways when the Mac runs. Still optional: rebuild the dashboard page when a new row arrives (now it waits for the daily run).
 - [x] Mac has the new dashboard files: its 12-10 rebuild kept the Ahead tab and the predictions.
 - [x] Heat lamp plugged back into the WeMo (confirmed by Lee 12-06).
 - [ ] Consider a 4 AM lamp check or a forecast-Low condition for Winter Plumbing Heating.
