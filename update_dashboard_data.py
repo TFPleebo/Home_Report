@@ -330,13 +330,21 @@ def main():
     import live_data
     extra = list(extra) + live_data.build(dashboard_rate())
 
+    # Days tab: hourly electric use and device hours per day, for the day story.
+    import days_data
+    extra = extra + days_data.build()
+
     block = build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas, extra)
 
-    html = DASHBOARD.read_text()
     pat = re.compile(re.escape(START) + r".*?" + re.escape(END), re.S)
+    html = DASHBOARD.read_text()
     if not pat.search(html):
         sys.exit("Data markers not found in dashboard HTML — is this the revamped dashboard?")
     DASHBOARD.write_text(pat.sub(lambda _: block, html))
+    # The redesign draft (draft/index.html), while it's being reviewed, gets the same data.
+    draft = DASHBOARD.parent / "draft" / "index.html"
+    if draft.exists() and pat.search(draft.read_text()):
+        draft.write_text(pat.sub(lambda _: block, draft.read_text()))
 
     print(f"Dashboard data refreshed: {len(daily)} metered days "
           f"(through {last_aep}), sensors through {(last_sensor_dt or '?')[:10]}, "
