@@ -40,6 +40,7 @@ jobs:
         env:
           TOPIC: ${{ secrets.NTFY_TOPIC }}
         run: |
+          TOPIC=$(printf '%s' "$TOPIC" | tr -d '[:space:]`"' | sed 's#^https\?://ntfy.sh/##')
           if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set"; exit 1; fi
           curl -fsS -H "Title: House Power test" -H "Tags: white_check_mark" \
             -H "Click: https://tfpleebo.github.io/Home_Report/" \
@@ -67,6 +68,7 @@ jobs:
           MISSED: ${{ steps.wd.outputs.missed }}
           LAST: ${{ steps.wd.outputs.last }}
         run: |
+          TOPIC=$(printf '%s' "$TOPIC" | tr -d '[:space:]`"' | sed 's#^https\?://ntfy.sh/##')
           if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set - no notification sent"; exit 0; fi
           SLOT=$(date -d "$MISSED" +"%-I:%M %p")
           curl -fsS \
