@@ -5,6 +5,11 @@ on:
     # 11:15 UTC = 7:15am EDT / 6:15am EST. GitHub cron is always UTC.
     - cron: "15 11 * * *"
   workflow_dispatch:        # <- the "Run workflow" button (works from a phone browser)
+    inputs:
+      quick:
+        description: "Quick rebuild after a new sensor reading (does not lock in a prediction)"
+        type: boolean
+        default: false
 
 permissions:
   contents: write
@@ -30,7 +35,12 @@ jobs:
         run: python3 merge.py
 
       - name: Refresh dashboard data
+        env:
+          QUICK_REBUILD: ${{ inputs.quick && 'true' || 'false' }}
         run: python3 update_dashboard_data.py
+
+      - name: Smoke test the page
+        run: node smoke_test.js
 
       - name: Stage published site
         run: |
@@ -50,6 +60,15 @@ jobs:
           if git diff --cached --quiet; then
             echo "No changes to publish."
           else
-            git commit -m "Daily refresh $(date -u +%Y-%m-%d)"
-            git push
+            if [ "${{ inputs.quick }}" = "true" ]; then
+              git commit -m "Dashboard refresh after new reading"
+            else
+              git commit -m "Daily refresh $(date -u +%Y-%m-%d)"
+            fi
+            for i in 1 2 3 4 5; do
+              git push && exit 0
+              git pull --rebase origin main || exit 1
+              sleep $((i * 3))
+            done
+            exit 1
           fi

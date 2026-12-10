@@ -275,6 +275,8 @@ def log_prediction(model, fit, sensors, snap):
     """Write tomorrow's prediction once, the morning before. Never rewrites an existing one."""
     if os.environ.get("GITHUB_ACTIONS") != "true":
         return "skipped (only the GitHub Action writes predictions)"
+    if os.environ.get("QUICK_REBUILD") == "true":
+        return "skipped (quick rebuild after a new reading; only the daily run locks in a call)"
     if not model or not fit:
         return "skipped (no model)"
     if not snap:

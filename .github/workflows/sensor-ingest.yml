@@ -7,6 +7,8 @@
 #    can share a minute when a plug switches, so date+time alone is not a duplicate.
 #  - Runs one at a time (concurrency group) so two readings can't collide.
 #  - payload "test": true validates the row and stops without committing.
+#  - After a new row is saved, it starts a quick dashboard rebuild (daily-weather.yml,
+#    quick=true), so the page shows the reading within a few minutes.
 name: Sensor ingest
 
 on:
@@ -19,6 +21,7 @@ concurrency:
 
 permissions:
   contents: write
+  actions: write      # to start the dashboard rebuild after a new reading
 
 jobs:
   append:
@@ -74,3 +77,9 @@ jobs:
             sleep $((i * 3))
           done
           exit 1
+
+      - name: Rebuild the dashboard
+        if: steps.append.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run daily-weather.yml -R "${{ github.repository }}" -f quick=true
