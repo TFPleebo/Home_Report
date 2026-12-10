@@ -50,6 +50,15 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 
 ---
 
+## 3a. Page layout (redesigned 12-10)
+
+Tabs, built around Lee's two main questions ("what's on and what's it costing?", "why was a day high or low?"):
+- **Now**: Running now (whole-house cost today from the forecast, then each plug device: on since, hours today, cost), Inside (iOS list; the HomePod bedroom sensor is left out because it reads low; Outside falls back to the saved forecast), and rows for This month / Latest metered day / Tonight.
+- **Days**: This month (one projected bill + so far / per day), Day by day chart where tapping a day shows its **day story** (24 h of use vs the median of the 30 days before, extra-use blocks in kWh and $, weather, device hours, logged notes), Days that stood out (last 60 days), then folds: How accurate is the estimate?, What if... (the old simulator), Seasonal cost calendar, Settings and test history (newest periods first, 3 newest events each, rest behind buttons).
+- **Ahead**: unchanged (see 3b).
+- **Outage**: drill and runtime by station first; batteries/tools/solar, loads and load-shedding in folds.
+Day story data comes from `days_data.py` (DAY_HOURS from AEP intervals, DEVICE_DAYS from the sensor log, last 75 days). Style: Apple system look, sentence-case card titles, inset lists, no all-caps labels.
+
 ## 3b. Dashboard "Ahead" tab (added 12-07)
 
 First tab of the dashboard, built by `ahead_data.py` (called from `update_dashboard_data.py`):

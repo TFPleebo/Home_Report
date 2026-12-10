@@ -479,6 +479,62 @@
 .run-name{flex:1;font-size:15px}
 .run-sub{display:block;font-size:12px;color:var(--muted,#8a8a8e)}
 .run-val{font-size:14px;font-variant-numeric:tabular-nums}
+
+  /* ---- Redesign (Dec 2026): calmer titles, lists, folds, day story ---- */
+  .card h2 { font-size: 20px; font-weight: 700; color: var(--ink); text-transform: none; letter-spacing: -0.2px; margin: 0 0 10px 0; }
+  .eyebrow { text-transform: none; letter-spacing: 0; font-weight: 600; font-size: 15px; }
+  .room-grid.room-list { display: block; }
+  .room-list .room-tile { display: grid; grid-template-columns: 1fr auto; grid-template-areas: "name temp" "hum temp";
+    align-items: center; background: none; border-radius: 0; padding: 10px 0; border-bottom: 0.5px solid var(--line); min-height: 44px; }
+  .room-list .room-tile:last-child { border-bottom: none; }
+  .room-list .room-name { grid-area: name; font-size: 17px; color: var(--ink); font-weight: 500; }
+  .room-list .room-hum { grid-area: hum; font-size: 13px; margin-left: 14px; }
+  .room-list .room-temp { grid-area: temp; font-size: 22px; font-weight: 600; }
+  .list-card { padding-top: 4px; padding-bottom: 4px; }
+  .lrow { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 0.5px solid var(--line); cursor: pointer; min-height: 44px; }
+  .lrow:last-child { border-bottom: none; }
+  .lrow-main { flex: 1; min-width: 0; }
+  .lrow-title { font-size: 17px; font-weight: 500; }
+  .lrow-sub { font-size: 13px; color: var(--sub); margin-top: 1px; }
+  .lrow-val { font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; text-align: right; }
+  .chev-r { color: var(--hairline); font-size: 22px; line-height: 1; margin-left: 2px; }
+  .run-big { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
+  .run-big .big-number { font-size: 44px; }
+  .run-big .run-cap { font-size: 13px; color: var(--sub); text-align: right; }
+  .run-row { display: flex; align-items: center; gap: 10px; padding: 9px 0; border-top: 0.5px solid var(--line); }
+  .run-dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+  .run-name { flex: 1; font-size: 17px; }
+  .run-sub { display: block; font-size: 13px; color: var(--sub); }
+  .run-val { font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; }
+  .run-val b { display: block; font-size: 17px; }
+  .month-hero { display: flex; justify-content: space-between; align-items: flex-end; gap: 12px; margin-bottom: 4px; }
+  .month-big { font-family: ui-rounded, -apple-system, system-ui, sans-serif; font-size: 44px; font-weight: 800; line-height: 1; letter-spacing: -0.5px; }
+  .month-side { text-align: right; }
+  .month-side-val { font-size: 22px; font-weight: 700; }
+  .month-sub { font-size: 13px; color: var(--sub); margin-top: 3px; }
+  details.fold { background: var(--surface); border-radius: 20px; margin-bottom: 14px; box-shadow: var(--card-shadow); }
+  details.fold > summary { list-style: none; display: flex; flex-direction: column; padding: 14px 44px 14px 18px; cursor: pointer; position: relative; min-height: 44px; }
+  details.fold > summary::-webkit-details-marker { display: none; }
+  details.fold > summary::after { content: "\203A"; position: absolute; right: 18px; top: 50%; transform: translateY(-50%) rotate(0deg); font-size: 24px; color: var(--hairline); transition: transform 0.2s ease; }
+  details.fold[open] > summary::after { transform: translateY(-50%) rotate(90deg); }
+  .fold-title { font-size: 17px; font-weight: 600; }
+  .fold-sub { font-size: 13px; color: var(--sub); margin-top: 2px; }
+  .fold-body > .card { box-shadow: none; margin-bottom: 0; border-top: 0.5px solid var(--line); border-radius: 0; animation: none; }
+  .fold-body > .card:last-child { border-radius: 0 0 20px 20px; }
+  .story { margin-top: 12px; border-top: 0.5px solid var(--line); padding-top: 12px; }
+  .story-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+  .story-date { font-size: 17px; font-weight: 600; }
+  .story-cost { font-size: 28px; font-weight: 800; font-family: ui-rounded, -apple-system, system-ui, sans-serif; }
+  .story-verdict { font-size: 15px; font-weight: 600; margin: 2px 0 8px; }
+  .story-why { list-style: none; padding: 0; margin: 8px 0 0; }
+  .story-why li { padding: 6px 0; border-top: 0.5px solid var(--line); font-size: 15px; display: flex; gap: 8px; }
+  .story-why li .k { color: var(--sub); min-width: 74px; font-size: 13px; padding-top: 2px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip { font-size: 13px; padding: 3px 9px; border-radius: 10px; background: var(--tile-bg); }
+  .sur-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-top: 0.5px solid var(--line); cursor: pointer; min-height: 44px; }
+  .sur-main { flex: 1; } .sur-date { font-size: 17px; } .sur-sub { font-size: 13px; color: var(--sub); }
+  .sur-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
+  .tracker-more { display: block; width: 100%; margin-top: 10px; padding: 10px; border: none; border-radius: 12px; background: var(--tint-bg); color: var(--tint); font: 600 15px -apple-system, system-ui, sans-serif; }
 </style>
 </head>
 <body>
@@ -493,17 +549,17 @@
 
   <div class="tabs">
     <div class="tab-indicator" id="tabIndicator"></div>
-    <button class="tab-btn active" onclick="showTab('ahead')">
+    <button class="tab-btn active" onclick="showTab('now')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.8 12 3.2l9 7.6"/><path d="M5.2 9.6V20a1 1 0 0 0 1 1h4v-6h3.6v6h4a1 1 0 0 0 1-1V9.6"/></svg>
+      <span>Now</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('days')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M4 20h16"/><path d="M7 16.5v-5"/><path d="M12 16.5V6"/><path d="M17 16.5v-8"/></svg>
+      <span>Days</span>
+    </button>
+    <button class="tab-btn" onclick="showTab('ahead')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 18.5h18"/><path d="M6.5 18.5a5.5 5.5 0 0 1 11 0"/><path d="M12 5.5v3"/><path d="M4.6 10.6l2 1.6"/><path d="M19.4 10.6l-2 1.6"/><path d="M9 21.5h6"/></svg>
       <span>Ahead</span>
-    </button>
-    <button class="tab-btn" onclick="showTab('today')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.8 12 3.2l9 7.6"/><path d="M5.2 9.6V20a1 1 0 0 0 1 1h4v-6h3.6v6h4a1 1 0 0 0 1-1V9.6"/></svg>
-      <span>Today</span>
-    </button>
-    <button class="tab-btn" onclick="showTab('sim')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><line x1="3.5" y1="6.5" x2="20.5" y2="6.5"/><line x1="3.5" y1="12" x2="20.5" y2="12"/><line x1="3.5" y1="17.5" x2="20.5" y2="17.5"/><circle cx="9" cy="6.5" r="2.3" fill="var(--bg)"/><circle cx="15.5" cy="12" r="2.3" fill="var(--bg)"/><circle cx="7" cy="17.5" r="2.3" fill="var(--bg)"/></svg>
-      <span>Simulator</span>
     </button>
     <button class="tab-btn" onclick="showTab('outage')">
       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none"><path d="M13.4 2.2 4.4 13.5a.6.6 0 0 0 .47.98h5.13l-1.2 7.02c-.1.6.66.94 1.03.46l9-11.3a.6.6 0 0 0-.47-.98h-5.13l1.2-7.02c.1-.6-.66-.94-1.03-.46z"/></svg>
@@ -511,8 +567,30 @@
     </button>
   </div>
 
+  <!-- ============ NOW ============ -->
+  <div id="tab-now">
+    <div class="card card-hero">
+      <div class="card-title-row"><h2>Running now</h2><span class="info-btn" onclick="toggleNote('running')" title="More info">i</span></div>
+      <div class="note" id="note-running" style="display:none; margin-bottom:8px;">Plug-switched devices from your Home Temp Report. Hours are estimated from readings 1.5&ndash;2 hours apart, and anything still on keeps counting until now. Cost uses each device's measured or nameplate watts; the heat cables show hours only until they're metered.</div>
+      <div id="nowRunning"></div>
+    </div>
+
+    <div class="card">
+      <div class="card-title-row"><h2>Inside</h2><span class="info-btn" onclick="toggleNote('roomsnapshot')" title="More info">i</span></div>
+      <div class="note" id="note-roomsnapshot" style="margin-bottom:8px; display:none;">Last real reading from each sensor, straight from your Shortcut, not a prediction. Outside is live from Open-Meteo, or the saved forecast when that can't be reached.</div>
+      <div id="roomSnapshot"></div>
+      <div class="note" id="roomSnapshotAsOf" style="margin-top:8px;"></div>
+    </div>
+
+    <div class="card list-card">
+      <div class="lrow" onclick="showTab('days')"><div class="lrow-main"><div class="lrow-title">This month</div><div class="lrow-sub" id="nowMonthSub">Projected electric + gas</div></div><div class="lrow-val" id="nowMonthVal">&ndash;</div><span class="chev-r">&#8250;</span></div>
+      <div class="lrow" onclick="openDay(null)"><div class="lrow-main"><div class="lrow-title">Latest metered day</div><div class="lrow-sub" id="nowLatestSub"></div></div><div class="lrow-val" id="nowLatestVal"></div><span class="chev-r">&#8250;</span></div>
+      <div class="lrow" onclick="showTab('ahead')"><div class="lrow-main"><div class="lrow-title">Tonight</div><div class="lrow-sub" id="nowTonightSub"></div></div><div class="lrow-val" id="nowTonightVal"></div><span class="chev-r">&#8250;</span></div>
+    </div>
+  </div>
+
   <!-- ============ AHEAD ============ -->
-  <div id="tab-ahead">
+  <div id="tab-ahead" style="display:none;">
     <div class="card card-hero">
       <div class="card-title-row"><h2>Outlook</h2><span class="info-btn" onclick="toggleNote('briefing')" title="More info">i</span></div>
       <div class="note" id="note-briefing" style="display:none; margin-bottom:8px;">Built fresh each time the page opens from the latest readings and the forecast. Items only show when they matter. <b>Pipe bar</b> (cold nights): tonight's outdoor low, the crawlspace low the formula expects, and the basement, against the 40°F line. <b>Fan</b>: shown when your 1 PM automation will turn it on (tomorrow's low under 40°F or crawl humidity 75%+). <b>Heat lamp</b>: shown near its trigger (12:03 AM, 25°F or colder outside and crawl 41°F or colder). <b>Basement</b>: shown above 60% humidity or after a 5-point swing. <b>Rain</b>: a quarter inch or more in 24 h. <b>Readings</b>: when the sensor file is more than 6 h old.</div>
@@ -532,38 +610,18 @@
     </div>
   </div>
 
-  <!-- ============ TODAY ============ -->
-  <div id="tab-today" style="display:none;">
-
-    <div id="alertStrip"></div>
-
-    <div class="card card-hero">
-      <div class="card-title-row"><h2>Latest Metered Day</h2><span class="info-btn" onclick="toggleNote('priceestimate')" title="More info">i</span></div>
-      <div class="note" id="note-priceestimate" style="display:none; margin-bottom:8px;">Today's estimate uses the average of today's forecast high/low fed into the same cost model used everywhere else on this page. Monthly estimate adds up actual metered days so far this month, plus modeled cost for the rest of the month — using the forecast for days it covers (up to ~16 days out) and this month's historical average temperature beyond that. Both are estimates, not bills — your real AEP/gas billing will differ.</div>
-      <div id="todayHero"></div>
-      <div class="stat-grid" style="margin-top:14px;">
-        <div class="stat-box">
-          <div class="stat-label">Today's Price Estimate</div>
-          <div class="stat-value" id="todayEstimate">$0.00</div>
-          <div class="stat-sub" id="todayEstimateSub">Loading forecast…</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Monthly Bill Estimate</div>
-          <div class="stat-value" id="monthEstimate">$0</div>
-          <div class="stat-sub" id="monthEstimateSub">Loading forecast…</div>
-        </div>
-      </div>
+  <!-- ============ DAYS ============ -->
+  <div id="tab-days" style="display:none;">
+    <div class="card">
+      <div class="card-title-row"><h2>This month</h2><span class="info-btn" onclick="toggleNote('priceestimate')" title="More info">i</span></div>
+      <div class="note" id="note-priceestimate" style="display:none; margin-bottom:8px;">The projection is real AEP dollars for days already metered this month, plus the cost model for the rest: forecast weather where the 16-day forecast reaches, this month's average weather beyond that. Gas is estimated from your bill history. Today's estimate feeds today's forecast high and low into the same model.</div>
+      <div class="month-hero"><div><div class="month-big" id="monthEstimate">$0</div><div class="month-sub">projected bill, electric + gas</div><div class="note" id="monthEstimateSub" style="display:none;"></div></div>
+        <div class="month-side"><div class="month-side-val" id="todayEstimate">&ndash;</div><div class="month-sub">today, estimated</div><div class="note" id="todayEstimateSub" style="display:none;"></div></div></div>
+      <div id="monthSoFar"></div>
     </div>
 
     <div class="card">
-      <div class="card-title-row"><h2>Right Now In Your House</h2><span class="info-btn" onclick="toggleNote('roomsnapshot')" title="More info">i</span></div>
-      <div class="note" id="note-roomsnapshot" style="margin-bottom:8px; display:none;">Last real reading from each sensor, straight from your Shortcut — not a prediction.</div>
-      <div id="roomSnapshot"></div>
-      <div class="note" id="roomSnapshotAsOf" style="margin-top:8px;"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title-row"><h2>Metered Days</h2><span class="info-btn" onclick="toggleNote('metereddays')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Day by day</h2><span class="info-btn" onclick="toggleNote('metereddays')" title="More info">i</span></div>
       <div class="note" id="note-metereddays" style="margin-bottom:8px; display:none;">Bars = actual cost per day. The tick and shaded band = what the model expected for that day's weather, ± its typical miss — days landing inside the band are normal; days far outside are worth a look. Tap a bar for details; swipe or use the arrows to page through history.</div>
       <div class="chart-nav">
         <button class="chev" id="chevOlder" onclick="shiftRecent(1)" aria-label="Older days">&#8249;</button>
@@ -572,21 +630,25 @@
       </div>
       <svg id="recentChart" viewBox="0 0 700 240" style="width:100%; height:auto;"></svg>
       <div id="recentDetail"></div>
+      <div id="dayStory"></div>
     </div>
 
     <div class="card">
-      <h2>This Month So Far</h2>
-      <div id="monthSoFar"></div>
+      <h2>Days that stood out</h2>
+      <div class="note" style="margin:-6px 0 6px;">Last 60 metered days, furthest from what the weather explains. Tap one to see its story.</div>
+      <div id="daySurprises"></div>
     </div>
 
+    <details class="fold">
+      <summary><span class="fold-title">How accurate is the estimate?</span><span class="fold-sub">Track record and recent performance</span></summary>
+      <div class="fold-body">
     <div class="card">
-      <div class="card-title-row"><h2 id="testCardTitle">Recent Performance</h2><span class="info-btn" onclick="toggleNote('recentperformance')" title="More info">i</span></div>
+      <div class="card-title-row"><h2 id="testCardTitle">Recent performance</h2><span class="info-btn" onclick="toggleNote('recentperformance')" title="More info">i</span></div>
       <div class="note" id="note-recentperformance" style="margin-bottom:8px; display:none;">Three views of the same actual-vs-model comparison: a live rolling average (last 14 days), a running total since the last settings change, and the single most surprising day recently. Full period-by-period history lives in the Simulator tab → Settings &amp; Test Tracker.</div>
       <div id="testStatus"></div>
     </div>
-
     <div class="card">
-      <div class="card-title-row"><h2>Monthly Bill Estimate — Track Record</h2><span class="info-btn" onclick="toggleNote('monthlyaccuracy')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Monthly track record</h2><span class="info-btn" onclick="toggleNote('monthlyaccuracy')" title="More info">i</span></div>
       <div class="note" id="note-monthlyaccuracy" style="margin-bottom:8px; display:none;">Electric only (gas is billed monthly, not metered day-by-day, so there's no real daily actual to compare against). Each bar is that month's real average $/day from AEP; the tick is what the same cost model would have predicted using that month's real weather — a retroactive check on the same model behind Today's/Monthly estimates above.</div>
       <svg id="monthlyAccuracyChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
       <div class="note">
@@ -596,11 +658,26 @@
       </div>
       <div id="monthlyAccuracyDetail"></div>
     </div>
-  </div>
+    <div class="card">
+      <div class="card-title-row"><h2>Every day vs the model</h2><span class="info-btn" onclick="toggleNote('modelreality')" title="More info">i</span></div>
+      <div class="note" id="note-modelreality" style="margin-bottom:8px; display:none;">Every real day of metered electric usage (457 days, blue) plotted against the fitted model curve. Red dots are days since the 6/28 AC-settings change — watch whether they sit above or below the line. Snapshot as of the data through July 1, 2026 — ask to rebuild this as new AEP data comes in.</div>
+      <svg id="realityChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
+      <div class="note">
+        <span class="legend-dot" style="background:var(--chart-line);"></span>Model curve &nbsp;
+        <span class="legend-dot" style="background:var(--chart-soft);"></span>Actual days (old settings) &nbsp;
+        <span class="legend-dot" style="background:var(--bad);"></span>Actual days (new settings, since 6/28)
+      </div>
+    </div>
+    <div class="card">
+      <h2>How the estimate works</h2>
+      <div class="note" id="modelNotes"></div>
+    </div>
+      </div>
+    </details>
 
-  <!-- ============ SCENARIO SIMULATOR ============ -->
-  <div id="tab-sim" style="display:none;">
-
+    <details class="fold">
+      <summary><span class="fold-title">What if…</span><span class="fold-sub">Try other weather, settings or appliances</span></summary>
+      <div class="fold-body">
     <div class="card">
       <h2>Quick presets</h2>
       <div class="preset-row">
@@ -610,7 +687,6 @@
         <button class="preset-btn" onclick="setTemp(5)">🧊 Deep Freeze (5°F)</button>
       </div>
     </div>
-
     <div class="card">
       <div class="card-title-row"><h2>Outdoor Temperature Scenario</h2><span class="info-btn" onclick="toggleNote('outdoorscenario')" title="More info">i</span></div>
       <div class="note" id="note-outdoorscenario" style="margin-bottom:8px; display:none;">Real data check: on 320 real cooling-season days, humidity had a statistically significant effect on electric cost even after accounting for temperature (p&lt;0.001) — a muggy 70°F day genuinely costs more to cool than a dry 70°F day. This home's actual humidity ranged 43%-96%, averaging ~72%. Effect only applies above the balance point, where the AC is doing real work.<br><br>The chart below plots cost across temperatures — the dashed line marks the current balance point (refit nightly), with cooling costs rising to its right and heating costs to its left.</div>
@@ -654,7 +730,6 @@
         </div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-title-row"><h2>Hypothetical Setpoint Adjustment</h2><span class="info-btn" onclick="toggleNote('setpointscope')" title="More info">i</span></div>
       <div class="note" id="note-setpointscope" style="margin-bottom:8px; display:none;">
@@ -674,7 +749,6 @@
         <div class="note" id="deltaBreakdown" style="margin-top:6px;"></div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-title-row"><h2>What Does This Appliance Cost?</h2><span class="info-btn" onclick="toggleNote('appliancerate')" title="More info">i</span></div>
       <div class="note" id="note-appliancerate" style="margin-bottom:8px; display:none;">Uses your marginal rate only (17.06¢/kWh) — the ~$22.62/month fixed charge doesn't change based on any one appliance, so it's left out of this comparison.</div>
@@ -703,34 +777,30 @@
         </div>
       </div>
     </div>
-
-    <div class="card">
-      <div class="card-title-row"><h2>Model vs. Reality Check</h2><span class="info-btn" onclick="toggleNote('modelreality')" title="More info">i</span></div>
-      <div class="note" id="note-modelreality" style="margin-bottom:8px; display:none;">Every real day of metered electric usage (457 days, blue) plotted against the fitted model curve. Red dots are days since the 6/28 AC-settings change — watch whether they sit above or below the line. Snapshot as of the data through July 1, 2026 — ask to rebuild this as new AEP data comes in.</div>
-      <svg id="realityChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
-      <div class="note">
-        <span class="legend-dot" style="background:var(--chart-line);"></span>Model curve &nbsp;
-        <span class="legend-dot" style="background:var(--chart-soft);"></span>Actual days (old settings) &nbsp;
-        <span class="legend-dot" style="background:var(--bad);"></span>Actual days (new settings, since 6/28)
       </div>
-    </div>
+    </details>
 
+    <details class="fold">
+      <summary><span class="fold-title">Seasonal cost calendar</span><span class="fold-sub">A typical year, month by month</span></summary>
+      <div class="fold-body">
     <div class="card">
-      <div class="card-title-row"><h2>Settings &amp; Test Tracker</h2><span class="info-btn" onclick="toggleNote('settingstracker')" title="More info">i</span></div>
-      <div class="note" id="note-settingstracker" style="margin-bottom:8px; display:none;">Pulled straight from <code>data/settings_changelog.csv</code> — log any future change there (new date + description, no code needed) and it shows up here automatically. "Model" is the same weather-fit model used everywhere else in this dashboard, which was built almost entirely from pre-change days, so it stands in for "what the original baseline would have cost" for each period's actual weather.</div>
-      <div id="settingsTracker"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title-row"><h2>Seasonal Cost Calendar</h2><span class="info-btn" onclick="toggleNote('seasonalcalendar')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Seasonal cost calendar</h2><span class="info-btn" onclick="toggleNote('seasonalcalendar')" title="More info">i</span></div>
       <div class="note" id="note-seasonalcalendar" style="margin-bottom:8px; display:none;">Real historical averages by calendar month (pooled across all years in the dataset) — a projected year at a glance, model prediction vs. what actually happened.</div>
       <div id="seasonalCalendar"></div>
     </div>
+      </div>
+    </details>
 
+    <details class="fold">
+      <summary><span class="fold-title">Settings and test history</span><span class="fold-sub">What changed, and what each change did</span></summary>
+      <div class="fold-body">
     <div class="card">
-      <h2>What the model is built on</h2>
-      <div class="note" id="modelNotes"></div>
+      <div class="card-title-row"><h2>Settings and test history</h2><span class="info-btn" onclick="toggleNote('settingstracker')" title="More info">i</span></div>
+      <div class="note" id="note-settingstracker" style="margin-bottom:8px; display:none;">Pulled straight from <code>data/settings_changelog.csv</code> — log any future change there (new date + description, no code needed) and it shows up here automatically. "Model" is the same weather-fit model used everywhere else in this dashboard, which was built almost entirely from pre-change days, so it stands in for "what the original baseline would have cost" for each period's actual weather.</div>
+      <div id="settingsTracker"></div>
     </div>
+      </div>
+    </details>
   </div>
 
   <!-- ============ OUTAGE POWER PLANNER ============ -->
@@ -748,6 +818,12 @@
       <div id="drillResult"></div>
     </div>
 
+    <div class="card">
+      <div class="card-title-row"><h2>Runtime by station</h2><span class="info-btn" onclick="toggleNote('stationruntime')" title="More info">i</span></div>
+      <div class="note" id="note-stationruntime" style="margin-bottom:8px; display:none;">Each station can only run on the battery capacity actually stationed there — a fridge in the kitchen can't draw on a battery upstairs. This is the realistic view; the combined totals above assume everything could share power, which it can't. Also assumes ~10% inverter/conversion loss plus a fixed 15W the power station itself burns while switched on (measured against the real 9/19/2026 outage \u2014 that overhead matters most for small loads like a lone fridge). Beyond that — real-world runtime varies with cycling, temperature, and inverter idle draw (your March outage test showed the fridge alone using less than the flat estimate).</div>
+      <div id="stationBreakdown"></div>
+      <div id="heaterWarning"></div>
+    </div>
 
     <div class="card">
       <h2>Quick presets</h2>
@@ -758,6 +834,9 @@
       </div>
     </div>
 
+    <details class="fold">
+      <summary><span class="fold-title">Batteries, tools and solar</span><span class="fold-sub">What you'll deploy</span></summary>
+      <div class="fold-body">
     <div class="card">
       <div class="card-title-row"><h2>1. Batteries you'll deploy</h2><span class="info-btn" onclick="toggleNote('batterysetup')" title="More info">i</span></div>
       <div class="note" id="note-batterysetup" style="margin-bottom:8px; display:none;">Set each battery's current charge if it's not sitting at 100% — the runtime estimate will use the real charge level, not an assumed full tank. Also set where each one is actually stationed — a battery can only power loads it's physically near, not the whole house at once.</div>
@@ -782,13 +861,11 @@
         <div class="big-number" id="totalWh">0 Wh</div>
       </div>
     </div>
-
     <div class="card">
       <div class="card-title-row"><h2>1b. EGO battery-powered devices</h2><span class="info-btn" onclick="toggleNote('egodirect')" title="More info">i</span></div>
       <div class="note" id="note-egodirect" style="margin-bottom:8px; display:none;">These EGO tools plug straight into an EGO battery — no inverter needed, and they can't run on the EcoFlow batteries. Each device uses its own battery, independent of whatever's powering the EGO Inverter above, so you can run more than one at once if you own enough batteries.</div>
       <div id="egoDirectList"></div>
     </div>
-
     <div class="card">
       <div class="card-title-row"><h2>2. Solar charging (optional)</h2><span class="info-btn" onclick="toggleNote('solarassumption')" title="More info">i</span></div>
       <div class="note" id="note-solarassumption" style="margin-bottom:8px; display:none;">Assumes ~65% real-world efficiency vs. the 400W rating (panel angle, clouds, charge-controller loss) — not the nameplate spec. This adds charge back in during the day rather than a one-time boost, so it matters most for outages longer than 24 hours.</div>
@@ -804,7 +881,12 @@
       </div>
       <div class="note" id="solarContribution" style="margin-top:6px; font-weight:600;"></div>
     </div>
+      </div>
+    </details>
 
+    <details class="fold">
+      <summary><span class="fold-title">Loads to run</span><span class="fold-sub">What each station has to power</span></summary>
+      <div class="fold-body">
     <div class="card">
       <div class="card-title-row"><h2>3. Loads you want to run</h2><span class="info-btn" onclick="toggleNote('loadstation')" title="More info">i</span></div>
       <div class="note" id="note-loadstation" style="margin-bottom:8px; display:none;">Set where each load actually is — the runtime by station below only counts a load against battery capacity that's stationed in the same place.</div>
@@ -829,16 +911,14 @@
         <div class="big-number" id="totalLoadW">0 W</div>
       </div>
     </div>
+      </div>
+    </details>
 
+    <details class="fold">
+      <summary><span class="fold-title">Hit a target runtime</span><span class="fold-sub">Load-shedding suggestions</span></summary>
+      <div class="fold-body">
     <div class="card">
-      <div class="card-title-row"><h2>Estimated runtime by station</h2><span class="info-btn" onclick="toggleNote('stationruntime')" title="More info">i</span></div>
-      <div class="note" id="note-stationruntime" style="margin-bottom:8px; display:none;">Each station can only run on the battery capacity actually stationed there — a fridge in the kitchen can't draw on a battery upstairs. This is the realistic view; the combined totals above assume everything could share power, which it can't. Also assumes ~10% inverter/conversion loss plus a fixed 15W the power station itself burns while switched on (measured against the real 9/19/2026 outage \u2014 that overhead matters most for small loads like a lone fridge). Beyond that — real-world runtime varies with cycling, temperature, and inverter idle draw (your March outage test showed the fridge alone using less than the flat estimate).</div>
-      <div id="stationBreakdown"></div>
-      <div id="heaterWarning"></div>
-    </div>
-
-    <div class="card">
-      <div class="card-title-row"><h2>Need to hit a specific runtime? Get load-shedding suggestions</h2><span class="info-btn" onclick="toggleNote('suggestionsnote')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Hit a target runtime</h2><span class="info-btn" onclick="toggleNote('suggestionsnote')" title="More info">i</span></div>
       <div class="note" id="note-suggestionsnote" style="margin-bottom:8px; display:none;">Suggestions are per-station — dropping a load in the kitchen doesn't help the bedroom's runtime, so each constrained station gets its own advice.</div>
       <div class="row">
         <label>Target runtime: <span class="val" id="targetHoursLabel">24</span> hours</label>
@@ -846,6 +926,8 @@
       </div>
       <div id="suggestionBox"></div>
     </div>
+      </div>
+    </details>
   </div>
 
   <footer id="footerLine">Personal reference tool — not a substitute for real-time monitoring during an actual outage.</footer>
@@ -1058,7 +1140,7 @@ function renderRoomSnapshot() {
 
   // "Outside" tile is live (via loadCurrentWeather), not from the Shortcut, so it always
   // renders here first as a loading placeholder even if indoor sensors have no data yet.
-  let html = '<div class="room-grid">';
+  let html = '<div class="room-grid room-list">';
   html += `
       <div class="room-tile" id="outsideTile">
         <div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
@@ -1071,7 +1153,7 @@ function renderRoomSnapshot() {
     container.innerHTML = html;
     return;
   }
-  ROOM_SNAPSHOT.forEach(r => {
+  ROOM_SNAPSHOT.filter(r => r.room !== 'Bedroom (HomePod)').forEach(r => {
     // Fridge is judged by food-safety thresholds (USDA: keep at/below 40°F), not
     // the room-comfort thresholds used for everything else here, and it has no
     // humidity sensor, so both the color rule and the second line are special-cased.
@@ -1084,51 +1166,71 @@ function renderRoomSnapshot() {
       : r.humidityPct + '% humidity';
     html += `
       <div class="room-tile">
-        <div class="room-name"><span class="room-dot" style="background:${dotColor};"></span>${r.room}</div>
+        <div class="room-name"><span class="room-dot" style="background:${dotColor};"></span>${({'Main Floor': 'Main floor', 'Basement Steps': 'Basement', 'Bedroom (Aqara)': 'Bedroom'})[r.room] || r.room}</div>
         <div class="room-temp">${r.tempF.toFixed(1)}°F</div>
         <div class="room-hum">${secondLine}</div>
       </div>`;
   });
   html += '</div>';
-  html += runningTodayHtml();
   container.innerHTML = html;
-  asOfEl.innerText = 'Outside is live; indoor rooms as of ' + ROOM_SNAPSHOT_AS_OF + ' — the page updates a few minutes after each Home Temp Report run.';
+  asOfEl.innerText = 'Indoor readings from ' + new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T')).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '. The page updates a few minutes after each Home Temp Report run.';
 }
 
-// Devices switched by plugs: on now, rough hours on since midnight, cost where watts are known.
-// Devices that stayed off all day are hidden. Hours come from 1.5-2 h apart readings, so they are approximate.
-const runningTodayHtml = () => {
-  if (typeof RUNNING_TODAY === 'undefined' || !RUNNING_TODAY.devices) return '';
-  const fmtT = s => { const d = new Date(s.replace(' ', 'T'));
-    return d.toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) +
-      (d.toDateString() === new Date(RUNNING_TODAY.asOf.replace(' ', 'T')).toDateString() ? '' : ' ' + d.toLocaleDateString([], {weekday: 'short'})); };
-  // Hours come up to the last reading; anything still on keeps counting until now (capped at 4 h, so a stalled report doesn't run away).
+// Running now: plug-switched devices, live hours since midnight and cost. Devices that ran
+// under 15 minutes today and are off now are hidden.
+function renderNowRunning() {
+  const el = document.getElementById('nowRunning');
+  if (!el || typeof RUNNING_TODAY === 'undefined' || !RUNNING_TODAY.devices) return;
   const asOfT = new Date(RUNNING_TODAY.asOf.replace(' ', 'T')).getTime();
   const sinceH = Math.max(0, Math.min(4, (Date.now() - asOfT) / 3.6e6));
   const sameDay = new Date().toDateString() === new Date(asOfT).toDateString();
-  let costToday = 0;
-  RUNNING_TODAY.devices.forEach(d => {
-    d.liveHours = d.hours + (d.on === 1 && sameDay ? sinceH : 0);
-    d.liveCost = d.watts ? d.liveHours * d.watts / 1000 * (RUNNING_TODAY.rate || 0.1892) : null;
-    if (d.liveCost) costToday += d.liveCost;
+  let cost = 0;
+  const devs = RUNNING_TODAY.devices.map(d => {
+    const hours = sameDay ? d.hours + (d.on === 1 ? sinceH : 0) : (d.on === 1 ? sinceH : 0);
+    const c = d.watts ? hours * d.watts / 1000 * (RUNNING_TODAY.rate || ELECTRIC.rate) : null;
+    if (c) cost += c;
+    return Object.assign({}, d, { liveHours: hours, liveCost: c });
   });
-  RUNNING_TODAY.costToday = costToday;
-  const shown = RUNNING_TODAY.devices.filter(d => d.on === 1 || d.hours > 0);
-  let h = '<div class="run-wrap"><div class="run-head">Running today' +
-    (RUNNING_TODAY.costToday > 0 ? ` <span class="run-total">$${RUNNING_TODAY.costToday.toFixed(2)}</span>` : '') + '</div>';
-  if (!shown.length) return h + '<div class="run-row"><span class="run-name">Nothing switched on today</span></div></div>';
+  const on = devs.filter(d => d.on === 1);
+  const shown = devs.filter(d => d.on === 1 || d.liveHours >= 0.25).sort((a, b) => (b.on - a.on) || (b.liveHours - a.liveHours));
+  const t = s => new Date(s.replace(' ', 'T')).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+  const since = s => { const d = new Date(s.replace(' ', 'T')); return d.toDateString() === new Date().toDateString() ? 'since ' + t(s) : 'since ' + d.toLocaleDateString([], { weekday: 'short' }) + ' ' + t(s); };
+  const est = document.getElementById('todayEstimate');
+  const estTxt = est && /\$/.test(est.innerText) ? est.innerText : '–';
+  let html = `<div class="run-big"><div><div class="big-number" id="nowTodayVal">${estTxt}</div>
+    <div class="month-sub">whole house today, estimated from the forecast</div></div>
+    <div class="run-cap">${on.length ? on.length + ' on now' : 'Nothing on'}${cost > 0 ? '<br>tracked devices $' + cost.toFixed(2) : ''}</div></div>`;
+  if (!shown.length) html += '<div class="note">Nothing has been switched on today.</div>';
   shown.forEach(d => {
-    const state = d.on === 1 ? (d.onSince ? 'on since ' + fmtT(d.onSince) : 'on') : 'off now';
-    const right = '~' + d.liveHours.toFixed(1) + ' h' + (d.liveCost !== null ? ' · $' + d.liveCost.toFixed(2) : '');
-    h += `<div class="run-row"><span class="room-dot" style="background:${d.on === 1 ? 'var(--good, #34c759)' : 'var(--neutral)'};"></span>` +
-      `<span class="run-name">${d.name}<span class="run-sub">${state}${d.watts === null ? ' · watts not metered yet' : ''}</span></span>` +
-      `<span class="run-val">${right}</span></div>`;
+    html += `<div class="run-row"><span class="run-dot" style="background:${d.on === 1 ? (DEVICE_COLORS[d.name] || 'var(--good)') : 'var(--track)'};"></span>
+      <span class="run-name">${d.name}<span class="run-sub">${d.on === 1 ? 'On ' + (d.onSince ? since(d.onSince) : '') : 'Off now'}${d.watts === null ? ' · watts not measured yet' : ''}</span></span>
+      <span class="run-val"><b>${d.liveCost !== null ? '$' + d.liveCost.toFixed(2) : '–'}</b>${d.liveHours.toFixed(1)} h today</span></div>`;
   });
-  return h + '</div>';
-};
+  el.innerHTML = html;
+}
+
+function renderNowLinks() {
+  if (!DAILY_RECORDS.length) return;
+  const r = DAILY_RECORDS[DAILY_RECORDS.length - 1];
+  const actual = actualElecCost(r[3]), d = actual - electricDaily(r[1], r[2]).cost;
+  const lv = document.getElementById('nowLatestVal'), ls = document.getElementById('nowLatestSub');
+  if (lv) lv.innerText = '$' + actual.toFixed(2);
+  if (ls) ls.innerText = fmtDateNice(r[0]) + ' · ' + (Math.abs(d) <= (ELECTRIC.typicalMissUsd || 1) ? 'about as expected' : (d > 0 ? '$' + d.toFixed(2) + ' over' : '$' + Math.abs(d).toFixed(2) + ' under') + ' the weather');
+  const snap = (typeof FORECAST_SNAPSHOT !== 'undefined') ? FORECAST_SNAPSHOT : null;
+  if (snap && snap.hours) {
+    const now = new Date(), end = new Date(now); end.setHours(10, 0, 0, 0); if (now.getHours() >= 10) end.setDate(end.getDate() + 1);
+    const ahead = snap.hours.filter(h => { const t = new Date(h[0]); return t >= now && t <= end; });
+    if (ahead.length) {
+      const low = ahead.reduce((a, h) => h[1] < a[1] ? h : a);
+      const tv = document.getElementById('nowTonightVal'), ts = document.getElementById('nowTonightSub');
+      if (tv) tv.innerText = Math.round(low[1]) + '°';
+      if (ts) ts.innerText = 'Low around ' + new Date(low[0]).toLocaleTimeString([], { hour: 'numeric' }) + (low[1] <= 32 ? ' · freezing' : '');
+    }
+  }
+}
 
 // ---------- TABS ----------
-const TAB_IDS = ['ahead', 'today', 'sim', 'outage'];
+const TAB_IDS = ['now', 'days', 'ahead', 'outage'];
 function showTab(tab) {
   TAB_IDS.forEach(t => {
     const el = document.getElementById('tab-' + t);
@@ -1410,6 +1512,17 @@ function renderSettingsTracker() {
     const inner = log.filter(e => !isSetting(e) && e[0] >= startDate && (endDate === null || e[0] < endDate));
     let eventsHtml = '';
     if (inner.length) {
+      const evHtml = e => {
+        const kind = e[3] === 'occupancy' ? 'occupancy' : 'event';
+        return `<div class="tp-event"><span class="tp-chip ${kind}">${kind}</span>
+                  <strong>${e[0]}</strong> — ${e[2]}</div>`;
+      };
+      const newest = [...inner].reverse();
+      eventsHtml = '<div class="tp-events">' + newest.slice(0, 3).map(evHtml).join('') +
+        (newest.length > 3 ? `<div style="display:none;">${newest.slice(3).map(evHtml).join('')}</div>
+          <button class="tracker-more" onclick="this.previousElementSibling.style.display='block'; this.remove();">Show ${newest.length - 3} older events</button>` : '') + '</div>';
+    }
+    if (false) {
       eventsHtml = '<div class="tp-events">' + inner.map(e => {
         const kind = e[3] === 'occupancy' ? 'occupancy' : 'event';
         return `<div class="tp-event"><span class="tp-chip ${kind}">${kind}</span>
@@ -1428,7 +1541,11 @@ function renderSettingsTracker() {
       ${eventsHtml}
     </div>`;
   }
-  container.innerHTML = rows;
+  const blocks = rows.split('<div class="tracker-period">').filter(Boolean).reverse();
+  const SHOW = 4;
+  container.innerHTML = blocks.slice(0, SHOW).map(b => '<div class="tracker-period">' + b).join('') +
+    (blocks.length > SHOW ? `<div id="trackerRest" style="display:none;">${blocks.slice(SHOW).map(b => '<div class="tracker-period">' + b).join('')}</div>
+      <button class="tracker-more" onclick="this.previousElementSibling.style.display='block'; this.remove();">Show all ${blocks.length} periods</button>` : '');
 }
 
 // ---------- MONTHLY BILL ESTIMATE - TRACK RECORD ----------
@@ -1538,12 +1655,11 @@ function renderDataStaleness() {
     const word = days <= s.veryStaleAt ? 'aging' : 'stale';
     pills += `<span class="confidence-badge"><span class="dot" style="background:${color};"></span>${s.label}: ${days} days old <span class="sub">(${word})</span></span>`;
   });
-  if (pills) {
-    row.innerHTML = pills;
-  } else {
-    const worst = Math.max(...sources.map(s => daysSince(s.date)));
-    row.innerHTML = `<span class="all-current"><span class="dot" style="background:var(--good);"></span>All data current</span>`;
-  }
+  const ago = (ts) => { const m = Math.max(0, Math.round((now - new Date(ts.replace(' ', 'T'))) / 60000));
+    return m < 60 ? m + ' min ago' : (m < 1440 ? Math.floor(m / 60) + ' h ago' : Math.floor(m / 1440) + ' days ago'); };
+  const house = (typeof ROOM_SNAPSHOT_AS_OF !== 'undefined' && ROOM_SNAPSHOT_AS_OF) ? 'House ' + ago(ROOM_SNAPSHOT_AS_OF) : '';
+  const elec = 'electric through ' + fmtDateNice(LAST_DATA_DATES.aep);
+  row.innerHTML = (pills ? pills : '') + `<span class="all-current"><span class="dot" style="background:${pills ? 'var(--warn)' : 'var(--good)'};"></span>${[house, elec].filter(Boolean).join(' · ')}</span>`;
 }
 
 // ---------- SEASONAL COST CALENDAR ----------
@@ -2460,7 +2576,7 @@ function renderAlertStrip() {
   el.innerHTML = alerts.map(a => '<div class="warning" style="margin-top:0; margin-bottom:8px;">' + a + '</div>').join('');
 }
 
-let recentOffset = 0, selectedRecentIdx = null, recentAnimate = true;
+let recentOffset = 0, selectedRecentIdx = 13, recentAnimate = true;
 
 function shiftRecent(dir) {
   const N = 14, maxOff = Math.max(0, DAILY_RECORDS.length - N);
@@ -2473,7 +2589,7 @@ function shiftRecent(dir) {
 }
 
 function selectRecentDay(i) {
-  selectedRecentIdx = (selectedRecentIdx === i) ? null : i;
+  selectedRecentIdx = i;
   recentAnimate = false;
   renderRecentChart();
 }
@@ -2534,19 +2650,105 @@ function renderRecentChart() {
   recentAnimate = false;
 
   const detail = document.getElementById('recentDetail');
-  if (detail) {
-    if (selectedRecentIdx !== null && rows[selectedRecentIdx]) {
-      const r = rows[selectedRecentIdx], rec = r.rec;
-      const delta = r.actual - r.model;
-      const dc = delta <= 0 ? 'var(--good)' : 'var(--bad)';
-      detail.innerHTML = `<div class="day-detail">
-        <strong>${fmtDateNice(rec[0])}</strong> — $${r.actual.toFixed(2)} actual · ${rec[3].toFixed(1)} kWh
-        <div class="note" style="margin-top:3px;">Model expected $${r.model.toFixed(2)} for ${rec[1].toFixed(0)}°F / ${rec[2].toFixed(0)}% humidity → <span style="color:${dc}; font-weight:650;">${delta >= 0 ? '+' : '−'}$${Math.abs(delta).toFixed(2)}</span> vs. expected <span style=\"opacity:0.7;\">(typical miss ±$${(ELECTRIC.typicalMissUsd || 0).toFixed(2)})</span></div>
-      </div>`;
-    } else {
-      detail.innerHTML = '';
-    }
+  if (detail) detail.innerHTML = '';
+  if (selectedRecentIdx !== null && rows[selectedRecentIdx]) renderDayStory(rows[selectedRecentIdx].rec[0]);
+}
+
+// ---------- DAY STORY: why was this day high or low? ----------
+// Compares the day's 24 hours of electric use with the median of the 30 days before it,
+// lists what the plug-switched devices did and anything logged that day.
+const DEVICE_COLORS = { 'Heat lamp': '#FFCC00', 'Front cable': '#FF9500', 'Rear cable': '#FF9500', 'Crawlspace fan': '#34C759', 'Bedroom heater': '#FF2D55' };
+function usualHours(date) {
+  const days = Object.keys(typeof DAY_HOURS !== 'undefined' ? DAY_HOURS : {}).filter(d => d < date).slice(-30);
+  if (days.length < 7) return null;
+  return Array.from({ length: 24 }, (_, h) => {
+    const v = days.map(d => DAY_HOURS[d][h]).sort((a, b) => a - b);
+    return v[Math.floor(v.length / 2)];
+  });
+}
+const hourLabel = h => (h % 12 || 12) + (h < 12 ? ' AM' : ' PM');
+function renderDayStory(date) {
+  const el = document.getElementById('dayStory');
+  if (!el) return;
+  const rec = DAILY_RECORDS.find(r => r[0] === date);
+  if (!rec) { el.innerHTML = ''; return; }
+  const actual = actualElecCost(rec[3]), model = electricDaily(rec[1], rec[2]).cost, delta = actual - model;
+  const miss = ELECTRIC.typicalMissUsd || 1;
+  const verdict = Math.abs(delta) <= miss ? 'About what the weather explains'
+    : (delta > 0 ? '$' + delta.toFixed(2) + ' more than the weather explains' : '$' + Math.abs(delta).toFixed(2) + ' less than the weather explains');
+  const vColor = Math.abs(delta) <= miss ? 'var(--sub)' : (delta > 0 ? 'var(--bad)' : 'var(--good)');
+  let html = `<div class="story"><div class="story-head"><div class="story-date">${fmtDateNice(date)}</div><div class="story-cost">$${actual.toFixed(2)}</div></div>
+    <div class="story-verdict" style="color:${vColor};">${verdict}</div>`;
+  const hrs = (typeof DAY_HOURS !== 'undefined') ? DAY_HOURS[date] : null;
+  const usual = hrs ? usualHours(date) : null;
+  const why = [];
+  if (hrs && usual) {
+    const W = 340, H = 120, L = 4, R = 4, T = 6, B = 18, n = 24, slot = (W - L - R) / n;
+    const max = Math.max(...hrs, ...usual, 0.5);
+    const y = v => H - B - (v / max) * (H - T - B);
+    let svg = '';
+    hrs.forEach((v, h) => {
+      const x = L + h * slot, over = v - usual[h] > 0.6;
+      svg += `<rect x="${(x + 1).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(slot - 2).toFixed(1)}" height="${(H - B - y(v)).toFixed(1)}" rx="2" style="fill:${over ? 'var(--warn)' : 'var(--chart-soft)'}"/>`;
+      svg += `<line x1="${(x + 0.5).toFixed(1)}" x2="${(x + slot - 0.5).toFixed(1)}" y1="${y(usual[h]).toFixed(1)}" y2="${y(usual[h]).toFixed(1)}" style="stroke:var(--chart-strong)" stroke-width="1.6"/>`;
+    });
+    [0, 6, 12, 18].forEach(h => { svg += `<text x="${(L + h * slot + 1).toFixed(1)}" y="${H - 4}" font-size="9" style="fill:var(--chart-text)">${h === 0 ? '12a' : h === 12 ? '12p' : (h % 12) + (h < 12 ? 'a' : 'p')}</text>`; });
+    html += `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="Electric use by hour on ${fmtDateNice(date)} compared with a usual day">${svg}</svg>
+      <div class="note" style="margin-top:2px;"><span class="legend-dot" style="background:var(--warn);"></span>hours well above usual &nbsp; <span class="legend-dot" style="background:var(--chart-strong);"></span>usual for that hour (last 30 days)</div>`;
+    // group consecutive above-usual hours into blocks
+    const blocks = []; let cur = null;
+    hrs.forEach((v, h) => {
+      const extra = v - usual[h];
+      if (extra > 0.6) { if (cur && cur.end === h - 1) { cur.end = h; cur.extra += extra; } else { cur = { start: h, end: h, extra }; blocks.push(cur); } }
+    });
+    blocks.filter(b => b.extra >= 1).sort((a, b) => b.extra - a.extra).slice(0, 3).forEach(b => {
+      why.push(['Extra use', `${hourLabel(b.start)}–${hourLabel((b.end + 1) % 24)}: ${b.extra.toFixed(1)} kWh above usual (~$${(b.extra * ELECTRIC.rate).toFixed(2)})`]);
+    });
   }
+  why.push(['Weather', `${rec[1].toFixed(0)}°F average, ${rec[2].toFixed(0)}% humidity · ${rec[3].toFixed(1)} kWh used, $${model.toFixed(2)} expected`]);
+  const dev = (typeof DEVICE_DAYS !== 'undefined' && DEVICE_DAYS[date]) || {};
+  const devs = Object.entries(dev);
+  if (devs.length) why.push(['Devices', '<span class="chips">' + devs.map(([n, h]) => `<span class="chip"><span class="legend-dot" style="background:${DEVICE_COLORS[n] || 'var(--sub)'};"></span>${n} ${h.toFixed(1)} h</span>`).join('') + '</span>']);
+  // logged notes: first sentence of each, at most two (the full text is in the settings history)
+  const notes = SETTINGS_LOG.filter(e => e[0] === date);
+  notes.slice(0, 2).forEach(e => {
+    let t = e[2].split(/(?<=[.!?])\s|\s\(/)[0];
+    if (t.length > 110) t = t.slice(0, 110).replace(/\s\S*$/, '') + '…';
+    why.push(['Logged', t]);
+  });
+  if (notes.length > 2) why.push(['', `<span class="note" style="margin:0;">${notes.length - 2} more note${notes.length > 3 ? 's' : ''} in the settings history</span>`]);
+  html += '<ul class="story-why">' + why.map(([k, v]) => `<li><span class="k">${k}</span><span>${v}</span></li>`).join('') + '</ul></div>';
+  el.innerHTML = html;
+}
+
+// Jump the chart to a day (null = latest) and show its story
+function openDay(date) {
+  try { showTab('days'); } catch (e) { /* not in a browser */ }
+  const total = DAILY_RECORDS.length, N = 14;
+  const idx = date === null ? total - 1 : DAILY_RECORDS.findIndex(r => r[0] === date);
+  if (idx < 0) return;
+  recentOffset = Math.max(0, total - N - idx);
+  const end = total - recentOffset, startI = Math.max(0, end - N);
+  selectedRecentIdx = idx - startI;
+  recentAnimate = false;
+  renderRecentChart();
+  const card = document.getElementById('recentChart');
+  if (card && card.scrollIntoView) card.scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+function renderSurprises() {
+  const el = document.getElementById('daySurprises');
+  if (!el || !DAILY_RECORDS.length) return;
+  const rows = DAILY_RECORDS.slice(-60).map(r => ({ r, d: actualElecCost(r[3]) - electricDaily(r[1], r[2]).cost }));
+  const high = rows.filter(x => x.d > 0).sort((a, b) => b.d - a.d).slice(0, 4);
+  const low = rows.filter(x => x.d < 0).sort((a, b) => a.d - b.d).slice(0, 2);
+  el.innerHTML = high.concat(low).map(x => {
+    const dev = (typeof DEVICE_DAYS !== 'undefined' && DEVICE_DAYS[x.r[0]]) || {};
+    const heater = dev['Bedroom heater'] ? ' · heater ' + dev['Bedroom heater'].toFixed(1) + ' h' : '';
+    return `<div class="sur-row" onclick="openDay('${x.r[0]}')"><div class="sur-main"><div class="sur-date">${fmtDateNice(x.r[0])}</div>
+      <div class="sur-sub">${x.r[1].toFixed(0)}°F · ${x.r[3].toFixed(1)} kWh${heater}</div></div>
+      <div class="sur-val" style="color:${x.d > 0 ? 'var(--bad)' : 'var(--good)'};">${x.d > 0 ? '+' : '−'}$${Math.abs(x.d).toFixed(2)}</div><span class="chev-r">&#8250;</span></div>`;
+  }).join('');
 }
 
 function renderMonthSoFar() {
@@ -2564,14 +2766,11 @@ function renderMonthSoFar() {
   const typicalElecDay = ELECTRIC.fixedPerDay + m[3] * ELECTRIC.rate;
   const gasDay = (m[5] !== null && m[5] !== undefined) ? m[5] : gasDaily(m[1]);
   const projected = avgDay * daysInMonth + gasDay * daysInMonth;
-  el.innerHTML = `
-    <div class="stat-grid">
-      <div class="stat-box"><div class="stat-label">Electric so far</div><div class="stat-value">$${totalElec.toFixed(0)}</div><div class="stat-sub">${recs.length} metered day${recs.length === 1 ? '' : 's'} in ${monthName}</div></div>
-      <div class="stat-box"><div class="stat-label">Avg per day</div><div class="stat-value">$${avgDay.toFixed(2)}</div><div class="stat-sub">typical ${monthName}: $${typicalElecDay.toFixed(2)}/day</div></div>
-      <div class="stat-box"><div class="stat-label">Full-month pace</div><div class="stat-value">$${projected.toFixed(0)}</div><div class="stat-sub">incl. ~$${(gasDay * daysInMonth).toFixed(0)} gas</div></div>
-    </div>
-    <div class="note" style="margin-top:8px;">"Pace" assumes the rest of ${monthName} looks like the metered days so far — weather swings will move it.</div>
-  `;
+  const diff = avgDay - typicalElecDay;
+  el.innerHTML = `<ul class="story-why">
+      <li><span class="k">So far</span><span>$${totalElec.toFixed(0)} electric over ${recs.length} metered day${recs.length === 1 ? '' : 's'}</span></li>
+      <li><span class="k">Per day</span><span>$${avgDay.toFixed(2)}, ${Math.abs(diff) < 0.25 ? 'about normal' : (diff > 0 ? '$' + diff.toFixed(2) + ' above' : '$' + Math.abs(diff).toFixed(2) + ' below')} a typical ${monthName} ($${typicalElecDay.toFixed(2)})</span></li>
+    </ul>`;
 }
 
 function togglePerfNote() {
@@ -2672,14 +2871,15 @@ function renderModelNotes() {
 
 function renderToday() {
   renderModelNotes();
-  renderAlertStrip();
-  renderTodayHero();
+  renderNowRunning();
+  renderNowLinks();
   renderRecentChart();
+  renderSurprises();
   renderMonthSoFar();
   renderRecentPerformance();
   renderMonthlyAccuracy();
   const eb = document.getElementById('eyebrowDate');
-  if (eb) eb.innerText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' }).toUpperCase();
+  if (eb) eb.innerText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const fl = document.getElementById('footerLine');
   if (fl) fl.innerText = 'Personal reference tool — not a substitute for real-time monitoring during an actual outage. Electric data through ' + LAST_DATA_DATES.aep + '.';
 }
@@ -2757,15 +2957,22 @@ function loadCurrentWeather() {
   }).catch(() => {
     clearTimeout(weatherTimeout);
     if (note) note.innerText = 'Couldn\'t reach live weather right now — showing the default 45°F / 72% scenario instead. Move the sliders to explore other conditions.';
+    const snap = (typeof FORECAST_SNAPSHOT !== 'undefined') ? FORECAST_SNAPSHOT : null;
+    const nowT = Date.now();
+    const past = snap && snap.hours ? snap.hours.filter(h => new Date(h[0]).getTime() <= nowT) : [];
+    const last = past.length ? past[past.length - 1] : null;
     if (outsideTile) {
-      outsideTile.innerHTML = `
-        <div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
-        <div class="room-temp">--°F</div>
-        <div class="room-hum">Live weather unavailable</div>`;
+      outsideTile.innerHTML = last
+        ? `<div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
+           <div class="room-temp">${Math.round(last[1])}°F</div>
+           <div class="room-hum">forecast, saved ${snap.fetched.slice(11)}</div>`
+        : `<div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
+           <div class="room-temp">--°F</div>
+           <div class="room-hum">Weather unavailable</div>`;
     }
-    const todayEl = document.getElementById('todayEstimate'), todaySub = document.getElementById('todayEstimateSub');
-    if (todayEl) todayEl.innerText = '—';
-    if (todaySub) todaySub.innerText = 'Forecast unavailable';
+    FORECAST_BY_DATE = {};
+    if (snap && snap.days) Object.entries(snap.days).forEach(([d, v]) => { FORECAST_BY_DATE[d] = { low: v[0], high: v[1] }; });
+    renderTodaysPriceEstimate();
     renderMonthlyBillEstimate();
   });
 }
@@ -2776,7 +2983,8 @@ function renderTodaysPriceEstimate(todayHumidity) {
   const el = document.getElementById('todayEstimate');
   const sub = document.getElementById('todayEstimateSub');
   if (!el) return;
-  const todayStr = new Date().toISOString().slice(0, 10);
+  const nd = new Date();
+  const todayStr = nd.getFullYear() + '-' + String(nd.getMonth() + 1).padStart(2, '0') + '-' + String(nd.getDate()).padStart(2, '0');
   const fc = FORECAST_BY_DATE[todayStr];
   if (!fc) {
     el.innerText = '—';
@@ -2787,6 +2995,7 @@ function renderTodaysPriceEstimate(todayHumidity) {
   const h = (typeof todayHumidity === 'number') ? todayHumidity : ELECTRIC.humidityBaseline;
   const cost = electricDaily(avgT, h).cost + gasDaily(avgT);
   el.innerText = '$' + cost.toFixed(2);
+  const nt = document.getElementById('nowTodayVal'); if (nt) nt.innerText = '$' + cost.toFixed(2);
   if (sub) sub.innerText = 'Forecast ' + Math.round(fc.high) + '°F / ' + Math.round(fc.low) + '°F';
 }
 
@@ -2825,6 +3034,8 @@ function renderMonthlyBillEstimate() {
     total += elec + gas;
   }
   el.innerText = '$' + total.toFixed(0);
+  const nv = document.getElementById('nowMonthVal'); if (nv) nv.innerText = '$' + total.toFixed(0);
+  const ns = document.getElementById('nowMonthSub'); if (ns) ns.innerText = 'Projected bill, electric + gas';
   if (sub) sub.innerText = recs.length + ' actual + ' + forecastDays + ' forecast + ' + historicalDays + ' avg-based day' + (historicalDays === 1 ? '' : 's');
 }
 
