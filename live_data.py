@@ -92,7 +92,7 @@ def running_today(rows, rate):
                      "onSince": on_since.strftime("%Y-%m-%d %H:%M") if on_since else None,
                      "watts": watts, "cost": cost, "note": note})
     return {"asOf": last_dt.strftime("%Y-%m-%d %H:%M"), "devices": out,
-            "costToday": round(total, 2)}
+            "costToday": round(total, 2), "rate": rate}
 
 
 def _hist(rows, last_dt, hours=24):
@@ -195,6 +195,7 @@ def status_doc(rows, running, built_at, snap=None, model=None):
         "running": [d["name"] for d in running["devices"] if d["on"] == 1],
         "devices": running["devices"],
         "costToday": running["costToday"],
+        "rate": running["rate"],                     # $/kWh, so the widget can keep counting devices that are on
         "tonight": tonight,                          # {low, at, crawlLow?}
         "hist": _hist(rows, dt),                     # [time, crawl, basement, main, fridge, bedroom]
         "outHours": out_hours,                       # [time, outdoor °F], 24 h back to 18 h ahead

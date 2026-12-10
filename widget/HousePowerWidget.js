@@ -50,6 +50,16 @@ async function getJSON(url, seconds) {
 async function load() {
   const s = await getJSON(DATA_URL + "?t=" + Date.now(), 10);
   if (!s) return null;
+  // device hours run up to the last reading; anything still on keeps counting until now (max 4 h)
+  const sinceH = Math.max(0, Math.min(4, (Date.now() - new Date(s.asOf).getTime()) / 3600000));
+  const sameDay = new Date().toDateString() === new Date(s.asOf).toDateString();
+  let cost = 0;
+  (s.devices || []).forEach((d) => {
+    if (d.on === 1 && sameDay) d.hours += sinceH;
+    d.cost = d.watts ? d.hours * d.watts / 1000 * (s.rate || 0.1892) : null;
+    if (d.cost) cost += d.cost;
+  });
+  s.costToday = cost;
   const live = await getJSON("https://api.open-meteo.com/v1/forecast?latitude=" + LAT + "&longitude=" + LON +
     "&current=temperature_2m&temperature_unit=fahrenheit&timezone=America%2FNew_York", 6);
   if (live && live.current && typeof live.current.temperature_2m === "number") {
