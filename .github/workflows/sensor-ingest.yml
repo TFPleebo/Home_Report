@@ -82,4 +82,4 @@ jobs:
         if: steps.append.outputs.changed == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
-        run: gh workflow run daily-weather.yml -R "${{ github.repository }}" -f quick=true
+        run: gh api -X POST "repos/${{ github.repository }}/actions/workflows/daily-weather.yml/dispatches" -f ref=main -f "inputs[quick]=true"
