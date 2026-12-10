@@ -326,6 +326,10 @@ def main():
     extra, pred_status = ahead_data.build(daily, refit_model(daily))
     print("  predictions: " + pred_status)
 
+    # Today tab: what's running today and its cost; status.json for the phone widget.
+    import live_data
+    extra = list(extra) + live_data.build(dashboard_rate())
+
     block = build_block(daily, sensors, settings, gas_by_month, last_aep, last_sensor_dt, last_gas, extra)
 
     html = DASHBOARD.read_text()

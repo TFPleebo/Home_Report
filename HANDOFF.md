@@ -62,6 +62,12 @@ First tab of the dashboard, built by `ahead_data.py` (called from `update_dashbo
 
 **Mac caution:** `publish_dashboard.py` copies the Mac's own `house_power_dashboard.html`, `update_dashboard_data.py` and `smoke_test.js` over GitHub's. Until the Mac folder has the new versions (plus `ahead_data.py`), a Mac publish would remove the Ahead tab. Copy them from GitHub to the Mac before any Mac publish.
 
+## 3c. Live pieces (added 12-10)
+
+- **Running today** (Today tab, under the room tiles; `live_data.py`): each plug-switched device that was on today, with approximate hours since midnight (from readings 1.5-2 h apart: a gap between two "on" readings counts in full, a gap where the state changed counts half) and cost where the wattage is known. Heat lamp 500 W, bedroom heater 1500 W (nameplate), fan 4.6 W. **Front and rear heat cables are not metered yet**: fill in `DEVICES` in `live_data.py` once Lee measures them.
+- **status.json** (site root, written by `live_data.py` on every build): latest readings, status level (alert if crawl < 40°F or fridge > 40°F; watch if crawl < 45°F), what's on, today's cost. Feeds the Scriptable widget in `widget/HousePowerWidget.js` (also served at /widget/HousePowerWidget.js).
+- **Missed-report watchdog** (`watchdog.py` + `.github/workflows/watchdog.yml`, every 20 min): learns the report schedule from the last 10 days (times seen on 60%+ of days), flags a slot with no reading from 15 min before to 40 min after, and sends one ntfy notification per missed slot (deduped with the Actions cache). The ntfy topic is the repo secret `NTFY_TOPIC` (Lee adds it in GitHub Settings; never put it in the public repo). GitHub may start the job late.
+
 ## 4. Pipeline and how to publish
 
 ```

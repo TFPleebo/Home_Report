@@ -1,0 +1,16 @@
+{
+ "asOf": "2026-12-10T09:47",
+ "builtAt": "2026-12-10T10:01",
+ "level": "ok",
+ "message": "All good",
+ "crawl": 50.9,
+ "crawlRH": 59.0,
+ "basement": 63.14,
+ "main": 69.62,
+ "fridge": 36.68,
+ "running": [
+  "Crawlspace fan"
+ ],
+ "costToday": 0.01,
+ "page": "https://tfpleebo.github.io/Home_Report/"
+}

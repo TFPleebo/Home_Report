@@ -1,0 +1,70 @@
+# Missed-report watchdog: every 20 minutes, checks that each scheduled Home Temp Report
+# reading arrived (see watchdog.py) and sends one phone notification per missed report
+# through ntfy. The ntfy topic lives in the repository secret NTFY_TOPIC (not in this
+# public file); with no secret set, the check still runs but sends nothing.
+# GitHub can start scheduled jobs late, so an alert may come 20-60 min after the deadline.
+name: Missed-report watchdog
+
+on:
+  schedule:
+    - cron: "*/20 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: watchdog
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+          sparse-checkout: |
+            watchdog.py
+            data/home_sensors_inbox.csv
+          sparse-checkout-cone-mode: false
+
+      - name: Look for a missed report
+        id: wd
+        run: python3 watchdog.py
+
+      - name: Already alerted for this one?
+        if: steps.wd.outputs.missed != ''
+        id: seen
+        uses: actions/cache/restore@v4
+        with:
+          path: .alerted
+          key: alerted-${{ steps.wd.outputs.missed }}
+          lookup-only: true
+
+      - name: Send phone notification
+        id: send
+        if: steps.wd.outputs.missed != '' && steps.seen.outputs.cache-hit != 'true'
+        env:
+          TOPIC: ${{ secrets.NTFY_TOPIC }}
+          MISSED: ${{ steps.wd.outputs.missed }}
+          LAST: ${{ steps.wd.outputs.last }}
+        run: |
+          if [ -z "$TOPIC" ]; then echo "NTFY_TOPIC not set - no notification sent"; exit 0; fi
+          SLOT=$(date -d "$MISSED" +"%-I:%M %p")
+          curl -fsS \
+            -H "Title: Home Temp Report missed ${SLOT}" \
+            -H "Tags: warning" \
+            -H "Click: https://tfpleebo.github.io/Home_Report/" \
+            -d "No reading arrived for the ${SLOT} report. Last one: ${LAST}. A sensor, HomePod or plug probably didn't answer - open Home to check." \
+            "https://ntfy.sh/$TOPIC"
+          mkdir -p .alerted && date > .alerted/sent
+          echo "sent=true" >> "$GITHUB_OUTPUT"
+
+      - name: Remember the alert
+        if: steps.send.outputs.sent == 'true'
+        uses: actions/cache/save@v4
+        with:
+          path: .alerted
+          key: alerted-${{ steps.wd.outputs.missed }}
