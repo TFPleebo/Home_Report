@@ -42,6 +42,11 @@ jobs:
       - name: Smoke test the page
         run: node smoke_test.js
 
+      - name: Left-on alerts
+        env:
+          NTFY_TOPIC: ${{ secrets.NTFY_TOPIC }}
+        run: python3 alerts.py
+
       - name: Stage published site
         run: |
           cp house_power_dashboard.html index.html
