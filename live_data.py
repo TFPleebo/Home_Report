@@ -96,10 +96,10 @@ def running_today(rows, rate):
 
 
 def _hist(rows, last_dt, hours=24):
-    """Indoor readings from the last `hours`: [time, crawl, basement, main, fridge]."""
+    """Indoor readings from the last `hours`: [time, crawl, basement, main, fridge, bedroom]."""
     cut = last_dt - timedelta(hours=hours)
     return [[dt.strftime("%Y-%m-%dT%H:%M"), _num(r.get("Crawlspace_Temp_F")), _num(r.get("Basement_Temp_F")),
-             _num(r.get("Main_Temp_F")), _num(r.get("Fridge_Temp_F"))]
+             _num(r.get("Main_Temp_F")), _num(r.get("Fridge_Temp_F")), _num(r.get("BedroomAqara_Temp_F"))]
             for dt, r in rows if dt >= cut]
 
 
@@ -196,7 +196,7 @@ def status_doc(rows, running, built_at, snap=None, model=None):
         "devices": running["devices"],
         "costToday": running["costToday"],
         "tonight": tonight,                          # {low, at, crawlLow?}
-        "hist": _hist(rows, dt),                     # [time, crawl, basement, main, fridge]
+        "hist": _hist(rows, dt),                     # [time, crawl, basement, main, fridge, bedroom]
         "outHours": out_hours,                       # [time, outdoor °F], 24 h back to 18 h ahead
         "page": "https://tfpleebo.github.io/Home_Report/",
     }

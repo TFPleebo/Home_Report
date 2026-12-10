@@ -138,9 +138,9 @@ function dashed(dc, x0, x1, y, color, width) {
   for (let x = x0; x < x1; x += 6) dc.fillRect(new Rect(x, y - width / 2, Math.min(3, x1 - x), width));
 }
 
-// 24 h sparkline of the crawlspace with the 40° line when it's in view
-function sparkline(hist, w, h, accent) {
-  const pts = hist.filter((r) => r[1] !== null).map((r) => [parse(r[0]).getTime(), r[1]]);
+// 24 h sparkline of one history column, with a threshold line (e.g. 40°) when it's in view
+function sparkline(hist, col, w, h, accent, threshold) {
+  const pts = hist.filter((r) => r[col] !== null && r[col] !== undefined).map((r) => [parse(r[0]).getTime(), r[col]]);
   const dc = new DrawContext();
   dc.size = new Size(w, h);
   dc.opaque = false;
@@ -148,8 +148,8 @@ function sparkline(hist, w, h, accent) {
   if (pts.length < 2) return dc.getImage();
   const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
   let lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const showLine = lo - PIPE_LINE < 6;
-  if (showLine) lo = Math.min(lo, PIPE_LINE - 0.5);
+  const showLine = threshold !== null && threshold !== undefined && Math.abs(lo - threshold) < 6;
+  if (showLine) { lo = Math.min(lo, threshold - 0.5); hi = Math.max(hi, threshold + 0.5); }
   if (hi - lo < 2) { const m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
   const X = (t) => 2 + (w - 6) * (t - t0) / Math.max(1, t1 - t0);
   const Y = (v) => 3 + (h - 6) * (1 - (v - lo) / (hi - lo));
@@ -161,7 +161,7 @@ function sparkline(hist, w, h, accent) {
   dc.addPath(area);
   dc.setFillColor(new Color(accent, 0.18));
   dc.fillPath();
-  if (showLine) dashed(dc, 0, w, Y(PIPE_LINE), new Color("#FF453A", 0.8), 1.5);
+  if (showLine) dashed(dc, 0, w, Y(threshold), new Color("#FF453A", 0.8), 1.5);
   const line = new Path();
   line.move(new Point(X(pts[0][0]), Y(pts[0][1])));
   pts.slice(1).forEach((p) => line.addLine(new Point(X(p[0]), Y(p[1]))));
@@ -252,61 +252,100 @@ function bigChart(s, w, h, accent) {
   return dc.getImage();
 }
 
-// ---------- pieces ----------
-function crawlBlock(parent, s, theme, width, sparkH) {
+// ---------- what to show where ----------
+// Each reading the widget knows: label, symbol, symbol colour, value, history column.
+function metrics(s) {
+  const fridgeBad = s.fridge !== null && s.fridge > 40;
+  return {
+    outside: { label: "Outside", icon: s.outdoorLive ? "cloud.sun.fill" : "cloud.fill", tint: "#FFD60A", value: s.outdoor, digits: 0,
+               sub: s.tonight ? "low " + fmt(s.tonight.low, 0) + "°" : "", col: null },
+    main:    { label: "Main floor", short: "Main", icon: "house.fill", tint: "#64D2FF", value: s.main, col: 3, rh: s.mainRH },
+    crawl:   { label: "Crawlspace", short: "Crawl", icon: "thermometer.snowflake", tint: "#64D2FF", value: s.crawl, col: 1,
+               threshold: PIPE_LINE, rh: s.crawlRH, color: crawlColor(s.crawl) },
+    basement:{ label: "Basement", icon: "stairs", tint: "#BF5AF2", value: s.basement, col: 2, rh: s.basementRH },
+    fridge:  { label: "Fridge", icon: "refrigerator.fill", tint: fridgeBad ? "#FF453A" : "#5AC8FA", value: s.fridge, col: 4,
+               threshold: 40, color: fridgeBad ? new Color("#FF453A") : null, warn: fridgeBad },
+    bedroom: { label: "Bedroom", icon: "bed.double.fill", tint: "#FF9F0A", value: s.bedroom, col: 5 },
+  };
+}
+
+// The big spot goes to whatever matters right now; the crawlspace only when it needs watching.
+function pickHero(s, stale) {
+  const on = (name) => (s.devices || []).some((d) => d.name === name && d.on === 1);
+  const t = s.tonight || {};
+  if (stale) return ["crawl", null];
+  if (s.crawl !== null && s.crawl < 45) return ["crawl", s.crawl < PIPE_LINE ? "BELOW 40°" : "UNDER 45°"];
+  if (s.fridge !== null && s.fridge > 40) return ["fridge", "TOO WARM"];
+  if (t.crawlLow !== undefined && t.crawlLow !== null && t.crawlLow < 45) return ["crawl", "COLD NIGHT AHEAD"];
+  if (t.low !== undefined && t.low !== null && t.low <= 25) return ["crawl", "HARD FREEZE TONIGHT"];
+  if (on("Heat lamp")) return ["crawl", "LAMP ON"];
+  if (on("Front cable") || on("Rear cable")) return ["crawl", "CABLE ON"];
+  if (on("Bedroom heater") && s.bedroom !== null && s.bedroom !== undefined) return ["bedroom", "HEATER ON"];
+  return ["main", null];
+}
+
+function heroBlock(parent, s, key, reason, theme, width, sparkH) {
+  const m = metrics(s)[key];
   const col = vstack(parent, 2);
   col.size = new Size(width, 0);
   const head = hstack(col, 4);
-  sym(head, "thermometer.snowflake", 10, DIM);
-  text(head, "CRAWLSPACE", 10, DIM, "semi");
+  sym(head, m.icon, 10, DIM);
+  text(head, m.label.toUpperCase(), 10, DIM, "semi");
   head.addSpacer();
   const big = hstack(col, 2);
   big.bottomAlignContent();
-  text(big, fmt(s.crawl), 34, WHITE, "heavy");
+  text(big, fmt(m.value), 34, WHITE, "heavy");
   const unit = vstack(big);
   text(unit, "°F", 13, DIM, "bold");
   unit.addSpacer(5);
   big.addSpacer();
-  const img = col.addImage(sparkline(s.hist || [], width, sparkH, theme.accent));
+  const accent = key === "crawl" ? theme.accent : (m.warn ? "#FF453A" : m.tint);
+  const img = col.addImage(sparkline(s.hist || [], m.col, width, sparkH, accent, m.threshold));
   img.imageSize = new Size(width, sparkH);
   const cap = hstack(col, 3);
-  const d = trend(s.hist, 1);
-  const margin = s.crawl !== null ? (s.crawl - PIPE_LINE) : null;
-  text(cap, (d === null ? "" : arrow(d) + fmt(Math.abs(d)) + "° 2h · ") +
-    (margin === null ? "" : fmt(Math.abs(margin)) + (margin >= 0 ? "° above 40" : "° BELOW 40")), 10, crawlColor(s.crawl), "semi");
+  const d = trend(s.hist, m.col);
+  const lead = d === null ? "" : arrow(d) + fmt(Math.abs(d)) + "° 2h";
+  let tail = "";
+  if (reason) tail = reason;
+  else if (key === "crawl" && m.value !== null) {
+    const margin = m.value - PIPE_LINE;
+    tail = fmt(Math.abs(margin)) + (margin >= 0 ? "° above 40" : "° BELOW 40");
+  } else if (m.rh !== undefined && m.rh !== null) tail = fmt(m.rh, 0) + "% humidity";
+  const capColor = reason ? new Color(key === "crawl" && s.crawl !== null && s.crawl < PIPE_LINE ? "#FF453A" : "#FF9F0A")
+    : (key === "crawl" ? crawlColor(m.value) : new Color(accent));
+  text(cap, [lead, tail].filter(Boolean).join(" · "), 10, capColor, "semi");
   cap.addSpacer();
   return col;
 }
 
-function tile(parent, w, h, icon, iconColor, label, value, sub, valueColor) {
+function tile(parent, w, h, m, s) {
   const t = vstack(parent, 1);
   t.size = new Size(w, h);
   t.backgroundColor = TILE;
   t.cornerRadius = 10;
   t.setPadding(5, 7, 5, 6);
   const top = hstack(t, 3);
-  sym(top, icon, 9, iconColor);
-  text(top, label, 9, DIM, "semi");
+  sym(top, m.icon, 9, new Color(m.tint));
+  text(top, m.short || m.label, 9, DIM, "semi");
   top.addSpacer();
   const v = hstack(t, 3);
   v.bottomAlignContent();
-  text(v, value, 16, valueColor || WHITE, "bold");
+  text(v, fmt(m.value, m.digits) + "°", 16, m.color || WHITE, "bold");
+  const sub = m.warn ? "warm!" : (m.col === null ? m.sub : arrow(trend(s.hist, m.col)));
   if (sub) text(v, sub, 10, DIM, "semi");
   v.addSpacer();
   return t;
 }
 
-function tiles(parent, s, w, h, gap) {
+// four tiles: everything except the hero (the bedroom only ever appears as the hero)
+function tiles(parent, s, heroKey, w, h, gap) {
+  const all = metrics(s);
+  let keys = ["outside", "main", "crawl", "basement", "fridge"].filter((k) => k !== heroKey);
+  if (keys.length > 4) keys = keys.filter((k) => k !== "basement");
   const grid = vstack(parent, gap);
   const r1 = hstack(grid, gap), r2 = hstack(grid, gap);
   const tw = (w - gap) / 2;
-  tile(r1, tw, h, s.outdoorLive ? "cloud.sun.fill" : "cloud.fill", new Color("#FFD60A"), s.outdoorLive ? "Outside" : "Outside*",
-    fmt(s.outdoor, 0) + "°", s.tonight ? "low " + fmt(s.tonight.low, 0) + "°" : "");
-  tile(r1, tw, h, "house.fill", new Color("#64D2FF"), "Main", fmt(s.main) + "°", arrow(trend(s.hist, 3)));
-  tile(r2, tw, h, "stairs", new Color("#BF5AF2"), "Basement", fmt(s.basement) + "°", arrow(trend(s.hist, 2)));
-  const fridgeBad = s.fridge !== null && s.fridge > 40;
-  tile(r2, tw, h, "refrigerator.fill", fridgeBad ? new Color("#FF453A") : new Color("#5AC8FA"), "Fridge",
-    fmt(s.fridge) + "°", fridgeBad ? "warm!" : arrow(trend(s.hist, 4)), fridgeBad ? new Color("#FF453A") : WHITE);
+  keys.slice(0, 4).forEach((k, i) => tile(i < 2 ? r1 : r2, tw, h, all[k], s));
   return grid;
 }
 
@@ -358,11 +397,13 @@ function base(theme) {
 function small(s, theme, age, stale) {
   const w = base(theme);
   w.setPadding(12, 12, 10, 12);
-  crawlBlock(w, s, theme, 134, 30);
+  const [hero, why] = pickHero(s, stale);
+  heroBlock(w, s, hero, why, theme, 134, 30);
   w.addSpacer(6);
   const o = hstack(w, 4);
   sym(o, s.outdoorLive ? "cloud.sun.fill" : "cloud.fill", 9, new Color("#FFD60A"));
-  text(o, "Out " + fmt(s.outdoor, 0) + "°" + (s.tonight ? " · low " + fmt(s.tonight.low, 0) + "°" : ""), 10, WHITE, "semi");
+  text(o, "Out " + fmt(s.outdoor, 0) + "°" + (hero === "crawl" ? (s.tonight ? " · low " + fmt(s.tonight.low, 0) + "°" : "")
+    : " · Crawl " + fmt(s.crawl) + "°"), 10, WHITE, "semi");
   o.addSpacer();
   w.addSpacer();
   footerSmall(w, s, age, stale, theme);
@@ -383,8 +424,9 @@ function medium(s, theme, age, stale) {
   w.setPadding(12, 14, 10, 14);
   const top = hstack(w, 10);
   top.topAlignContent();
-  crawlBlock(top, s, theme, 126, 24);
-  tiles(top, s, 176, 42, 6);
+  const [hero, why] = pickHero(s, stale);
+  heroBlock(top, s, hero, why, theme, 126, 24);
+  tiles(top, s, hero, 176, 42, 6);
   w.addSpacer(8);
   deviceRow(w, s, true);
   w.addSpacer(4);
@@ -397,8 +439,9 @@ function large(s, theme, age, stale) {
   w.setPadding(14, 14, 12, 14);
   const top = hstack(w, 10);
   top.topAlignContent();
-  crawlBlock(top, s, theme, 126, 24);
-  tiles(top, s, 176, 42, 6);
+  const [hero, why] = pickHero(s, stale);
+  heroBlock(top, s, hero, why, theme, 126, 24);
+  tiles(top, s, hero, 176, 42, 6);
   w.addSpacer(10);
   const legend = hstack(w, 10);
   [["Crawl", theme.accent], ["Basement", "#BF5AF2"], ["Outside", "#FFFFFF"], ["40° line", "#FF453A"]].forEach(([n, c]) => {
@@ -443,11 +486,13 @@ function large(s, theme, age, stale) {
 function lockRect(s, age, stale) {
   const w = new ListWidget();
   w.url = PAGE;
+  const [hero] = pickHero(s, stale);
+  const m = metrics(s)[hero];
   const a = hstack(w, 4);
-  sym(a, "thermometer.snowflake", 11, WHITE);
-  text(a, "Crawl " + fmt(s.crawl) + "°", 14, WHITE, "bold");
+  sym(a, m.icon, 11, WHITE);
+  text(a, (m.short || m.label) + " " + fmt(m.value) + "°", 14, WHITE, "bold");
   a.addSpacer();
-  text(w, "Out " + fmt(s.outdoor, 0) + "° · Main " + fmt(s.main, 0) + "°", 12, WHITE, "med");
+  text(w, "Out " + fmt(s.outdoor, 0) + "° · " + (hero === "crawl" ? "Main " + fmt(s.main, 0) : "Crawl " + fmt(s.crawl, 0)) + "°", 12, WHITE, "med");
   text(w, (stale ? "No new reading" : (s.level === "ok" ? "Fridge " + fmt(s.fridge, 0) + "°" : s.message)) + " · " + ageText(age), 11, WHITE, "reg");
   return w;
 }
