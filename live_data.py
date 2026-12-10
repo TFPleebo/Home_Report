@@ -95,7 +95,71 @@ def running_today(rows, rate):
             "costToday": round(total, 2)}
 
 
-def status_doc(rows, running, built_at):
+def _hist(rows, last_dt, hours=24):
+    """Indoor readings from the last `hours`: [time, crawl, basement, main, fridge]."""
+    cut = last_dt - timedelta(hours=hours)
+    return [[dt.strftime("%Y-%m-%dT%H:%M"), _num(r.get("Crawlspace_Temp_F")), _num(r.get("Basement_Temp_F")),
+             _num(r.get("Main_Temp_F")), _num(r.get("Fridge_Temp_F"))]
+            for dt, r in rows if dt >= cut]
+
+
+def _outdoor(snap, now):
+    """Outdoor hours from the forecast snapshot: last 24 h and next 18 h, the current
+    temperature, and tonight's low (now until 10 AM tomorrow)."""
+    if not snap or not snap.get("hours"):
+        return None, [], None
+    hours = []
+    for t, temp, *_ in snap["hours"]:
+        try:
+            hours.append((datetime.strptime(t, "%Y-%m-%dT%H:%M"), temp))
+        except (TypeError, ValueError):
+            continue
+    near = [x for x in hours if now - timedelta(hours=24) <= x[0] <= now + timedelta(hours=18)]
+    past = [x for x in hours if x[0] <= now]
+    current = past[-1][1] if past and now - past[-1][0] <= timedelta(hours=2) else None
+    end = (now + timedelta(days=1)).replace(hour=10, minute=0) if now.hour >= 10 else now.replace(hour=10, minute=0)
+    ahead = [x for x in hours if now <= x[0] <= end]
+    low = min(ahead, key=lambda x: x[1]) if ahead else None
+    return (current, [[t.strftime("%Y-%m-%dT%H:%M"), v] for t, v in near],
+            {"low": round(low[1], 1), "at": low[0].strftime("%Y-%m-%dT%H:%M")} if low else None)
+
+
+def _predicted_crawl_low(now):
+    """Tonight's crawlspace low as locked in by the daily run (predictions/predictions.csv)."""
+    path = ROOT / "predictions" / "predictions.csv"
+    if not path.exists():
+        return None
+    target = (now + timedelta(days=1)).date().isoformat() if now.hour >= 10 else now.date().isoformat()
+    with open(path, newline="", encoding="utf-8") as f:
+        for r in csv.DictReader(f):
+            if r.get("target_date") == target:
+                return {"crawlLow": _num(r.get("pred_crawl_low")), "outLow": _num(r.get("fc_out_low")),
+                        "for": target}
+    return None
+
+
+def _formula_crawl_low(model, snap, rows, target):
+    """Same formula as the page's Ahead tab: a + b*day low + c*mean(prior 2 days) + d*basement mean (48 h)."""
+    if not model or not model.get("coef") or not snap:
+        return None
+    d0 = datetime.strptime(target, "%Y-%m-%d")
+    hrs = []
+    for t, temp, *_ in snap["hours"]:
+        try:
+            hrs.append((datetime.strptime(t, "%Y-%m-%dT%H:%M"), temp))
+        except (TypeError, ValueError):
+            pass
+    day = [v for t, v in hrs if d0 <= t < d0 + timedelta(days=1) and v is not None]
+    prev = [v for t, v in hrs if d0 - timedelta(days=2) <= t < d0 and v is not None]
+    last = rows[-1][0]
+    bases = [b for b in (_num(r.get("Basement_Temp_F")) for t, r in rows if last - t < timedelta(hours=48)) if b is not None]
+    if len(day) < 20 or len(prev) < 36 or not bases:
+        return None
+    a, b, c, d = model["coef"]
+    return round(a + b * min(day) + c * sum(prev) / len(prev) + d * sum(bases) / len(bases), 1)
+
+
+def status_doc(rows, running, built_at, snap=None, model=None):
     if not rows:
         return {"ok": False, "message": "no readings"}
     dt, r = rows[-1]
@@ -107,15 +171,33 @@ def status_doc(rows, running, built_at):
         level, msg = "alert", "Fridge above 40°F"
     elif crawl is not None and crawl < 45:
         level, msg = "watch", "Crawlspace under 45°F"
+    now = datetime.strptime(built_at, "%Y-%m-%dT%H:%M")
+    outdoor, out_hours, tonight = _outdoor(snap, now)
+    pred = _predicted_crawl_low(now)
+    if tonight is not None:
+        target = tonight["at"][:10]
+        if pred and pred.get("crawlLow") is not None:
+            tonight["crawlLow"], tonight["crawlSource"] = pred["crawlLow"], "locked-in call"
+        else:
+            v = _formula_crawl_low(model, snap, rows, target)
+            if v is not None:
+                tonight["crawlLow"], tonight["crawlSource"] = v, "formula"
     return {
         "asOf": dt.strftime("%Y-%m-%dT%H:%M"),      # local time (America/New_York)
         "builtAt": built_at,
         "level": level, "message": msg,
         "crawl": crawl, "crawlRH": _num(r.get("Crawlspace_Humidity_pct")),
-        "basement": _num(r.get("Basement_Temp_F")), "main": _num(r.get("Main_Temp_F")),
+        "basement": _num(r.get("Basement_Temp_F")), "basementRH": _num(r.get("Basement_Humidity_pct")),
+        "main": _num(r.get("Main_Temp_F")), "mainRH": _num(r.get("Main_Humidity_pct")),
+        "bedroom": _num(r.get("BedroomAqara_Temp_F")),
         "fridge": fridge,
+        "outdoor": outdoor,                          # from the forecast at build time; the widget fetches live
         "running": [d["name"] for d in running["devices"] if d["on"] == 1],
+        "devices": running["devices"],
         "costToday": running["costToday"],
+        "tonight": tonight,                          # {low, at, crawlLow?}
+        "hist": _hist(rows, dt),                     # [time, crawl, basement, main, fridge]
+        "outHours": out_hours,                       # [time, outdoor °F], 24 h back to 18 h ahead
         "page": "https://tfpleebo.github.io/Home_Report/",
     }
 
@@ -126,7 +208,12 @@ def build(rate):
     rows = read_inbox()
     running = running_today(rows, rate)
     built = datetime.now(ZoneInfo("America/New_York")).strftime("%Y-%m-%dT%H:%M")
-    STATUS.write_text(json.dumps(status_doc(rows, running, built), indent=1) + "\n")
+    try:
+        import ahead_data
+        snap, model = ahead_data.LAST_SNAPSHOT, ahead_data.LAST_MODEL
+    except Exception:
+        snap = model = None
+    STATUS.write_text(json.dumps(status_doc(rows, running, built, snap, model), separators=(",", ":")) + "\n")
     return [f"const RUNNING_TODAY = {json.dumps(running)};"]
 
 

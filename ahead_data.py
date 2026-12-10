@@ -355,12 +355,18 @@ def graded_predictions(history, daily_records, sensors=()):
     return out
 
 
+LAST_SNAPSHOT = None
+LAST_MODEL = None
+
+
 def build(daily_records, model_fit):
     """Return the JS constant lines for the Ahead tab, plus a status message."""
     wx, sensors = read_rows()
     history = daily_history(wx, sensors)
     model = fit_crawl_model(wx, history)
     snap = fetch_snapshot()
+    global LAST_SNAPSHOT, LAST_MODEL
+    LAST_SNAPSHOT, LAST_MODEL = snap, model     # live_data.py reuses both for the widget's status.json
     status = log_prediction(model, model_fit, sensors, snap)
     preds = graded_predictions(history, daily_records, sensors)
     js = lambda o: json.dumps(o, ensure_ascii=False, separators=(",", ":"))
