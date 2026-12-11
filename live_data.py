@@ -27,7 +27,7 @@ DEVICES = [
     ("FrontCable_On", "Front cable",   None, "not metered yet"),
     ("RearCable_On",  "Rear cable",    None, "not metered yet"),
     ("CrawlFan_On",   "Crawlspace fan", 4.6, "measured on quiet setting"),
-    ("BedHeater_On",  "Bedroom heater", 1500, "nameplate; AEP showed ~1.3-1.5 kW"),
+    ("BedHeater_On",  "Bedroom heater", 590,  "metered 12-10: ~590 W on one switch, dial 4-6 (both switches ~1500 W)"),
 ]
 MAX_GAP_H = 4.0          # a longer gap (missed reports) is not counted as on-time
 
