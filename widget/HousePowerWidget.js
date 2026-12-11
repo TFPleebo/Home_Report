@@ -5,6 +5,8 @@
 //   Medium - everything above (recommended)
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
+//   CarPlay / whole house - add a small widget and type  car  in its Parameter box:
+//     six temperatures, what's on, and today's cost
 // Data: status.json on the dashboard site, rebuilt a few minutes after every reading.
 // Outside temperature is fetched live from Open-Meteo, falling back to the saved forecast.
 // Setup: Scriptable -> + -> paste -> name "House Power". Add a Scriptable widget, long-press
@@ -367,7 +369,7 @@ function deviceRow(parent, s, showCost) {
     const d = byName[name];
     const on = d && d.on === 1;
     const chip = hstack(row, 2);
-    sym(chip, icon, 9, on ? new Color(color) : FAINT);
+    sym(chip, icon, 8, on ? new Color(color) : FAINT);
     text(chip, short, 9, on ? WHITE : FAINT, on ? "semi" : "med");
   }
   row.addSpacer();
@@ -388,6 +390,67 @@ function footer(parent, s, age, stale, theme, noTonight) {
   }
   text(f, ageText(age), 9, stale ? new Color("#FF9F0A") : DIM, "med");
   return f;
+}
+
+// ---------- CarPlay / whole-house ("car" in the widget's Parameter box) ----------
+// Six temperatures in a grid, then what's switched on and today's cost. Turns orange when
+// something you might have left on is running or a spot needs a look; red on an alert.
+function carTheme(s, stale) {
+  if (stale) return THEMES.stale;
+  if (s.level === "alert") return THEMES.alert;
+  const on = (name) => (s.devices || []).some((d) => d.name === name && d.on === 1);
+  const busy = on("Heat lamp") || on("Front cable") || on("Rear cable") || on("Bedroom heater");
+  return (s.level === "watch" || busy) ? THEMES.watch : THEMES.ok;
+}
+
+function car(s, age, stale) {
+  const theme = carTheme(s, stale);
+  const w = base(theme);
+  w.setPadding(10, 12, 8, 12);
+  const m = metrics(s);
+  const cells = [["main", "Main"], ["bedroom", "Bedroom"], ["basement", "Basement"],
+                 ["crawl", "Crawl"], ["fridge", "Fridge"], ["outside", "Outside"]];
+  const grid = vstack(w, 3);
+  for (let i = 0; i < cells.length; i += 2) {
+    const row = hstack(grid, 6);
+    row.topAlignContent();
+    for (const [key, label] of cells.slice(i, i + 2)) {
+      const c = vstack(row, 0);
+      c.size = new Size(64, 0);
+      text(c, label, 9, DIM, "semi");
+      const v = m[key].value;
+      let color = WHITE;
+      if (key === "crawl" && v !== null && v !== undefined && v < 45) color = crawlColor(v);
+      if (key === "fridge" && m.fridge.warn) color = new Color("#FF453A");
+      text(c, (v === null || v === undefined) ? "--" : Math.round(v) + "°", 20, color, "bold");
+    }
+  }
+  w.addSpacer();
+  const line = w.addStack();
+  line.size = new Size(134, 1);
+  line.backgroundColor = new Color("#FFFFFF", 0.14);
+  w.addSpacer(5);
+  const bottom = hstack(w, 2);
+  const byName = {};
+  (s.devices || []).forEach((d) => { byName[d.name] = d; });
+  for (const [name, , icon, color] of DEVICES) {
+    const on = byName[name] && byName[name].on === 1;
+    const chip = hstack(bottom, 0);
+    chip.size = new Size(16, 16);
+    chip.cornerRadius = 5;
+    chip.backgroundColor = on ? new Color(color, 0.30) : new Color("#FFFFFF", 0.07);
+    sym(chip, icon, 8, on ? new Color(color) : FAINT);
+  }
+  bottom.addSpacer();
+  const cost = vstack(bottom, 0);
+  if (stale) {
+    text(cost, Math.floor(age / 60) + "h old", 13, new Color("#FF9F0A"), "bold");
+    text(cost, "no reading", 8, DIM, "med");
+  } else {
+    text(cost, "$" + (s.costToday || 0).toFixed(2), 13, WHITE, "bold");
+    text(cost, "on today", 8, DIM, "med");
+  }
+  return w;
 }
 
 // ---------- widget families ----------
@@ -540,6 +603,8 @@ async function build(family) {
   const age = minutesOld(s.asOf);
   const stale = age > STALE_MIN;
   const theme = THEMES[stale ? "stale" : s.level] || THEMES.ok;
+  const param = String((typeof args !== "undefined" && args.widgetParameter) || "").trim().toLowerCase();
+  if (param === "car" && !family.startsWith("accessory")) return car(s, age, stale);
   if (family === "small") return small(s, theme, age, stale);
   if (family === "large" || family === "extraLarge") return large(s, theme, age, stale);
   if (family === "accessoryRectangular") return lockRect(s, age, stale);
