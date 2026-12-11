@@ -27,7 +27,7 @@ DEVICES = [
     ("FrontCable_On", "Front cable",   None, "not metered yet"),
     ("RearCable_On",  "Rear cable",    None, "not metered yet"),
     ("CrawlFan_On",   "Crawlspace fan", 4.6, "measured on quiet setting"),
-    ("BedHeater_On",  "Bedroom heater", 590,  "metered 12-10: ~590 W on one switch, dial 4-6 (both switches ~1500 W)"),
+    ("BedHeater_On",  "Bedroom heater", 590,  "metered 12-10: ~590 W on heat setting I of III (oil-filled radiator); II likely ~900 W, III ~1500 W - meter II someday"),
 ]
 MAX_GAP_H = 4.0          # a longer gap (missed reports) is not counted as on-time
 
