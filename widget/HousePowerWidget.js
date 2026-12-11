@@ -6,7 +6,7 @@
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
 //   CarPlay / whole house - add a small widget and type  car  in its Parameter box:
-//     six temperatures, what's on, and today's cost
+//     six dials (normal zone shaded, dot = now, red tick = danger line), what's on, and today's cost
 // Data: status.json on the dashboard site, rebuilt a few minutes after every reading.
 // Outside temperature is fetched live from Open-Meteo, falling back to the saved forecast.
 // Setup: Scriptable -> + -> paste -> name "House Power". Add a Scriptable widget, long-press
@@ -403,40 +403,67 @@ function carTheme(s, stale) {
   return (s.level === "watch" || busy) ? THEMES.watch : THEMES.ok;
 }
 
-// tiny 24 h trend for the car grid: line, light fill, a dot at "now"; dashed line near a threshold
-function miniSpark(rows, w, h, accent, threshold) {
-  const pts = rows.filter((r) => r[1] !== null && r[1] !== undefined).map((r) => [parse(r[0]).getTime(), r[1]]);
+// ---- car dials: each spot gets a 270° dial over its own range ----
+// Shaded arc = that spot's normal zone, dot = now, red tick = danger line. Edit the numbers to taste.
+const DIALS = {
+  main:     { label: "Main",   lo: 55, hi: 80, zone: [66, 72], color: "#64D2FF" },
+  bedroom:  { label: "Bed",    lo: 55, hi: 80, zone: [64, 72], color: "#FF9F0A" },
+  basement: { label: "Base",   lo: 50, hi: 75, zone: [58, 66], color: "#BF5AF2" },
+  crawl:    { label: "Crawl",  lo: 30, hi: 65, zone: [45, 65], color: "#64D2FF", danger: 40, bad: "below" },
+  fridge:   { label: "Fridge", lo: 30, hi: 50, zone: [33, 40], color: "#5AC8FA", danger: 40, bad: "above" },
+  outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#FFD60A", danger: 32 },
+};
+
+function dialImage(v, d, W, H) {
   const dc = new DrawContext();
-  dc.size = new Size(w, h);
+  dc.size = new Size(W, H);
   dc.opaque = false;
   dc.respectScreenScale = true;
-  if (pts.length < 2) return dc.getImage();
-  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
-  let lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const showLine = threshold !== null && threshold !== undefined && Math.abs(lo - threshold) < 4;
-  if (showLine) { lo = Math.min(lo, threshold - 0.5); hi = Math.max(hi, threshold + 0.5); }
-  if (hi - lo < 3) { const mid = (hi + lo) / 2; lo = mid - 1.5; hi = mid + 1.5; }
-  const X = (t) => 1 + (w - 4) * (t - t0) / Math.max(1, t1 - t0);
-  const Y = (v) => 2 + (h - 4) * (1 - (v - lo) / (hi - lo));
-  const area = new Path();
-  area.move(new Point(X(t0), h));
-  pts.forEach((p) => area.addLine(new Point(X(p[0]), Y(p[1]))));
-  area.addLine(new Point(X(t1), h));
-  area.closeSubpath();
-  dc.addPath(area);
-  dc.setFillColor(new Color(accent, 0.22));
-  dc.fillPath();
-  if (showLine) dashed(dc, 0, w, Y(threshold), new Color("#FF453A", 0.8), 1);
-  const line = new Path();
-  line.move(new Point(X(pts[0][0]), Y(pts[0][1])));
-  pts.slice(1).forEach((p) => line.addLine(new Point(X(p[0]), Y(p[1]))));
-  dc.addPath(line);
-  dc.setStrokeColor(new Color(accent));
-  dc.setLineWidth(1.6);
-  dc.strokePath();
-  const lx = X(t1), ly = Y(pts[pts.length - 1][1]);
-  dc.setFillColor(WHITE);
-  dc.fillEllipse(new Rect(lx - 2, ly - 2, 4, 4));
+  const cx = W / 2, cy = 21, R = 17, A0 = 135, SPAN = 270;
+  const ang = (t) => A0 + SPAN * Math.max(0, Math.min(1, (t - d.lo) / (d.hi - d.lo)));
+  const pt = (a, r) => new Point(cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180));
+  const stroke = (a1, a2, color, width) => {
+    const path = new Path();
+    const n = Math.max(2, Math.ceil(Math.abs(a2 - a1) / 4));
+    const pts = [];
+    for (let i = 0; i <= n; i++) pts.push(pt(a1 + (a2 - a1) * i / n, R));
+    path.addLines(pts);
+    dc.addPath(path);
+    dc.setStrokeColor(color);
+    dc.setLineWidth(width);
+    dc.strokePath();
+  };
+  stroke(A0, A0 + SPAN, new Color("#FFFFFF", 0.16), 3.5);                       // track
+  stroke(ang(d.zone[0]), ang(d.zone[1]), new Color(d.color, 0.55), 3.5);         // normal zone
+  if (d.danger !== undefined) {                                                  // danger tick
+    const a = ang(d.danger), p1 = pt(a, R - 3), p2 = pt(a, R + 5);
+    const tk = new Path();
+    tk.move(p1);
+    tk.addLine(p2);
+    dc.addPath(tk);
+    dc.setStrokeColor(new Color("#FF453A"));
+    dc.setLineWidth(2);
+    dc.strokePath();
+  }
+  let valueColor = WHITE;
+  if (v !== null && v !== undefined) {
+    const dangerNow = d.danger !== undefined && (d.bad === "above" ? v > d.danger : v < d.danger);
+    const outside = v < d.zone[0] || v > d.zone[1];
+    if (dangerNow) valueColor = new Color("#FF453A");
+    else if (outside && d.bad) valueColor = new Color("#FF9F0A");
+    const p = pt(ang(v), R);                                                     // "now" dot
+    dc.setFillColor(new Color(d.color));
+    dc.fillEllipse(new Rect(p.x - 4.2, p.y - 4.2, 8.4, 8.4));
+    dc.setFillColor(WHITE);
+    dc.fillEllipse(new Rect(p.x - 2.6, p.y - 2.6, 5.2, 5.2));
+  }
+  dc.setTextAlignedCenter();
+  dc.setFont(Font.boldRoundedSystemFont(12));
+  dc.setTextColor(valueColor);
+  dc.drawTextInRect((v === null || v === undefined) ? "--" : Math.round(v) + "°", new Rect(0, cy - 9, W, 18));
+  dc.setFont(Font.semiboldSystemFont(9));
+  dc.setTextColor(DIM);
+  dc.drawTextInRect(d.label, new Rect(0, H - 12, W, 12));
   return dc.getImage();
 }
 
@@ -445,31 +472,13 @@ function car(s, age, stale) {
   const w = base(theme);
   w.setPadding(10, 12, 8, 12);
   const m = metrics(s);
-  const now = Date.now();
-  const outPast = (s.outHours || []).filter((r) => parse(r[0]).getTime() <= now && now - parse(r[0]).getTime() < 24 * 3600000);
-  if (s.outdoor !== null && s.outdoor !== undefined) outPast.push([new Date().toISOString(), s.outdoor]);
-  const cells = [["main", "Main"], ["bedroom", "Bedroom"], ["basement", "Basement"],
-                 ["crawl", "Crawl"], ["fridge", "Fridge"], ["outside", "Outside"]];
-  const grid = vstack(w, 3);
-  for (let i = 0; i < cells.length; i += 2) {
-    const row = hstack(grid, 6);
-    row.topAlignContent();
-    for (const [key, label] of cells.slice(i, i + 2)) {
-      const c = vstack(row, 0);
-      c.size = new Size(65, 0);
-      text(c, label, 9, DIM, "semi");
-      const v = m[key].value;
-      let color = WHITE;
-      if (key === "crawl" && v !== null && v !== undefined && v < 45) color = crawlColor(v);
-      if (key === "fridge" && m.fridge.warn) color = new Color("#FF453A");
-      const vr = hstack(c, 2);
-      vr.bottomAlignContent();
-      text(vr, (v === null || v === undefined) ? "--" : Math.round(v) + "°", 18, color, "bold");
-      vr.addSpacer();
-      const pts = key === "outside" ? outPast : (s.hist || []).map((r) => [r[0], r[m[key].col]]);
-      const tint = key === "crawl" ? (v !== null && v < 45 ? "#FF9F0A" : "#64D2FF") : (m[key].warn ? "#FF453A" : m[key].tint);
-      const img = vr.addImage(miniSpark(pts, 21, 14, tint, m[key].threshold));
-      img.imageSize = new Size(21, 14);
+  const order = ["main", "bedroom", "basement", "crawl", "fridge", "outside"];
+  const grid = vstack(w, 2);
+  for (let i = 0; i < order.length; i += 3) {
+    const row = hstack(grid, 1);
+    for (const key of order.slice(i, i + 3)) {
+      const img = row.addImage(dialImage(m[key].value, DIALS[key], 44, 54));
+      img.imageSize = new Size(44, 54);
     }
   }
   w.addSpacer();
