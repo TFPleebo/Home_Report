@@ -265,7 +265,7 @@ function bigChart(s, w, h, accent) {
 // ---------- what to show where ----------
 // Each reading the widget knows: label, symbol, symbol colour, value, history column.
 function metrics(s) {
-  const fridgeBad = s.fridge !== null && s.fridge > 40;
+  const fridgeBad = s.fridgeWarm !== undefined ? s.fridgeWarm : (s.fridge !== null && s.fridge > 40);
   return {
     outside: { label: "Outside", icon: s.outdoorLive ? "cloud.sun.fill" : "cloud.fill", tint: "#FFD60A", value: s.outdoor, digits: 0,
                sub: s.tonight ? "low " + fmt(s.tonight.low, 0) + "°" : "", col: null },
@@ -285,7 +285,7 @@ function pickHero(s, stale) {
   const t = s.tonight || {};
   if (stale) return ["crawl", null];
   if (s.crawl !== null && s.crawl < 45) return ["crawl", s.crawl < PIPE_LINE ? "BELOW 40°" : "UNDER 45°"];
-  if (s.fridge !== null && s.fridge > 40) return ["fridge", "TOO WARM"];
+  if (s.fridgeWarm !== undefined ? s.fridgeWarm : (s.fridge !== null && s.fridge > 40)) return ["fridge", "TOO WARM"];
   if (t.crawlLow !== undefined && t.crawlLow !== null && t.crawlLow < 45) return ["crawl", "COLD NIGHT AHEAD"];
   if (t.low !== undefined && t.low !== null && t.low <= 25) return ["crawl", "HARD FREEZE TONIGHT"];
   if (on("Heat lamp")) return ["crawl", "LAMP ON"];

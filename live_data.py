@@ -164,11 +164,15 @@ def status_doc(rows, running, built_at, snap=None, model=None):
         return {"ok": False, "message": "no readings"}
     dt, r = rows[-1]
     crawl, fridge = _num(r.get("Crawlspace_Temp_F")), _num(r.get("Fridge_Temp_F"))
+    # The fridge normally swings ~35-40°F, so "too warm" needs two readings over 40°F in a row,
+    # the earlier one at least 30 minutes before (quick manual re-runs don't count twice).
+    earlier = next((_num(x.get("Fridge_Temp_F")) for t, x in reversed(rows) if dt - t >= timedelta(minutes=30)), None)
+    fridge_warm = fridge is not None and fridge > 40 and earlier is not None and earlier > 40
     level, msg = "ok", "All good"
     if crawl is not None and crawl < 40:
         level, msg = "alert", "Crawlspace below 40°F"
-    elif fridge is not None and fridge > 40:
-        level, msg = "alert", "Fridge above 40°F"
+    elif fridge_warm:
+        level, msg = "alert", "Fridge above 40°F twice"
     elif crawl is not None and crawl < 45:
         level, msg = "watch", "Crawlspace under 45°F"
     now = datetime.strptime(built_at, "%Y-%m-%dT%H:%M")
@@ -191,6 +195,7 @@ def status_doc(rows, running, built_at, snap=None, model=None):
         "main": _num(r.get("Main_Temp_F")), "mainRH": _num(r.get("Main_Humidity_pct")),
         "bedroom": _num(r.get("BedroomAqara_Temp_F")),
         "fridge": fridge,
+        "fridgeWarm": fridge_warm,                   # over 40°F on two readings in a row
         "outdoor": outdoor,                          # from the forecast at build time; the widget fetches live
         "running": [d["name"] for d in running["devices"] if d["on"] == 1],
         "devices": running["devices"],
