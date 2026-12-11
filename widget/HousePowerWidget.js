@@ -403,11 +403,51 @@ function carTheme(s, stale) {
   return (s.level === "watch" || busy) ? THEMES.watch : THEMES.ok;
 }
 
+// tiny 24 h trend for the car grid: line, light fill, a dot at "now"; dashed line near a threshold
+function miniSpark(rows, w, h, accent, threshold) {
+  const pts = rows.filter((r) => r[1] !== null && r[1] !== undefined).map((r) => [parse(r[0]).getTime(), r[1]]);
+  const dc = new DrawContext();
+  dc.size = new Size(w, h);
+  dc.opaque = false;
+  dc.respectScreenScale = true;
+  if (pts.length < 2) return dc.getImage();
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
+  let lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
+  const showLine = threshold !== null && threshold !== undefined && Math.abs(lo - threshold) < 4;
+  if (showLine) { lo = Math.min(lo, threshold - 0.5); hi = Math.max(hi, threshold + 0.5); }
+  if (hi - lo < 3) { const mid = (hi + lo) / 2; lo = mid - 1.5; hi = mid + 1.5; }
+  const X = (t) => 1 + (w - 4) * (t - t0) / Math.max(1, t1 - t0);
+  const Y = (v) => 2 + (h - 4) * (1 - (v - lo) / (hi - lo));
+  const area = new Path();
+  area.move(new Point(X(t0), h));
+  pts.forEach((p) => area.addLine(new Point(X(p[0]), Y(p[1]))));
+  area.addLine(new Point(X(t1), h));
+  area.closeSubpath();
+  dc.addPath(area);
+  dc.setFillColor(new Color(accent, 0.22));
+  dc.fillPath();
+  if (showLine) dashed(dc, 0, w, Y(threshold), new Color("#FF453A", 0.8), 1);
+  const line = new Path();
+  line.move(new Point(X(pts[0][0]), Y(pts[0][1])));
+  pts.slice(1).forEach((p) => line.addLine(new Point(X(p[0]), Y(p[1]))));
+  dc.addPath(line);
+  dc.setStrokeColor(new Color(accent));
+  dc.setLineWidth(1.6);
+  dc.strokePath();
+  const lx = X(t1), ly = Y(pts[pts.length - 1][1]);
+  dc.setFillColor(WHITE);
+  dc.fillEllipse(new Rect(lx - 2, ly - 2, 4, 4));
+  return dc.getImage();
+}
+
 function car(s, age, stale) {
   const theme = carTheme(s, stale);
   const w = base(theme);
   w.setPadding(10, 12, 8, 12);
   const m = metrics(s);
+  const now = Date.now();
+  const outPast = (s.outHours || []).filter((r) => parse(r[0]).getTime() <= now && now - parse(r[0]).getTime() < 24 * 3600000);
+  if (s.outdoor !== null && s.outdoor !== undefined) outPast.push([new Date().toISOString(), s.outdoor]);
   const cells = [["main", "Main"], ["bedroom", "Bedroom"], ["basement", "Basement"],
                  ["crawl", "Crawl"], ["fridge", "Fridge"], ["outside", "Outside"]];
   const grid = vstack(w, 3);
@@ -416,19 +456,28 @@ function car(s, age, stale) {
     row.topAlignContent();
     for (const [key, label] of cells.slice(i, i + 2)) {
       const c = vstack(row, 0);
-      c.size = new Size(64, 0);
+      c.size = new Size(65, 0);
       text(c, label, 9, DIM, "semi");
       const v = m[key].value;
       let color = WHITE;
       if (key === "crawl" && v !== null && v !== undefined && v < 45) color = crawlColor(v);
       if (key === "fridge" && m.fridge.warn) color = new Color("#FF453A");
-      text(c, (v === null || v === undefined) ? "--" : Math.round(v) + "°", 20, color, "bold");
+      const vr = hstack(c, 2);
+      vr.bottomAlignContent();
+      text(vr, (v === null || v === undefined) ? "--" : Math.round(v) + "°", 18, color, "bold");
+      vr.addSpacer();
+      const pts = key === "outside" ? outPast : (s.hist || []).map((r) => [r[0], r[m[key].col]]);
+      const tint = key === "crawl" ? (v !== null && v < 45 ? "#FF9F0A" : "#64D2FF") : (m[key].warn ? "#FF453A" : m[key].tint);
+      const img = vr.addImage(miniSpark(pts, 21, 14, tint, m[key].threshold));
+      img.imageSize = new Size(21, 14);
     }
   }
   w.addSpacer();
   const line = w.addStack();
-  line.size = new Size(134, 1);
-  line.backgroundColor = new Color("#FFFFFF", 0.14);
+  // CarPlay drops the widget background, so the status colour also rides on this line
+  line.size = new Size(134, 2);
+  line.cornerRadius = 1;
+  line.backgroundColor = new Color(theme.accent, theme === THEMES.ok ? 0.45 : 0.95);
   w.addSpacer(5);
   const bottom = hstack(w, 2);
   const byName = {};
