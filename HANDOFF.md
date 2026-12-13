@@ -1,6 +1,6 @@
 # House Power — Handoff for a New Chat
 
-*Written 2026-12-06 to move this project from a desktop-only session to a cloud session usable from a phone. Read this first, then check the changelog tail for anything newer.*
+*Written 2026-12-06 to move this project from a desktop-only session to a cloud session usable from a phone. Updated 2026-12-13: the project now runs from a claude.ai project in the cloud, using Lee's connected GitHub; the Mac is no longer part of the pipeline. Read this first, then check the changelog tail for anything newer.*
 
 ---
 
@@ -23,7 +23,7 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 |---|---|
 | Live dashboard | https://tfpleebo.github.io/Home_Report/ |
 | GitHub repo (public) | `TFPleebo/Home_Report` — **source of truth for a cloud session** |
-| Local working folder | iCloud Drive → `House Power` on Lee's Mac (a cloud session can reach it **only while the Claude desktop app is open on the Mac**) |
+| Local working folder | iCloud Drive → `House Power` on Lee's Mac. **Retired as a working copy (12-13):** its scripts and page are older than GitHub, and readings now go phone → GitHub directly. Kept only as a backup. |
 | Daily weather Action | `.github/workflows/daily-weather.yml` — scheduled 11:15 UTC daily, but GitHub's scheduler often starts it hours late (08:55–19:41 UTC seen Dec 2–6) + manual "Run workflow" button |
 
 **Security — must persist**
@@ -39,7 +39,7 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 
 | File | What it is | Who writes it |
 |---|---|---|
-| `aep_interval_log.csv` | AEP 15-min electric intervals: `Electric usage,Date,Start,End,kWh,Cost` (no header row; starts 2025-04-01). Now through **2026-12-03**. | Claude, from Lee's AEP `.numbers` exports |
+| `aep_interval_log.csv` | AEP 15-min electric intervals: `Electric usage,Date,Start,End,kWh,Cost` (no header row; starts 2025-04-01). Now through **2026-12-09** (12-13). | Claude, from Lee's AEP `.numbers` exports |
 | `weather_log.csv` | Hourly weather (Open-Meteo archive, lat 40.32 / lon −80.61), `Date,Time(12h),Temp_F,DewPoint_F,Humidity_pct,Wind…`; newest rows first | GitHub Action daily |
 | `home_sensors_inbox.csv` | One row per Shortcut run (see §5). ISO dates `YYYY-MM-DD`, `HH:MM`. Values carry `°F` suffixes. | Lee's "Home Temp Report" Shortcut via iCloud |
 | `settings_changelog.csv` | `Date,MainThermostat_Set_F,Event_Type,Notes` — the project's memory. Every finding, correction and test goes here. | Claude |
@@ -74,9 +74,9 @@ First tab of the dashboard, built by `ahead_data.py` (called from `update_dashbo
 ## 3c. Live pieces (added 12-10)
 
 - **Running today** (Today tab, under the room tiles; `live_data.py`): each plug-switched device that was on today, with approximate hours since midnight (from readings 1.5-2 h apart: a gap between two "on" readings counts in full, a gap where the state changed counts half) and cost where the wattage is known. Heat lamp 500 W, bedroom heater 1500 W (nameplate), fan 4.6 W. **Front and rear heat cables are not metered yet**: fill in `DEVICES` in `live_data.py` once Lee measures them.
-- **status.json** (site root, written by `live_data.py` on every build): latest readings, status level (alert if crawl < 40°F or fridge > 40°F; watch if crawl < 45°F), what's on, today's cost. Since v2 it also carries the last 24 h of readings (`hist`), outdoor hours 24 h back to 18 h ahead from the forecast snapshot (`outHours`), and `tonight` (overnight outdoor low, and the crawl low: the locked-in call if there is one, else the same formula as the Ahead tab). Feeds the Scriptable widget in `widget/HousePowerWidget.js` (served at /widget/HousePowerWidget.js): small / medium / large / lock-screen layouts, sparkline, trend arrows, device chips, 24 h chart. **Smart big spot** (`pickHero`): crawlspace when it needs watching (under 45°F, no new reading, tonight's predicted crawl low under 45°F, outside low 25°F or colder, lamp or a cable on), fridge when above 40°F, bedroom when its heater is on; otherwise the main floor. The other readings fill the four tiles. The widget fetches the outside temperature live from Open-Meteo. **CarPlay / whole-house mode** (added 12-11, Lee runs it in CarPlay): a small widget with `car` in its Parameter box shows `car()`: six dials in a 3×2 grid (Lee chose 'D2' 12-11: each spot has its own range in `DIALS`; shaded arc = normal zone, dot = now, red tick = danger line, value orange outside the zone / red past the danger line for crawl and fridge), a status-coloured bar (CarPlay drops the widget background, so the tile colour doesn't show in the car; the bar and number colours do), a strip of five device icons lit when on, and today's cost. Tile is orange when the lamp, a cable or the heater is on or level is watch, red on alert, gray when stale (shows "Xh old" in place of the cost). Previewed with a browser stand-in for Scriptable before release (not in the repo).
+- **status.json** (site root, written by `live_data.py` on every build): latest readings, status level (alert if crawl < 40°F or fridge > 40°F; watch if crawl < 45°F), what's on, today's cost. Since v2 it also carries the last 24 h of readings (`hist`), outdoor hours 24 h back to 18 h ahead from the forecast snapshot (`outHours`), and `tonight` (overnight outdoor low, and the crawl low: the locked-in call if there is one, else the same formula as the Ahead tab). Feeds the Scriptable widget in `widget/HousePowerWidget.js` (served at /widget/HousePowerWidget.js): small / medium / large / lock-screen layouts, sparkline, trend arrows, device chips, 24 h chart. **Smart big spot** (`pickHero`): crawlspace when it needs watching (under 45°F, no new reading, tonight's predicted crawl low under 45°F, outside low 25°F or colder, lamp or a cable on), fridge when above 40°F, bedroom when its heater is on; otherwise the main floor. The other readings fill the four tiles. The widget fetches the outside temperature live from Open-Meteo. **Trend arrows** (12-12, widget v2): each CarPlay dial shows an arrow and the change over about the last 2 h (`carTrend`); orange when moving toward its danger side. **CarPlay / whole-house mode** (added 12-11, Lee runs it in CarPlay): a small widget with `car` in its Parameter box shows `car()`: six dials in a 3×2 grid (Lee chose 'D2' 12-11: each spot has its own range in `DIALS`; shaded arc = normal zone, dot = now, red tick = danger line, value orange outside the zone / red past the danger line for crawl and fridge), a status-coloured bar (CarPlay drops the widget background, so the tile colour doesn't show in the car; the bar and number colours do), a strip of five device icons lit when on, and today's cost. Tile is orange when the lamp, a cable or the heater is on or level is watch, red on alert, gray when stale (shows "Xh old" in place of the cost). Previewed with a browser stand-in for Scriptable before release (not in the repo).
 - **Left-on alerts** (`alerts.py`, run in every rebuild after `status.json` is written): heat lamp on while it's above 35°F outside (no time-of-day rule: on cold days it's meant to stay on); front/rear cable on above 40°F outside; fan OFF when tonight's low is under 40°F. Fresh data only (reading < 3 h old). One ntfy alert per stretch, remembered in `alerts/sent.json` (committed by the workflow, pruned after 4 days). The bedroom heater was left out on purpose (Lee's choice 12-10).
-- **Missed-report watchdog** (`watchdog.py` + `.github/workflows/watchdog.yml`, every 20 min): learns the report schedule from the last 10 days (times seen on 60%+ of days), flags a slot with no reading from 15 min before to 40 min after, and sends one ntfy notification per missed slot (deduped with the Actions cache). The ntfy topic is the repo secret `NTFY_TOPIC` (Lee adds it in GitHub Settings; never put it in the public repo). GitHub may start the job late.
+- **Missed-report watchdog** (`watchdog.py` + `.github/workflows/watchdog.yml`, every 20 min): learns the report schedule from the last 10 days (times seen on 60%+ of days), flags a slot with no reading from 15 min before to 40 min after, and sends one ntfy notification per missed slot (deduped with the Actions cache). The ntfy topic is the repo secret `NTFY_TOPIC` (Lee adds it in GitHub Settings; never put it in the public repo). GitHub ran the 20-min schedule only a few times a day (11 runs 12-10 to 12-13), so since 12-13 **`watchdog-ticker.yml`** keeps one job running that starts the watchdog every 15 min with the built-in token, hands over to a fresh run every ~6 h, and has an hourly schedule as a backup.
 
 ## 4. Pipeline and how to publish
 
@@ -89,7 +89,9 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - **Always `git pull --rebase` before editing** — the daily Action and other chats also commit.
 - `smoke_test.js` stubs every element and calls every render function; a syntax check alone has missed a broken chart before.
 - If a rebase conflicts on the HTML, take theirs and rebuild.
-- **From the Mac folder:** `python3 sync_local.py "<House Power path>"` copies weather repo→local and the five data files local→repo. It refuses to copy a file that would *lose* rows, retries iCloud-locked files, and auto-repairs `M/D/YY` dates in the sensor inbox. A cloud session without the Mac open should work only from the repo.
+- **Cloud session (since 12-13):** edit, rebuild and push straight to `main` with Lee's connected GitHub; no token file needed. Can't open tfpleebo.github.io from the container (proxy); check the deploy through the `pages build and deployment` Action runs and the repo's `status.json`.
+- **Do not run `publish_dashboard.py` from the Mac** any more: it copies the Mac's older page and scripts over GitHub's.
+- **From the Mac folder (old):** `python3 sync_local.py "<House Power path>"` copies weather repo→local and the five data files local→repo. It refuses to copy a file that would *lose* rows, retries iCloud-locked files, and auto-repairs `M/D/YY` dates in the sensor inbox. A cloud session without the Mac open should work only from the repo.
 - **AEP ingest:** Lee uploads `aepo_electric_usage_interval_data_…_<start>_to_<end>.numbers`. Parse with `numbers-parser` (`pip install numbers-parser`), take rows where column 0 == `Electric usage`, de-duplicate on (date, start time), sort, append. Each export overlaps the last; only new intervals are added.
 
 ---
@@ -129,7 +131,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 
 ## 7. House facts and rates
 
-- **Electric:** AEP Ohio, **$0.1833/kWh** all-in. Typical days 24–41 kWh in Nov–Dec 2026. Overnight detection floor in interval data ≈ ±80 W (500 W lamp and 1500 W heaters are visible; furnace blower and fans aren't).
+- **Electric:** AEP Ohio, **$0.1892/kWh** all-in (from a real bill; the dashboard's `rate`; AEP's own cost column works out to ~$0.1896. The older $0.1833 is out of date). Typical days 24–41 kWh in Nov–Dec 2026. Overnight detection floor in interval data ≈ ±80 W (500 W lamp and 1500 W heaters are visible; furnace blower and fans aren't).
 - **Gas:** Columbia Gas, **$49.63/mo fixed + $0.9404/Ccf**. Weather model for a bill: **Ccf ≈ 0.53 × days + 0.109 × HDD**. Furnace set to **68 °F**; gas log fireplace used some mornings. Latest bill 11/13/2026: 27 Ccf, $81.07.
 - **Range/oven is electric (240 V)** — can't run on the EcoFlows. **Crock-Pot** is the outage cooker (Low 194 W, Keep Warm 54 W).
 - Key measured loads: deep freeze **72 W avg** (115 h plug-meter test; defrost would save $19–60/yr), main fridge ~80 W, standby ~295 W, bedroom space heaters (one smart-plugged), two window ACs in summer, pool pump in summer.
@@ -158,6 +160,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - [ ] Consider a 4 AM lamp check or a forecast-Low condition for Winter Plumbing Heating.
 - [x] Home Temp Report schedule does NOT run on the Mac: all of the Mac's time automations for it are turned off (screenshot 12-06). The schedule runs on **Lee's own iPhone**. Still to check: the old basement iPhone XR (same iCloud account) may have its own Home Temp Report or fan automations — look in its Shortcuts → Automation tab. The Mac rows on 12-06 were manual runs while Lee was at the computer, and those manual runs from a stale iCloud copy are the likely cause of the 12-06 fork. Times: 6:00, 7:30, 9:00, 11:00 AM; 12:58, 1:30, 3:15, 5:00, 6:02, 7:00, 9:00, 11:01 PM; 3:01, 4:30 AM (14/day). Plus the 1 PM fan automation's extra run on the iPhone. The 12-06 fork shows at least two devices were saving the file.
 - [x] "Drops Below 38" backup automation: Lee DELETED it 12-06 (it had been disabled since 11-30). He may rebuild it later. The heat lamp's only automation is now Winter Plumbing Heating.
+- [ ] **Overnight Shortcut stalls (12-12, 12-13):** a sensor stalls Home Temp Report overnight; opening the Home app's Climate tab, or resetting the sensor from the phone, fixes it, so the sensors are fine and the hub/HomeKit lacks a fresh value. Check Home Settings → Home Hubs & Bridges. Backfill gaps from the Aqara app (`data/aqara_*_<date>.csv`).
 - [ ] Fridge sensor: "Not working" at 06:24 12-06, then a bad 61.9F reading at 07:30, normal since. It was flaky in Nov and fresh batteries fixed it. Watch for a repeat.
 - Note: Lee's phone reading from 17:09 12-06 never reached the Mac or GitHub. It only appears if the phone's iCloud copy syncs back.
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
@@ -178,5 +181,6 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 
 1. Clone or open `TFPleebo/Home_Report`; read this file and the last ~20 rows of `data/settings_changelog.csv`.
 2. If the Mac desktop app is open and the House Power folder is connected, run `sync_local.py` to pull in new sensor rows; otherwise work from the repo.
-3. For pushes, use a GitHub connection or token Lee provides for the cloud session — never the local `publish_config.json` copied anywhere.
+3. Pushes use Lee's connected GitHub. `publish_config.json` stays on the Mac: never copy, print or commit it.
 4. Typical requests: "check the temp logs", "here's a new AEP export", "did the fan/dehumidifier do anything", "how's my gas bill vs prediction". Answer with numbers from the files, compared against outdoor weather.
+5. Lee's project files hold private docs that stay out of this public repo (old project notes, the Setup Guide PDF).

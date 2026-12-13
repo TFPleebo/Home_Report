@@ -1,3 +1,6 @@
+// Variables used by Scriptable.
+// These must be at the very top of the file. Do not edit.
+// icon-color: light-brown; icon-glyph: sf:wand.and.stars;
 // House Power widget for Scriptable (iOS) - v2
 // Everything at a glance: crawlspace with its 24-hour trend and tonight's outlook,
 // outside / main / basement / fridge tiles with trend arrows, and what's switched on.
@@ -414,7 +417,7 @@ const DIALS = {
   outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#FFD60A", danger: 32 },
 };
 
-function dialImage(v, d, W, H) {
+function dialImage(v, d, W, H, trend) {
   const dc = new DrawContext();
   dc.size = new Size(W, H);
   dc.opaque = false;
@@ -461,10 +464,37 @@ function dialImage(v, d, W, H) {
   dc.setFont(Font.boldRoundedSystemFont(12));
   dc.setTextColor(valueColor);
   dc.drawTextInRect((v === null || v === undefined) ? "--" : Math.round(v) + "°", new Rect(0, cy - 9, W, 18));
+  // trend arrow under the number: change over the last ~2 h
+  if (trend !== null && trend !== undefined) {
+    const a = Math.abs(trend) < 0.5 ? "→" : trend > 0 ? "↑" : "↓";
+    let tc = DIM;
+    if (Math.abs(trend) >= 0.5) tc = new Color(d.color);
+    if (d.bad === "below" && trend <= -0.5) tc = new Color("#FF9F0A");
+    if (d.bad === "above" && trend >= 0.5) tc = new Color("#FF9F0A");
+    dc.setFont(Font.boldSystemFont(9));
+    dc.setTextColor(tc);
+    dc.drawTextInRect(a + (Math.abs(trend) >= 0.5 ? " " + Math.abs(trend).toFixed(1) : ""), new Rect(0, cy + 7, W, 11));
+  }
   dc.setFont(Font.semiboldSystemFont(9));
   dc.setTextColor(DIM);
   dc.drawTextInRect(d.label, new Rect(0, H - 12, W, 12));
   return dc.getImage();
+}
+
+// change over roughly the last 2 hours for one spot (null if not enough data)
+function carTrend(s, m, key) {
+  const now = m[key].value;
+  if (now === null || now === undefined) return null;
+  let rows;
+  if (key === "outside") rows = (s.outHours || []).filter((r) => parse(r[0]).getTime() <= Date.now()).map((r) => [r[0], r[1]]);
+  else rows = (s.hist || []).map((r) => [r[0], r[m[key].col]]);
+  rows = rows.filter((r) => r[1] !== null && r[1] !== undefined);
+  if (!rows.length) return null;
+  const target = Date.now() - 2 * 3600000;
+  let best = null;
+  for (const r of rows) { const t = parse(r[0]).getTime(); if (!best || Math.abs(t - target) < Math.abs(best[0] - target)) best = [t, r[1]]; }
+  if (!best || Math.abs(best[0] - target) > 1.5 * 3600000) return null;
+  return now - best[1];
 }
 
 function car(s, age, stale) {
@@ -477,7 +507,8 @@ function car(s, age, stale) {
   for (let i = 0; i < order.length; i += 3) {
     const row = hstack(grid, 1);
     for (const key of order.slice(i, i + 3)) {
-      const img = row.addImage(dialImage(m[key].value, DIALS[key], 44, 54));
+      const tr = carTrend(s, m, key);
+      const img = row.addImage(dialImage(m[key].value, DIALS[key], 44, 54, tr));
       img.imageSize = new Size(44, 54);
     }
   }
