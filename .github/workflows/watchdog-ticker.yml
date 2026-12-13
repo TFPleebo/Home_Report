@@ -1,0 +1,43 @@
+# Keeps the missed-report watchdog on time.
+# GitHub starts the watchdog's own 20-minute schedule only a few times a day (11 runs
+# Dec 10-13), so overnight stalls went unreported. This job stays running and starts
+# watchdog.yml every 15 minutes itself. A run lasts just under 6 hours (GitHub's limit),
+# then starts the next one. The hourly schedule below is only a backup in case the chain
+# breaks: an extra run waits in line behind the running one instead of doubling up.
+# Uses only the built-in GITHUB_TOKEN (no personal token). Free on a public repo.
+name: Watchdog ticker
+
+on:
+  schedule:
+    - cron: "7 * * * *"
+  workflow_dispatch:
+
+permissions:
+  actions: write
+
+concurrency:
+  group: watchdog-ticker
+  cancel-in-progress: false
+
+jobs:
+  tick:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - name: Start the watchdog every 15 minutes
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          end=$(( $(date +%s) + 345*60 ))
+          while [ "$(date +%s)" -lt "$end" ]; do
+            gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/watchdog.yml/dispatches" -f ref=main \
+              && echo "$(date -u +%H:%M) watchdog started" \
+              || echo "$(date -u +%H:%M) could not start watchdog"
+            sleep 900
+          done
+
+      - name: Hand over to the next ticker run
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/$GITHUB_REPOSITORY/actions/workflows/watchdog-ticker.yml/dispatches" -f ref=main

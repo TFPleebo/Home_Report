@@ -2,7 +2,8 @@
 # reading arrived (see watchdog.py) and sends one phone notification per missed report
 # through ntfy. The ntfy topic lives in the repository secret NTFY_TOPIC (not in this
 # public file); with no secret set, the check still runs but sends nothing.
-# GitHub can start scheduled jobs late, so an alert may come 20-60 min after the deadline.
+# GitHub starts this schedule only a few times a day, so watchdog-ticker.yml starts it every
+# 15 min as well; an alert comes up to ~15 min after the 40-min deadline.
 name: Missed-report watchdog
 
 on:
