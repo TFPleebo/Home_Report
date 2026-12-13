@@ -39,7 +39,7 @@ PRED_FILE = PRED_DIR / "predictions.csv"
 PRED_FIELDS = ["target_date", "made_at", "fc_out_low", "fc_out_high", "fc_out_mean",
                "fc_hum_mean", "pred_crawl_low", "pred_kwh", "basement_used"]
 
-LAT, LON = 40.32174, -80.6098          # same coordinates the page and fetch_weather.py use
+LAT, LON = 40.32, -80.61          # same coordinates the page and fetch_weather.py use
 CRAWL_FIT_FROM = "2026-10-15"          # crawl sensor in its winter spot; earlier days are summer
 MIN_CRAWL_READINGS = 4                 # a day's crawl low needs at least this many readings
 
@@ -239,7 +239,7 @@ def _snapshot_nws():
         key = dt.strftime("%Y-%m-%dT%H:00")
         if key not in hours:                      # newest first; keep one per hour
             hours[key] = [key, round(t, 1), round(c_to_f((p.get("dewpoint") or {}).get("value")) or t, 1), 0.0]
-    pts = _get_json("https://api.weather.gov/points/%.4f,%.4f" % (LAT, LON), hdr)
+    pts = _get_json("https://api.weather.gov/points/%.2f,%.2f" % (LAT, LON), hdr)
     fc = _get_json(pts["properties"]["forecastHourly"], hdr)
     for per in fc["properties"]["periods"]:
         dt = datetime.fromisoformat(per["startTime"]).astimezone(tz)
