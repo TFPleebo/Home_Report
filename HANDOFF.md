@@ -39,7 +39,7 @@ Lee's style: wants the information to decide himself, not rules acting for him; 
 
 | File | What it is | Who writes it |
 |---|---|---|
-| `aep_interval_log.csv` | AEP 15-min electric intervals: `Electric usage,Date,Start,End,kWh,Cost` (no header row; starts 2025-04-01). Now through **2026-12-09** (12-13). | Claude, from Lee's AEP `.numbers` exports |
+| `aep_interval_log.csv` | AEP 15-min electric intervals: `Electric usage,Date,Start,End,kWh,Cost` (no header row; starts 2025-04-01). Now through **2026-12-12** (12-14). | Claude, from Lee's AEP `.numbers` exports |
 | `weather_log.csv` | Hourly weather (Open-Meteo archive, lat 40.32 / lon −80.61), `Date,Time(12h),Temp_F,DewPoint_F,Humidity_pct,Wind…`; newest rows first | GitHub Action daily |
 | `home_sensors_inbox.csv` | One row per Shortcut run (see §5). ISO dates `YYYY-MM-DD`, `HH:MM`. Values carry `°F` suffixes. | Lee's "Home Temp Report" Shortcut via iCloud |
 | `settings_changelog.csv` | `Date,MainThermostat_Set_F,Event_Type,Notes` — the project's memory. Every finding, correction and test goes here. | Claude |
