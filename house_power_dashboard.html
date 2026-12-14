@@ -868,16 +868,20 @@
     </div>
     <div class="card">
       <div class="card-title-row"><h2>2. Solar charging (optional)</h2><span class="info-btn" onclick="toggleNote('solarassumption')" title="More info">i</span></div>
-      <div class="note" id="note-solarassumption" style="margin-bottom:8px; display:none;">Assumes ~65% real-world efficiency vs. the 400W rating (panel angle, clouds, charge-controller loss) — not the nameplate spec. This adds charge back in during the day rather than a one-time boost, so it matters most for outages longer than 24 hours.</div>
+      <div class="note" id="note-solarassumption" style="margin-bottom:8px; display:none;">Assumes ~65% real-world efficiency vs. each panel's rating (panel angle, clouds, charge-controller loss) — not the nameplate spec. This adds charge back in during the day rather than a one-time boost, so it matters most for outages longer than 24 hours.</div>
       <div class="row" style="margin-bottom:8px;">
         <label style="display:flex; align-items:center; gap:8px; margin-bottom:0;">
           <input type="checkbox" id="chk-solar" onchange="updateOutage()"> Include EcoFlow 400W portable solar panel
+        </label>
+        <label style="display:flex; align-items:center; gap:8px; margin:6px 0 0;">
+          <input type="checkbox" id="chk-solar2" onchange="updateOutage()"> Include 160W portable solar panel
         </label>
       </div>
       <div class="row" id="solarHoursRow" style="display:none;">
         <label>Usable sun hours per day: <span class="val" id="solarHoursLabel">5</span></label>
         <input type="range" id="solarHours" min="0" max="10" value="5" step="0.5" oninput="updateOutage()">
         <label style="font-size:0.78rem; color:var(--sub); margin-top:6px; display:block;">Charging which station's battery: <select id="station-solar" onchange="updateOutage()"></select></label>
+        <label id="solar2StationRow" style="font-size:0.78rem; color:var(--sub); margin-top:6px; display:none;">160W panel charges which station: <select id="station-solar2" onchange="updateOutage()"></select></label>
       </div>
       <div class="note" id="solarContribution" style="margin-top:6px; font-weight:600;"></div>
     </div>
@@ -1688,6 +1692,9 @@ function renderSeasonalCalendar() {
 
 // ---------- OUTAGE PLANNER ----------
 const SOLAR = { ratedWatts: 400, realWorldEfficiency: 0.65, station: "kitchen" };
+// Second panel: 160 W (Lee confirmed 12-13; older docs said 100 or 200 W). Same efficiency
+// assumption; defaults to the living room so it can feed a different station than the 400 W.
+const SOLAR2 = { ratedWatts: 160, station: "living" };
 
 function stationOptionsHtml(selectedId) {
   return STATIONS.map(s => `<option value="${s.id}" ${s.id === selectedId ? 'selected' : ''}>${s.name}</option>`).join('');
@@ -1867,6 +1874,9 @@ function applyOutagePreset(kind) {
   const solarChk = document.getElementById('chk-solar');
   if (solarChk) solarChk.checked = false;
   setStation('solar', SOLAR.station);
+  const solar2Chk = document.getElementById('chk-solar2');
+  if (solar2Chk) solar2Chk.checked = false;
+  setStation('solar2', SOLAR2.station);
 
   if (kind === 'short') {
     // Fridge only - the Delta 3 is light enough to carry to the kitchen for this,
@@ -1899,6 +1909,7 @@ function applyOutagePreset(kind) {
       // Unknown duration - maximize what's deployed and add solar to the station
       // that benefits most (the fridge, since it's the priority load).
       if (solarChk) { solarChk.checked = true; setStation('solar', 'kitchen'); }
+      if (solar2Chk) { solar2Chk.checked = true; setStation('solar2', 'living'); }
     }
   }
   updateOutage();
@@ -1985,26 +1996,37 @@ function updateOutage() {
     ? '<div class="danger">Portable electric heater selected — this alone can drain a Delta Pro in about 3 hours. Not a good default (the gas log fireplace is the better everyday backup heat source) - but a brief run to protect pipes during a short, likely-to-resolve cold-weather outage is a reasonable call. Just don\'t treat it as a normal/extended-use option.</div>'
     : '';
 
-  // ---- solar: feeds exactly one station's battery, not the whole house ----
+  // ---- solar: each panel feeds exactly one station's battery, not the whole house ----
   const solarChk = document.getElementById('chk-solar');
+  const solar2Chk = document.getElementById('chk-solar2');
   const solarHoursRow = document.getElementById('solarHoursRow');
-  const solarOn = solarChk && solarChk.checked;
-  solarHoursRow.style.display = solarOn ? 'block' : 'none';
+  const solarOn = !!(solarChk && solarChk.checked);
+  const solar2On = !!(solar2Chk && solar2Chk.checked);
+  solarHoursRow.style.display = (solarOn || solar2On) ? 'block' : 'none';
+  const solar2Row = document.getElementById('solar2StationRow');
+  if (solar2Row) solar2Row.style.display = solar2On ? 'block' : 'none';
   const solarNote = document.getElementById('solarContribution');
-  if (solarOn) {
+  if (solarOn || solar2On) {
     const sunHours = parseFloat(document.getElementById('solarHours').value);
     document.getElementById('solarHoursLabel').innerText = sunHours;
-    const solarWhPerDay = SOLAR.ratedWatts * SOLAR.realWorldEfficiency * sunHours;
-    const solarStationEl = document.getElementById('station-solar');
-    const solarStationId = solarStationEl ? solarStationEl.value : SOLAR.station;
-    const stationName = (STATIONS.find(s => s.id === solarStationId) || {}).name || solarStationId;
-    const stationLoad = stationW[solarStationId] || 0;
-    if (stationLoad > 0) {
-      const extraHoursPerDay = solarWhPerDay / stationLoad;
-      solarNote.innerText = '☀️ Adds roughly ' + solarWhPerDay.toFixed(0) + ' Wh/day (~' + extraHoursPerDay.toFixed(1) + ' extra hours/day) to the ' + stationName + ' station only — it can\'t help other stations.';
-    } else {
-      solarNote.innerText = '☀️ Adds roughly ' + solarWhPerDay.toFixed(0) + ' Wh/day to the ' + stationName + ' station (no load currently assigned there to offset).';
-    }
+    const panels = [];
+    if (solarOn) panels.push({ label: '400W', watts: SOLAR.ratedWatts, sel: 'station-solar', def: SOLAR.station });
+    if (solar2On) panels.push({ label: '160W', watts: SOLAR2.ratedWatts, sel: 'station-solar2', def: SOLAR2.station });
+    const whByStation = {};
+    panels.forEach(p => {
+      const el = document.getElementById(p.sel);
+      const sid = el && el.value ? el.value : p.def;
+      whByStation[sid] = (whByStation[sid] || 0) + p.watts * SOLAR.realWorldEfficiency * sunHours;
+    });
+    const lines = Object.keys(whByStation).map(sid => {
+      const wh = whByStation[sid];
+      const stationName = (STATIONS.find(s => s.id === sid) || {}).name || sid;
+      const stationLoad = stationW[sid] || 0;
+      return stationLoad > 0
+        ? '☀️ Adds roughly ' + wh.toFixed(0) + ' Wh/day (~' + (wh / stationLoad).toFixed(1) + ' extra hours/day) to the ' + stationName + ' station only — it can\'t help other stations.'
+        : '☀️ Adds roughly ' + wh.toFixed(0) + ' Wh/day to the ' + stationName + ' station (no load currently assigned there to offset).';
+    });
+    solarNote.innerText = lines.join('\n');
   } else {
     solarNote.innerText = '';
   }
@@ -3046,6 +3068,8 @@ buildEgoDirectList();
 buildApplianceSelect();
 const solarStationSel = document.getElementById('station-solar');
 if (solarStationSel) solarStationSel.innerHTML = stationOptionsHtml(SOLAR.station);
+const solar2StationSel = document.getElementById('station-solar2');
+if (solar2StationSel) solar2StationSel.innerHTML = stationOptionsHtml(SOLAR2.station);
 const newBatteryStationSel = document.getElementById('newBatteryStation');
 if (newBatteryStationSel) newBatteryStationSel.innerHTML = stationOptionsHtml(STATIONS[0].id);
 const newApplianceStationSel = document.getElementById('newApplianceStation');
