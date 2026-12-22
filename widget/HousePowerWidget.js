@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v4
+// House Power widget for Scriptable (iOS) - v5
 // The same 3D-rendered cutaway as the dashboard: every reading is written in its own room, with a
 // 2-hour trend arrow, and whatever is switched on is lit where it stands. The picture follows
 // sunrise and sunset; it warms to amber when something needs a look, red on an alert, and dims
@@ -16,6 +16,7 @@
 // Outside temperature is fetched live from Open-Meteo, falling back to the saved forecast.
 // Setup: Scriptable -> + -> paste -> name "House Power". Add a Scriptable widget, long-press
 // -> Edit Widget -> Script: House Power, When Interacting: Open URL (or Run Script).
+// Press play once after pasting: that saves the day, dusk and night pictures on the phone.
 
 const DATA_URL = "https://tfpleebo.github.io/Home_Report/status.json";
 const PAGE = "https://tfpleebo.github.io/Home_Report/";
@@ -35,6 +36,15 @@ const SKY = {
   night: ["#0B1830", "#2B5282"], dusk: ["#232F5E", "#A65C55"], day: ["#1F64AB", "#4A8FCB"],
 };
 const EARTH = "#33281F";
+// Where things are in the picture, in % of the phone picture. status.json can carry its own "look"
+// when the picture changes, so a new house never needs a new script. A new id fetches new pictures.
+const LOOK = {
+  id: "1",
+  bedroom: [31, 44.4, 1], main: [19.2, 57.6, 1], basement: [19.2, 75.2, 1], crawl: [62.9, 73.5, 0.88], fridge: [78.7, 58.1],   // x, y, size
+  heater: [40.1, 50.5, 1.5],
+  box: { bedroom: [27, 41, 73, 52.3], main: [13.4, 54.1, 56.8, 69.2], crawl: [61.9, 72.4, 86.6, 82.8], fridge: [73, 57.5, 84.4, 68.6] },
+  small: [13.4, -3.5, "left"], wide: [11.35, -4.0],   // how much of the picture shows, where it starts, side for the words
+};
 const PLACE = { crawl: "#5AA9F5", base: "#2CC79F", main: "#FF8A4C" };   // same colour per place as the page
 const WHITE = Color.white();
 const DIM = new Color("#FFFFFF", 0.62);
@@ -251,23 +261,30 @@ function skyPhase() {
 
 // The render, from the dashboard site. A copy is kept on the phone, so the house still shows
 // when the network doesn't answer; it is fetched again once a week in case the picture changes.
-async function housePhoto(phase) {
+// Inside a widget, loadImage() and readImage() can hand back a picture shrunk to 500 px, so the
+// file is fetched and kept as plain data and only then turned into a picture.
+async function housePhoto(phase, id) {
   const fm = FileManager.local();
-  const path = fm.joinPath(fm.documentsDirectory(), "house-power-" + phase + ".jpg");
-  const have = fm.fileExists(path);
-  const fresh = have && Date.now() - fm.modificationDate(path).getTime() < 7 * 86400000;
-  if (!fresh) {
+  const file = (p) => fm.joinPath(fm.documentsDirectory(), "house-power-" + id + "-" + p + ".jpg");
+  const saved = (p) => {
+    try { return fm.fileExists(file(p)) ? Image.fromData(Data.fromFile(file(p))) : null; } catch (e) { return null; }
+  };
+  const fetched = async (p) => {
     try {
-      const r = new Request(PAGE + "house-" + phase + "-widget.jpg");
-      r.timeoutInterval = 10;
-      const img = await r.loadImage();
-      if (img && img.size.width > 500) {
-        fm.write(path, Data.fromJPEG(img));
-        return img;
-      }
-    } catch (e) { /* use the saved copy */ }
-  }
-  return have ? fm.readImage(path) : null;
+      const r = new Request(PAGE + "house-" + p + "-widget.jpg?v=" + id);
+      r.timeoutInterval = 15;
+      const data = await r.load();
+      const img = r.response && r.response.statusCode === 200 ? Image.fromData(data) : null;
+      if (!img) return null;
+      try { fm.write(file(p), data); } catch (e) { /* still good for this run */ }
+      return img;
+    } catch (e) {
+      return null;
+    }
+  };
+  const others = ["day", "dusk", "night"].filter((p) => p !== phase);
+  if (!config.runsInWidget) for (const p of others) if (!fm.fileExists(file(p))) await fetched(p);
+  return saved(phase) || await fetched(phase) || saved(others[0]) || saved(others[1]);
 }
 
 // Widget sizes in points by screen height (Apple's table); the nearest screen wins.
@@ -313,9 +330,13 @@ function backdrop(s, pic, W, H, v, o) {
     dc.fillRect(new Rect(0, 0, W, ground));
     dc.setFillColor(new Color(EARTH));
     dc.fillRect(new Rect(0, ground, W, H - ground));
+    dc.setFont(Font.mediumSystemFont(9));
+    dc.setTextColor(new Color("#FFFFFF", 0.7));
+    dc.setTextAlignedCenter();
+    dc.drawTextInRect("Picture not loaded yet", new Rect(v.cx - 60, v.y(33), 120, 12));
   }
-  const u = v.unit;
-  if (on("Bedroom heater")) glow(dc, v.x(40.1), v.y(50.5), 1.5 * u, "#FF7A22", 1);
+  const u = v.unit, look = s.look;
+  if (on("Bedroom heater")) glow(dc, v.x(look.heater[0]), v.y(look.heater[1]), look.heater[2] * u, "#FF7A22", 1);
   if (on("Heat lamp")) {
     glow(dc, v.x(76), v.y(76), 1.25 * u, "#FF5526", 1.1);
     dc.setFillColor(new Color("#FFF1DC"));
@@ -394,13 +415,14 @@ function roomNumbers(L, s, v, size, focus) {
     const a = arrow(trend(s.hist, m[key].col));
     if (a && a !== "→") L.put(a, v.x(px) + str.length * sz * 0.56 + 1, v.y(py) + sz * 0.16, sz * 0.78, { w: "bold", color });
   };
-  one("bedroom", 31, 44.4);
-  one("main", 19.2, 57.6);
-  one("basement", 19.2, 75.2);
-  one("crawl", 62.9, 75.2, pipesCold ? new Color("#FFB4AC") : null, 0.88);
-  L.put(fmt(s.fridge, 0) + (s.fridge === null || s.fridge === undefined ? "" : "°"), v.x(78.7), v.y(58.1), size * 0.76,
+  const lamp = (s.devices || []).some((d) => d.name === "Heat lamp" && d.on === 1);   // white reads best over its glow
+  ["bedroom", "main", "basement", "crawl"].forEach((key) => {
+    const [px, py, scale] = s.look[key];
+    one(key, px, py, key === "crawl" && pipesCold && !lamp ? new Color("#FFB4AC") : null, scale);
+  });
+  L.put(fmt(s.fridge, 0) + (s.fridge === null || s.fridge === undefined ? "" : "°"), v.x(s.look.fridge[0]), v.y(s.look.fridge[1]), size * 0.76,
     { w: "bold", flat: true, center: true, width: 40, color: new Color(m.fridge.warn ? "#C21A10" : "#17202B") });
-  const box = { bedroom: [27, 41, 73, 52.3], main: [13.4, 54.1, 56.8, 69.2], crawl: [61.9, 72.4, 86.6, 82.8], fridge: [73, 57.5, 84.4, 68.6] }[focus];
+  const box = s.look.box[focus];
   if (box) {
     const p = new Path();
     p.addRoundedRect(new Rect(v.x(box[0]), v.y(box[1]), v.x(box[2]) - v.x(box[0]), v.y(box[3]) - v.y(box[1])), 2.5, 2.5);
@@ -626,12 +648,20 @@ const statusLine = (s, stale, why) => stale ? "No new reading" : (s.level !== "o
 
 function small(s, pic, age, stale) {
   const [W, H] = widgetSize("small");
-  const unit = W / 13.4, v = view(unit, W / 2, -3.5 * unit);
+  const [across, start, side] = s.look.small, unit = W / across, v = view(unit, W / 2, start * unit);
   const [focus, why] = flagged(s, stale);
   const L = layer(W, H), k = W / 158;
-  L.put(fmt(s.outdoor, 0) + "°", 12 * k, 8 * k, 27 * k, { w: "light" });
-  L.put("outside", 13 * k, 39 * k, 9.5 * k, { w: "med" });
-  if (s.tonight) L.put("low " + fmt(s.tonight.low, 0) + "°", W - 50 * k, 13 * k, 10.5 * k, { w: "semi", width: 48 * k });
+  const deg = fmt(s.outdoor, 0) + "°", low = lowText(s, true);
+  if (side === "left") {
+    L.put(deg, 12 * k, 8 * k, 27 * k, { w: "light" });
+    L.put("outside", 13 * k, 39 * k, 9.5 * k, { w: "med" });
+    if (low) L.put(low, W - 50 * k, 13 * k, 10.5 * k, { w: "semi", width: 48 * k });
+  } else {   // the chimney has the left corner
+    const tx = 68 * k + deg.length * 14 * k;
+    L.put(deg, 64 * k, 4 * k, 25 * k, { w: "light" });
+    L.put("outside", tx, 8 * k, 9.5 * k, { w: "med" });
+    if (low) L.put(low, tx, 19.5 * k, 9.5 * k, { w: "med" });
+  }
   roomNumbers(L, s, v, 11.5 * k, focus);
   const warn = stale || why || s.level !== "ok";
   L.put(warn ? statusLine(s, stale, why) : s.message + ", " + ageText(age), W / 2, H - 16 * k, 9.5 * k, { center: true, width: W - 14, color: warn ? AMBER : WHITE });
@@ -639,12 +669,23 @@ function small(s, pic, age, stale) {
 }
 
 // the words beside the house: outside and tonight in the sky, status and what's on in the ground
+// the forecast low, never above what it already is outside, and gone once its hour has passed
+function lowText(s, short) {
+  if (!s.tonight || s.tonight.low === null || s.tonight.low === undefined) return "";
+  const mins = (parse(s.tonight.at).getTime() - Date.now()) / 60000;
+  if (mins < -60) return "";
+  if (mins < 45) return short ? "warming" : "Warming from here";
+  const low = typeof s.outdoor === "number" ? Math.min(s.tonight.low, s.outdoor) : s.tonight.low;
+  return short ? "low " + fmt(low, 0) + "°" : "Low " + fmt(low, 0) + "° at " + clock(s.tonight.at);
+}
+
 function beside(L, s, v, age, stale, why, k) {
   const x = 15 * k, ground = v.y(70.4);
   L.put(fmt(s.outdoor, 0) + "°", x - 1, 11 * k, 42 * k, { w: "light" });
   L.put(s.outdoorLive ? "outside now" : "outside, by forecast", x, 60 * k, 11.5 * k, { w: "semi" });
-  if (s.tonight) L.put("Low " + fmt(s.tonight.low, 0) + "° at " + clock(s.tonight.at), x, 76 * k, 11 * k, { w: "med" });
-  if (s.tonight && s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) L.put("Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°", x, 90 * k, 11 * k, { w: "med" });
+  const low = lowText(s);
+  if (low) L.put(low, x, 76 * k, 11 * k, { w: "med" });
+  if (s.tonight && s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) L.put("Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°", x, (low ? 90 : 76) * k, 11 * k, { w: "med" });
   const warn = stale || why || s.level !== "ok";
   const names = { "Heat lamp": "lamp", "Front cable": "front cable", "Rear cable": "rear cable", "Crawlspace fan": "fan", "Bedroom heater": "heater" };
   const on = (s.devices || []).filter((d) => d.on === 1).map((d) => names[d.name] || d.name);
@@ -657,7 +698,7 @@ function beside(L, s, v, age, stale, why, k) {
 
 function medium(s, pic, age, stale) {
   const [W, H] = widgetSize("medium");
-  const k = H / 158, unit = H / 11.35, v = view(unit, W - 6.15 * unit, -4.0 * unit);
+  const k = H / 158, unit = H / s.look.wide[0], v = view(unit, W - 6.15 * unit, s.look.wide[1] * unit);
   const [focus, why] = flagged(s, stale);
   const L = layer(W, H);
   beside(L, s, v, age, stale, why, k);
@@ -667,7 +708,7 @@ function medium(s, pic, age, stale) {
 
 function large(s, pic, age, stale) {
   const [W, H] = widgetSize("large");
-  const k = W / 338, top = Math.round(166 * k), unit = 158 * k / 11.35, v = view(unit, W - 6.15 * unit, -3.75 * unit);
+  const k = W / 338, top = Math.round(166 * k), unit = 158 * k / s.look.wide[0], v = view(unit, W - 6.15 * unit, (s.look.wide[1] + 0.25) * unit);
   const [focus, why] = flagged(s, stale);
   const L = layer(W, top);
   beside(L, s, v, age, stale, why, k);
@@ -758,7 +799,8 @@ async function build(family) {
   if (family === "accessoryRectangular") return lockRect(s, age, stale);
   if (family === "accessoryCircular") return lockCircle(s);
   if (family === "accessoryInline") return lockInline(s);
-  const pic = await housePhoto(skyPhase());
+  s.look = Object.assign({}, LOOK, s.look || {});
+  const pic = await housePhoto(skyPhase(), s.look.id);
   if (family === "small") return small(s, pic, age, stale);
   if (family === "large" || family === "extraLarge") return large(s, pic, age, stale);
   return medium(s, pic, age, stale);

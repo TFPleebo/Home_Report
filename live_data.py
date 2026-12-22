@@ -205,6 +205,8 @@ def status_doc(rows, running, built_at, snap=None, model=None):
         "hist": _hist(rows, dt),                     # [time, crawl, basement, main, fridge, bedroom]
         "outHours": out_hours,                       # [time, outdoor °F], 24 h back to 18 h ahead
         "page": "https://tfpleebo.github.io/Home_Report/",
+        # where the rooms are in the house picture; a new id makes the widget fetch the new pictures
+        "look": json.loads((ROOT / "widget" / "house_look.json").read_text()),
     }
 
 
