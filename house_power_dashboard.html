@@ -582,15 +582,17 @@
   }
   .reading { position: absolute; color: #fff; white-space: nowrap; line-height: 1; text-shadow: 0 0 2px rgba(0,0,0,0.55), 0 1px 5px rgba(0,0,0,0.75), 0 0 16px rgba(0,0,0,0.55); }
   .reading span { display: block; font-size: 3.15cqw; font-weight: 600; margin-bottom: 0.7cqw; }
-  .reading b { font: 500 6.1cqw/1 var(--serif); letter-spacing: -0.15cqw; font-variant-numeric: lining-nums tabular-nums; }
+  .reading b { font: 500 5.9cqw/1 var(--serif); letter-spacing: -0.15cqw; font-variant-numeric: lining-nums tabular-nums; }
   .reading i { font-style: normal; font-size: 3.05cqw; font-weight: 600; margin-left: 1.3cqw; vertical-align: 1.75cqw; }
   .reading i svg { width: 2cqw; height: 2.6cqw; margin-right: 0.6cqw; vertical-align: -0.25cqw; }
-  .t-bed { left: 31%; top: 42.4%; } .t-main { left: 16%; top: 56.4%; } .t-base { left: 16%; top: 74.1%; } .t-crawl { left: 63.4%; top: 74.5%; }
+  .t-bed { left: 58.8%; top: 41%; } .t-main { left: 18.5%; top: 55.8%; }
+  .t-main b { font-size: 4.9cqw; } .t-main i { font-size: 2.5cqw; margin-left: 0.4cqw; } .t-main i svg { width: 1.7cqw; margin-right: 0.4cqw; } .t-main span { font-size: 3cqw; margin-bottom: 0.4cqw; }   /* on the TV */
+  .t-base { left: 16%; top: 74.1%; } .t-crawl { left: 63.4%; top: 74.5%; }
   .t-crawl span { margin-bottom: 0.4cqw; } .t-crawl b { font-size: 5.7cqw; }
   .t-fridge { left: 72.96%; width: 11.4%; top: 55.05%; text-align: center; }
   .t-fridge span { margin: 0 -2cqw 1.3cqw; } .t-fridge b { font: 600 3.45cqw/1 -apple-system, system-ui, sans-serif; color: #17202B; text-shadow: none; }
   .lit { position: absolute; pointer-events: none; mix-blend-mode: screen; }
-  .lit-heater { left: 40.1%; top: 50.5%; width: 24cqw; height: 24cqw; margin: -12cqw; background: radial-gradient(circle, rgba(255,138,48,0.95), rgba(255,104,24,0.42) 32%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
+  .lit-heater { left: 64.57%; top: 50.2%; width: 20cqw; height: 20cqw; margin: -10cqw; background: radial-gradient(circle, rgba(255,138,48,0.95), rgba(255,104,24,0.42) 32%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
   .lit-cable { left: 61.7%; width: 24.4%; top: 72.75%; height: 0.9cqw; border-radius: 1cqw; background: #FFB340; box-shadow: 0 0 1.6cqw 0.7cqw rgba(255,150,30,0.75); }
   .lit-lamp { left: 84%; top: 74.5%; width: 26cqw; height: 26cqw; margin: -13cqw; background: radial-gradient(circle, #fff 2.5%, rgba(255,120,60,0.95) 7%, rgba(255,64,24,0.42) 26%, transparent 62%); clip-path: inset(10.1cqw 10.3cqw 1.8cqw 0); }
   .lit-fan { left: 80.66%; top: 79.83%; width: 3.9cqw; height: 3.9cqw; margin: -1.95cqw; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,0.05) 0 22deg, rgba(220,238,255,0.72) 50deg 62deg, rgba(255,255,255,0.05) 90deg); animation: spin 1.1s linear infinite; }
@@ -1311,7 +1313,7 @@ function fitScene() {
   const scene = el.querySelector('.scene');
   if (!scene || !scene.offsetHeight) return;
   const words = document.getElementById('dataStalenessRow').getBoundingClientRect().bottom - sky.getBoundingClientRect().top;
-  scene.style.marginTop = -Math.round(Math.min(words, scene.offsetHeight * 0.235)) + 'px';
+  scene.style.marginTop = -Math.round(Math.min(words, scene.offsetHeight * 0.215)) + 'px';
 }
 if (window.addEventListener) window.addEventListener('resize', fitScene);
 
