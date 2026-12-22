@@ -8,70 +8,76 @@
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="House Power">
-<meta name="theme-color" content="#F2F2F7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0B1830">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
   :root {
     color-scheme: light dark;
-    /* iOS system palette — light */
-    --tint: #007AFF;
-    --tint-bg: rgba(0,122,255,0.13);
-    --bg: #F2F2F7;
+    /* light: white cards on warm stone. Dark: the same house at night. */
+    --tint: #1767C9;
+    --tint-bg: rgba(23,103,201,0.11);
+    --bg: #F1EFEB;
     --surface: #FFFFFF;
     --surface-solid: #FFFFFF;
-    --tile-bg: #F2F2F7;
-    --ink: #000000;
-    --sub: #8E8E93;
-    --line: rgba(60,60,67,0.18);
-    --hairline: rgba(60,60,67,0.29);
-    --track: rgba(120,120,128,0.2);
-    --good: #34C759;
-    --warn: #FF9500;
-    --bad: #FF3B30;
-    --neutral: #AEAEB2;
-    --warn-bg: rgba(255,149,0,0.12);
-    --bad-bg: rgba(255,59,48,0.12);
-    --card-shadow: 0 1px 2px rgba(0,0,0,0.04), 0 8px 24px -12px rgba(0,0,0,0.10);
-    --chart-grid: rgba(60,60,67,0.14);
-    --chart-grid-strong: rgba(60,60,67,0.34);
-    --chart-text: #8E8E93;
-    --chart-line: #007AFF;
-    --chart-soft: rgba(0,122,255,0.60);
-    --chart-strong: #3A3A3C;
+    --tile-bg: #F4F2EE;
+    --ink: #17202B;
+    --sub: #68707A;
+    --line: rgba(40,45,55,0.13);
+    --hairline: rgba(40,45,55,0.30);
+    --track: rgba(100,105,115,0.20);
+    --good: #14803C;
+    --warn: #B25E00;
+    --bad: #CC2F26;
+    --neutral: #9AA0A8;
+    --warn-bg: rgba(230,130,0,0.13);
+    --bad-bg: rgba(220,50,40,0.11);
+    --card-shadow: 0 1px 2px rgba(40,30,20,0.06);
+    --chart-grid: rgba(40,45,55,0.12);
+    --chart-grid-strong: rgba(40,45,55,0.34);
+    --chart-text: #68707A;
+    --chart-line: #1767C9;
+    --chart-soft: #9CC3EF;
+    --chart-strong: #17202B;
+    --hot: #EF8A17;             /* bars well above normal */
+    --switch-on: #2DA853;
+    /* one colour per place, on every chart (checked for colour-blind separation) */
+    --c-main: #F47230; --c-base: #00B894; --c-crawl: #257DE0; --c-out: #8A929C;
     /* legacy aliases */
     --accent: var(--tint); --accent-deep: var(--tint); --accent-soft: var(--chart-soft);
     --ice: #F2F2F7; --steel: var(--tint); --steel-dark: var(--ink); --silver: #C7C7CC; --white: var(--bg);
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --tint: #0A84FF;
-      --tint-bg: rgba(10,132,255,0.20);
-      --bg: #000000;
-      --surface: #1C1C1E;
-      --surface-solid: #2C2C2E;
-      --tile-bg: #2C2C2E;
-      --ink: #FFFFFF;
-      --sub: #98989F;
-      --line: rgba(235,235,245,0.14);
-      --hairline: rgba(235,235,245,0.22);
-      --track: rgba(120,120,128,0.36);
-      --good: #30D158;
-      --warn: #FF9F0A;
-      --bad: #FF453A;
-      --neutral: #78787D;
-      --warn-bg: rgba(255,159,10,0.16);
-      --bad-bg: rgba(255,69,58,0.16);
+      --tint: #5AA5F5;
+      --tint-bg: rgba(90,165,245,0.17);
+      --bg: #0D1218;
+      --surface: #19212B;
+      --surface-solid: #222C38;
+      --tile-bg: #232D39;
+      --ink: #F1F4F7;
+      --sub: #9DA8B5;
+      --line: rgba(220,230,245,0.13);
+      --hairline: rgba(220,230,245,0.30);
+      --track: rgba(140,155,175,0.32);
+      --good: #4CC777;
+      --warn: #F5A742;
+      --bad: #FF7468;
+      --neutral: #7D8794;
+      --warn-bg: rgba(245,167,66,0.15);
+      --bad-bg: rgba(255,100,88,0.15);
       --card-shadow: none;
-      --chart-grid: rgba(235,235,245,0.12);
-      --chart-grid-strong: rgba(235,235,245,0.34);
-      --chart-text: #98989F;
-      --chart-line: #0A84FF;
-      --chart-soft: rgba(10,132,255,0.65);
-      --chart-strong: #EBEBF5;
-      --ice: #1C1C1E;
+      --chart-grid: rgba(220,230,245,0.12);
+      --chart-grid-strong: rgba(220,230,245,0.34);
+      --chart-text: #9DA8B5;
+      --chart-line: #5AA5F5;
+      --chart-soft: #365C86;
+      --chart-strong: #F1F4F7;
+      --hot: #F09A35;
+      --switch-on: #35B55E;
+      --c-main: #E76624; --c-base: #00A888; --c-crawl: #338CED; --c-out: #98A2AE;
+      --ice: #19212B;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -277,7 +283,7 @@
     box-shadow: 0 0.5px 2px rgba(0,0,0,0.2), 0 2px 6px rgba(0,0,0,0.15);
     transition: left 0.22s cubic-bezier(0.3, 0.9, 0.5, 1.15);
   }
-  input[type=checkbox]:checked { background: var(--good); }
+  input[type=checkbox]:checked { background: var(--switch-on); }
   input[type=checkbox]:checked::after { left: 19px; }
 
   .info-btn {
@@ -535,18 +541,101 @@
   .sur-main { flex: 1; } .sur-date { font-size: 17px; } .sur-sub { font-size: 13px; color: var(--sub); }
   .sur-val { font-size: 17px; font-weight: 700; font-variant-numeric: tabular-nums; }
   .tracker-more { display: block; width: 100%; margin-top: 10px; padding: 10px; border: none; border-radius: 12px; background: var(--tint-bg); color: var(--tint); font: 600 15px -apple-system, system-ui, sans-serif; }
+
+  /* ---- The house look (Dec 2026) ----
+     The top of the page is the sky over the house. On the Now tab the house itself stands in
+     it, cut open, with every reading in its own room; the other tabs keep just the sky. */
+  body { padding: 0 0 calc(118px + env(safe-area-inset-bottom, 0px)); }
+  .wrap { max-width: 712px; padding: 16px 16px 0; }
+  .sky { color: #fff; overflow: hidden; margin-bottom: 0; padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(#0B1830, #1D3D68 72%, #2B5282); }
+  .sky[data-phase="dusk"] { background: linear-gradient(#232F5E, #6A4A78 55%, #B5624F); }
+  .sky[data-phase="day"] { background: linear-gradient(#1F64AB, #3E86C6 75%, #5B9DD4); }
+  .sky-top { max-width: 680px; margin: 0 auto; padding: 20px 20px 0; display: flex; justify-content: space-between; gap: 16px; }
+  .sky-date { font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.86); }
+  .sky h1 { white-space: nowrap; color: #fff; font-size: 32px; margin: 1px 0 0; }
+  .sky-out { text-align: right; }
+  .sky-temp { font: 700 44px/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin-right: -4px; }
+  .sky-sub { font-size: 13px; color: rgba(255,255,255,0.86); margin-top: 3px; max-width: 150px; margin-left: auto; line-height: 1.3; }
+  .sky-fresh { max-width: 680px; margin: 0 auto; padding: 8px 20px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sky .all-current { color: rgba(255,255,255,0.86); font-size: 13px; font-weight: 500; }
+  .sky .all-current .dot[style*="good"] { background: #6FE39A !important; }
+  .sky .all-current .dot[style*="warn"] { background: #FFC062 !important; }
+  .sky .confidence-badge { background: rgba(255,255,255,0.17); color: #fff; box-shadow: none; font-size: 13px; }
+  .sky .confidence-badge .sub { color: rgba(255,255,255,0.86); }
+  .house { display: block; width: min(100%, 540px); height: auto; margin: 4px auto 0; overflow: visible; }
+  .house .deg { font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.5px; }
+  .house .roof { fill: #2E3642; } .house .wall { fill: #E9E3D8; } .house .trim { fill: #F6F2EA; } .house .brick { fill: #8C4A38; }
+  .house .earth { fill: #4B392D; } .house .grass { fill: #7C8B5A; } .house .block { fill: #8B8C8C; }
+  .house .prop { fill: rgba(0,0,0,0.17); }
+  .house .fridge { fill: #EDF1F4; } .house .fridge.bad { fill: #FFD9D4; stroke: #CC2F26; stroke-width: 2.5; }
+  .house .fridge-line { fill: none; stroke: #9AA5B0; stroke-width: 1.6; stroke-linecap: round; } .house .fridge-t { fill: #17202B; }
+  .house .fridge.bad ~ .fridge-t { fill: #A3170F; }
+  .house .pipe { fill: none; stroke: #D98A54; stroke-width: 4; } .house .pipe.cable { stroke: #FFC44D; stroke-width: 6; }
+  .house .glow { fill: #FFB23E; opacity: 0.32; } .house .hot { fill: none; stroke: #FFD58A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+  .house .spin { animation: spin 2.6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .sky[data-phase="night"] .wall { fill: #A9A79F; } .sky[data-phase="night"] .trim { fill: #C4C1B8; } .sky[data-phase="night"] .roof { fill: #1B222D; }
+  .sky[data-phase="night"] .grass { fill: #46543C; } .sky[data-phase="night"] .earth { fill: #33281F; }
+  .house-foot { position: relative; background: #4B392D; color: #fff; padding: 6px 20px 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 14px; }
+  .sky[data-phase="night"] .house-foot { background: #33281F; }
+  .house-foot b { font-weight: 600; } .house-foot b.bad { color: #FFB4AC; } .house-foot b.late { color: #FFC062; } .house-foot span { color: rgba(255,255,255,0.80); }
+
+  .card, details.fold { border-radius: 18px; }
+  .card h2 { font-size: 19px; }
+  .card .card-title-row h2 { margin: 0; }
+  .info-btn { width: 24px; height: 24px; border: none; background: var(--tile-bg); color: var(--sub); font: 700 13px/1 -apple-system, system-ui, sans-serif; }
+  .note, .month-sub { line-height: 1.4; }
+  .big-number, .month-big { font-weight: 700; letter-spacing: -1px; }
+  .card-hero .big-number { font-size: 46px; font-weight: 700; letter-spacing: -1px; }
+  .month-hero { align-items: flex-end; }
+  .stat-box .stat-label, .perf-label, .tp-label, .mini-table th, .ah-table th, .tag, .tp-chip { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
+  .stat-box .stat-value, .brief-head, .twin-big, .story-cost { font-weight: 700; }
+  .stat-box .stat-sub, .perf-sub, .legend-row, .chart-range, .brief-status { font-size: 13px; }
+  .stat-box { border-radius: 14px; }
+  .run-head { border-top: 0.5px solid var(--line); margin-top: 14px; padding-top: 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .run-row { border-top: none; padding: 7px 0; }
+  .ico { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center; background: var(--tile-bg); color: var(--sub); }
+  .ico svg { width: 21px; height: 21px; }
+  .ico.on { color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
+  .lrow { gap: 12px; }
+  .legend-tick { display: inline-block; width: 11px; height: 2.5px; border-radius: 2px; background: var(--chart-strong); margin-right: 5px; vertical-align: 3px; }
+  .month-strip { display: flex; gap: 2px; margin: 14px 0 0; }
+  .month-strip i { flex: 1; height: 12px; border-radius: 3px; background: var(--track); }
+  .month-strip i.on { background: var(--chart-line); }
+  .preset-btn { border-radius: 14px; font-size: 15px; text-align: left; }
+  .preset-btn small { display: block; font-size: 13px; font-weight: 500; color: var(--sub); margin-top: 1px; }
+  .rt-row { padding: 10px 0; border-bottom: 0.5px solid var(--line); }
+  .rt-row:last-of-type { border-bottom: none; }
+  .rt-head { display: flex; justify-content: space-between; gap: 10px; font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  .rt-bar { height: 8px; border-radius: 4px; background: var(--track); overflow: hidden; margin: 7px 0 5px; }
+  .rt-bar i { display: block; height: 100%; border-radius: 4px; }
+  .rt-sub { font-size: 13px; color: var(--sub); }
+  .drill-btn { background: #C62F26; }
+  .nav-compact { background: rgba(241,239,235,0.86); }
+  @media (prefers-color-scheme: dark) { .nav-compact { background: rgba(13,18,24,0.86); } }
+  @media (min-width: 700px) { .month-strip i { height: 16px; } }
+  @media (max-width: 420px) { .wrap { padding: 12px 12px 0; } .sky-top, .sky-fresh { padding-left: 16px; padding-right: 16px; } .card-hero .big-number { font-size: 46px; } }
+  .preset-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
+  .preset-row > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
 <div class="nav-compact" id="navCompact">House Power</div>
+<header class="sky" id="sky" data-phase="night">
+  <div class="sky-top">
+    <div>
+      <div class="sky-date" id="eyebrowDate"></div>
+      <h1 id="pageTitle">House Power</h1>
+    </div>
+    <div class="sky-out">
+      <div class="sky-temp" id="skyTemp">&ndash;</div>
+      <div class="sky-sub" id="skySub">outside</div>
+    </div>
+  </div>
+  <div class="sky-fresh" id="dataStalenessRow"></div>
+  <div id="houseScene"></div>
+</header>
 <div class="wrap">
-  <header class="app-header">
-    <div class="eyebrow" id="eyebrowDate"></div>
-    <h1>House Power</h1>
-  </header>
-
-  <div class="confidence-row" id="dataStalenessRow" style="margin-bottom:10px;"></div>
-
   <div class="tabs">
     <div class="tab-indicator" id="tabIndicator"></div>
     <button class="tab-btn active" onclick="showTab('now')">
@@ -570,22 +659,15 @@
   <!-- ============ NOW ============ -->
   <div id="tab-now">
     <div class="card card-hero">
-      <div class="card-title-row"><h2>Running now</h2><span class="info-btn" onclick="toggleNote('running')" title="More info">i</span></div>
-      <div class="note" id="note-running" style="display:none; margin-bottom:8px;">Plug-switched devices from your Home Temp Report. Hours are estimated from readings 1.5&ndash;2 hours apart, and anything still on keeps counting until now. Cost uses each device's measured or nameplate watts; the heat cables show hours only until they're metered.</div>
+      <div class="card-title-row"><h2>Today's cost</h2><span class="info-btn" onclick="toggleNote('running')" title="More info">i</span></div>
+      <div class="note" id="note-running" style="display:none; margin-bottom:8px;">Plug-switched devices from your Home Temp Report. Hours are estimated from readings 1.5&ndash;2 hours apart, and anything still on keeps counting until now. Cost uses each device's measured or nameplate watts; the heat cables show hours only until they're metered. The readings in the house above come from the same report; the page updates a few minutes after each run.</div>
       <div id="nowRunning"></div>
     </div>
 
-    <div class="card">
-      <div class="card-title-row"><h2>Inside</h2><span class="info-btn" onclick="toggleNote('roomsnapshot')" title="More info">i</span></div>
-      <div class="note" id="note-roomsnapshot" style="margin-bottom:8px; display:none;">Last real reading from each sensor, straight from your Shortcut, not a prediction. Outside is live from Open-Meteo, or the saved forecast when that can't be reached.</div>
-      <div id="roomSnapshot"></div>
-      <div class="note" id="roomSnapshotAsOf" style="margin-top:8px;"></div>
-    </div>
-
     <div class="card list-card">
-      <div class="lrow" onclick="showTab('days')"><div class="lrow-main"><div class="lrow-title">This month</div><div class="lrow-sub" id="nowMonthSub">Projected electric + gas</div></div><div class="lrow-val" id="nowMonthVal">&ndash;</div><span class="chev-r">&#8250;</span></div>
-      <div class="lrow" onclick="openDay(null)"><div class="lrow-main"><div class="lrow-title">Latest metered day</div><div class="lrow-sub" id="nowLatestSub"></div></div><div class="lrow-val" id="nowLatestVal"></div><span class="chev-r">&#8250;</span></div>
-      <div class="lrow" onclick="showTab('ahead')"><div class="lrow-main"><div class="lrow-title">Tonight</div><div class="lrow-sub" id="nowTonightSub"></div></div><div class="lrow-val" id="nowTonightVal"></div><span class="chev-r">&#8250;</span></div>
+      <div class="lrow" onclick="showTab('days')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/></svg></span><div class="lrow-main"><div class="lrow-title">This month</div><div class="lrow-sub" id="nowMonthSub">Projected electric + gas</div></div><div class="lrow-val" id="nowMonthVal">&ndash;</div><span class="chev-r">&#8250;</span></div>
+      <div class="lrow" onclick="openDay(null)"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16M7 16.5v-5M12 16.5V6M17 16.5v-8"/></svg></span><div class="lrow-main"><div class="lrow-title">Latest metered day</div><div class="lrow-sub" id="nowLatestSub"></div></div><div class="lrow-val" id="nowLatestVal"></div><span class="chev-r">&#8250;</span></div>
+      <div class="lrow" onclick="showTab('ahead')"><span class="ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 14.2A8 8 0 0 1 9.8 4.5a8 8 0 1 0 9.7 9.7z"/></svg></span><div class="lrow-main"><div class="lrow-title">Tonight</div><div class="lrow-sub" id="nowTonightSub"></div></div><div class="lrow-val" id="nowTonightVal"></div><span class="chev-r">&#8250;</span></div>
     </div>
   </div>
 
@@ -598,13 +680,13 @@
     </div>
 
     <div class="card">
-      <div class="card-title-row"><h2>Tomorrow's Call</h2><span class="info-btn" onclick="toggleNote('predictions')" title="More info">i</span></div>
-      <div class="note" id="note-predictions" style="display:none; margin-bottom:8px;">Once a day the GitHub update (scheduled for 6:15 AM, but GitHub often runs it hours late) locks in tomorrow's outdoor low, crawlspace low and electricity use, before the day happens, and never changes them. The chart grades each crawlspace call once the readings arrive: hollow = the call, filled = what happened. The formula is fit only on days with no fan and no lamp, so on fan nights (purple) the gap is the fan's effect. On days it never saw it missed by about 1.5°F.</div>
+      <div class="card-title-row"><h2>Tomorrow's call</h2><span class="info-btn" onclick="toggleNote('predictions')" title="More info">i</span></div>
+      <div class="note" id="note-predictions" style="display:none; margin-bottom:8px;">Once a day the GitHub update (scheduled for 6:15 AM, but GitHub often runs it hours late) locks in tomorrow's outdoor low, crawlspace low and electricity use, before the day happens, and never changes them. The chart grades each crawlspace call once the readings arrive: hollow = the call, filled = what happened. The formula is fit only on days with no fan and no lamp, so on fan nights (blue) the gap is the fan's effect. On days it never saw it missed by about 1.5°F.</div>
       <div id="predictionCard"></div>
     </div>
 
     <div class="card">
-      <div class="card-title-row"><h2>Weather Twin</h2><span class="info-btn" onclick="toggleNote('twin')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Weather twin</h2><span class="info-btn" onclick="toggleNote('twin')" title="More info">i</span></div>
       <div class="note" id="note-twin" style="display:none; margin-bottom:8px;">The past days whose outdoor low, high and dew point came closest to tomorrow's forecast, favouring the same time of year (records since Apr 2025; crawlspace since Jun 2026). Power = their average use.</div>
       <div id="weatherTwin"></div>
     </div>
@@ -628,7 +710,7 @@
         <span class="chart-range" id="recentRange"></span>
         <button class="chev" id="chevNewer" onclick="shiftRecent(-1)" aria-label="Newer days">&#8250;</button>
       </div>
-      <svg id="recentChart" viewBox="0 0 700 240" style="width:100%; height:auto;"></svg>
+      <svg id="recentChart" viewBox="0 0 360 200" style="width:100%; height:auto;"></svg>
       <div id="recentDetail"></div>
       <div id="dayStory"></div>
     </div>
@@ -650,7 +732,7 @@
     <div class="card">
       <div class="card-title-row"><h2>Monthly track record</h2><span class="info-btn" onclick="toggleNote('monthlyaccuracy')" title="More info">i</span></div>
       <div class="note" id="note-monthlyaccuracy" style="margin-bottom:8px; display:none;">Electric only (gas is billed monthly, not metered day-by-day, so there's no real daily actual to compare against). Each bar is that month's real average $/day from AEP; the tick is what the same cost model would have predicted using that month's real weather — a retroactive check on the same model behind Today's/Monthly estimates above.</div>
-      <svg id="monthlyAccuracyChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
+      <svg id="monthlyAccuracyChart" viewBox="0 0 360 200" style="width:100%; height:auto;"></svg>
       <div class="note">
         <span class="legend-dot" style="background:var(--chart-soft);"></span>Actual $/day &nbsp;
         <span class="legend-dot" style="background:var(--chart-strong);"></span>Model $/day &nbsp;
@@ -661,11 +743,11 @@
     <div class="card">
       <div class="card-title-row"><h2>Every day vs the model</h2><span class="info-btn" onclick="toggleNote('modelreality')" title="More info">i</span></div>
       <div class="note" id="note-modelreality" style="margin-bottom:8px; display:none;">Every real day of metered electric usage (457 days, blue) plotted against the fitted model curve. Red dots are days since the 6/28 AC-settings change — watch whether they sit above or below the line. Snapshot as of the data through July 1, 2026 — ask to rebuild this as new AEP data comes in.</div>
-      <svg id="realityChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
+      <svg id="realityChart" viewBox="0 0 360 200" style="width:100%; height:auto;"></svg>
       <div class="note">
         <span class="legend-dot" style="background:var(--chart-line);"></span>Model curve &nbsp;
         <span class="legend-dot" style="background:var(--chart-soft);"></span>Actual days (old settings) &nbsp;
-        <span class="legend-dot" style="background:var(--bad);"></span>Actual days (new settings, since 6/28)
+        <span class="legend-dot" style="background:var(--c-main);"></span>Actual days (new settings, since 6/28)
       </div>
     </div>
     <div class="card">
@@ -681,10 +763,10 @@
     <div class="card">
       <h2>Quick presets</h2>
       <div class="preset-row">
-        <button class="preset-btn" onclick="setTemp(85)">☀️ Heat Wave (85°F)</button>
-        <button class="preset-btn" onclick="setTemp(55)">🍃 Mild Day (55°F)</button>
-        <button class="preset-btn" onclick="setTemp(20)">🌨️ Cold Snap (20°F)</button>
-        <button class="preset-btn" onclick="setTemp(5)">🧊 Deep Freeze (5°F)</button>
+        <button class="preset-btn" onclick="setTemp(85)">Heat wave (85°F)</button>
+        <button class="preset-btn" onclick="setTemp(55)">Mild day (55°F)</button>
+        <button class="preset-btn" onclick="setTemp(20)">Cold snap (20°F)</button>
+        <button class="preset-btn" onclick="setTemp(5)">Deep freeze (5°F)</button>
       </div>
     </div>
     <div class="card">
@@ -723,7 +805,7 @@
       <div id="extrapWarning"></div>
 
       <div class="chart-wrap">
-        <svg id="costChart" viewBox="0 0 700 220" style="width:100%; height:auto;"></svg>
+        <svg id="costChart" viewBox="0 0 360 200" style="width:100%; height:auto;"></svg>
         <div class="note">
           <span class="legend-dot" style="background:var(--chart-line);"></span>Total daily cost &nbsp;
           <span class="legend-dot" style="background:var(--bad);"></span>Your current slider position
@@ -807,7 +889,7 @@
   <div id="tab-outage" style="display:none;">
 
     <div class="card">
-      <div class="card-title-row"><h2>Outage Drill</h2><span class="info-btn" onclick="toggleNote('drill')" title="More info">i</span></div>
+      <div class="card-title-row"><h2>Outage drill</h2><span class="info-btn" onclick="toggleNote('drill')" title="More info">i</span></div>
       <div class="note" id="note-drill" style="display:none; margin-bottom:8px;">Tap the button to play out the next 24 hours as if the power failed right now, starting from the latest readings and the hourly forecast. Uses your measured numbers: how fast the house cools with no heat, the gas logs' warming rate, the fridge and deep-freeze draw, and the battery sizes. Cooling rates come from nights at 36–47°F outside with no furnace, so a colder night cools faster than shown; the fan effect is mild-weather evidence only. For a detailed battery plan, use the planner below.</div>
       <div class="drill-opts">
         <label>Light the gas logs when the living room hits 64°F <input type="checkbox" id="drillLogs" onchange="runDrill()"></label>
@@ -828,9 +910,9 @@
     <div class="card">
       <h2>Quick presets</h2>
       <div class="preset-row">
-        <button class="preset-btn" onclick="applyOutagePreset('short')">🔋 Short Outage — Fridge Only (Delta 3)</button>
-        <button class="preset-btn" onclick="applyOutagePreset('extended')">🔌 Extended Outage — 24hr Room Plan</button>
-        <button class="preset-btn" onclick="applyOutagePreset('storm')">⛈️ Storm — Maximize + Solar</button>
+        <button class="preset-btn" onclick="applyOutagePreset('short')">Short outage<small>Fridge only, on the Delta 3</small></button>
+        <button class="preset-btn" onclick="applyOutagePreset('extended')">Long outage<small>24-hour plan, room by room</small></button>
+        <button class="preset-btn" onclick="applyOutagePreset('storm')">Storm<small>Every battery, plus solar</small></button>
       </div>
     </div>
 
@@ -1137,47 +1219,88 @@ function allBatteries() { return BATTERIES.concat(CUSTOM_BATTERIES); }
 function allAppliances() { return APPLIANCES.concat(CUSTOM_APPLIANCES); }
 
 // ---------- ROOM SNAPSHOT ----------
-function renderRoomSnapshot() {
-  const container = document.getElementById('roomSnapshot');
-  const asOfEl = document.getElementById('roomSnapshotAsOf');
-  if (!container) return;
-
-  // "Outside" tile is live (via loadCurrentWeather), not from the Shortcut, so it always
-  // renders here first as a loading placeholder even if indoor sensors have no data yet.
-  let html = '<div class="room-grid room-list">';
-  html += `
-      <div class="room-tile" id="outsideTile">
-        <div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
-        <div class="room-temp">--°F</div>
-        <div class="room-hum">Loading live weather…</div>
-      </div>`;
-
-  if (!ROOM_SNAPSHOT.length) {
-    html += '</div><div class="note" style="margin-top:8px;">No indoor sensor readings yet.</div>';
-    container.innerHTML = html;
-    return;
+// ---------- THE HOUSE (top of the Now tab) ----------
+// A cutaway of the house with each reading drawn where its sensor is. Rooms are coloured by
+// temperature (blue = cold, amber = warm); the crawlspace and fridge turn red past their 40°F
+// lines. The sky follows the real sunrise and sunset. Outside is live from Open-Meteo, or the
+// saved forecast when that can't be reached (setOutside, called by loadCurrentWeather).
+const houseTint = t => {   // every stop keeps white text readable
+  const S = [[32, 36, 89, 160], [45, 38, 106, 158], [54, 38, 112, 134], [60, 62, 114, 88], [64, 122, 104, 44], [68, 150, 91, 30], [76, 168, 64, 28]];
+  if (typeof t !== 'number') return 'rgb(84,92,102)';
+  if (t <= S[0][0]) return 'rgb(' + S[0].slice(1).join() + ')';
+  for (let i = 1; i < S.length; i++) if (t <= S[i][0]) {
+    const p = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]);
+    return 'rgb(' + [1, 2, 3].map(k => Math.round(S[i - 1][k] + p * (S[i][k] - S[i - 1][k]))).join() + ')';
   }
-  ROOM_SNAPSHOT.filter(r => r.room !== 'Bedroom (HomePod)').forEach(r => {
-    // Fridge is judged by food-safety thresholds (USDA: keep at/below 40°F), not
-    // the room-comfort thresholds used for everything else here, and it has no
-    // humidity sensor, so both the color rule and the second line are special-cased.
-    const isFridge = r.room === 'Fridge';
-    const dotColor = isFridge
-      ? (r.tempF > 40 ? 'var(--bad)' : (r.tempF > 38 ? 'var(--warn)' : 'var(--accent)'))
-      : (r.tempF >= 76 ? 'var(--bad)' : (r.tempF >= 72 ? 'var(--warn)' : 'var(--accent)'));
-    const secondLine = (r.humidityPct === null || r.humidityPct === undefined)
-      ? (isFridge ? 'Food safety: keep ≤ 40°F' : '')
-      : r.humidityPct + '% humidity';
-    html += `
-      <div class="room-tile">
-        <div class="room-name"><span class="room-dot" style="background:${dotColor};"></span>${({'Main Floor': 'Main floor', 'Basement Steps': 'Basement', 'Bedroom (Aqara)': 'Bedroom'})[r.room] || r.room}</div>
-        <div class="room-temp">${r.tempF.toFixed(1)}°F</div>
-        <div class="room-hum">${secondLine}</div>
-      </div>`;
-  });
-  html += '</div>';
-  container.innerHTML = html;
-  asOfEl.innerText = 'Indoor readings from ' + new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T')).toLocaleTimeString([], {hour: 'numeric', minute: '2-digit'}) + '. The page updates a few minutes after each Home Temp Report run.';
+  return 'rgb(' + S[S.length - 1].slice(1).join() + ')';
+};
+
+// night, dusk (within 40 minutes of sunrise or sunset) or day, for the house's location
+const skyPhase = now => {
+  const rad = Math.PI / 180, doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)) * rad, lat = HOME_COORDS.lat * rad;
+  const half = Math.acos((Math.sin(-0.83 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / rad / 15;
+  const noon = 12 - HOME_COORDS.lon / 15 - now.getTimezoneOffset() / 60;
+  const off = Math.abs(now.getHours() + now.getMinutes() / 60 - noon);
+  return off > half + 0.67 ? 'night' : (off > half - 0.67 ? 'dusk' : 'day');
+};
+
+const setOutside = (t, sub) => {
+  const v = document.getElementById('skyTemp'), s = document.getElementById('skySub');
+  if (v) v.innerText = t === null ? '–' : t + '°';
+  if (s) s.innerText = sub;
+};
+
+function renderRoomSnapshot() {
+  const el = document.getElementById('houseScene'), sky = document.getElementById('sky');
+  if (sky && sky.setAttribute) sky.setAttribute('data-phase', skyPhase(new Date()));
+  if (!el) return;
+  const room = n => ROOM_SNAPSHOT.find(r => r.room === n) || {};
+  const main = room('Main Floor'), base = room('Basement Steps'), bed = room('Bedroom (Aqara)'), crawl = room('Crawlspace'), fridge = room('Fridge');
+  const isOn = n => typeof RUNNING_TODAY !== 'undefined' && (RUNNING_TODAY.devices || []).some(d => d.name === n && d.on === 1);
+  const deg = r => typeof r.tempF === 'number' ? r.tempF.toFixed(1) + '°' : '–';
+  const hum = r => typeof r.humidityPct === 'number' ? Math.round(r.humidityPct) + '% humidity' : '';
+  const pipesCold = typeof crawl.tempF === 'number' && crawl.tempF < DRILL.pipeWatchF;
+  const fridgeWarm = typeof fridge.tempF === 'number' && fridge.tempF > 40;
+  const heater = isOn('Bedroom heater'), fan = isOn('Crawlspace fan'), lamp = isOn('Heat lamp'), cable = isOn('Front cable') || isOn('Rear cable');
+  const T = (x, y, size, weight, str, extra) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '"' + (extra || ' fill="#fff"') + '>' + str + '</text>';
+  const label = (x, y, name, r) => T(x, y, 14, 600, name) + '<text class="deg" x="' + x + '" y="' + (y + 28) + '" font-size="28" fill="#fff">' + deg(r) + '</text>' + T(x, y + 46, 13, 500, hum(r));
+
+  let s = '<rect class="earth" x="-2000" y="206" width="4400" height="400"/><rect class="grass" x="-2000" y="203" width="4400" height="5"/>';
+  // chimney, roof, walls
+  s += '<rect class="brick" x="286" y="4" width="26" height="50"/><rect class="trim" x="282" y="2" width="34" height="6" rx="1"/>';
+  s += '<path class="roof" d="M18 116 84 20h222l66 96z"/><path class="trim" d="M14 114h362v7H14z"/>';
+  s += '<rect class="wall" x="34" y="121" width="322" height="85"/>';
+  // bedroom, under the roof
+  s += '<path d="M96 32h198l51 76H45z" fill="' + houseTint(bed.tempF) + '"/>';
+  s += '<path class="prop" d="M200 108V82a4 4 0 0 1 8 0v8h50q14 0 14 12v6h-6v-5h-60v5zM212 80h16a5 5 0 0 1 5 5v3h-26v-3a5 5 0 0 1 5-5z"/>';
+  if (heater) s += '<circle class="glow" cx="303" cy="94" r="18"/><path class="hot" d="M294 86v16M300 86v16M306 86v16M312 86v16M292 89h22M292 99h22"/>';
+  s += label(100, 53, 'Bedroom', bed);
+  // main floor and fridge
+  s += '<rect x="42" y="127" width="306" height="75" fill="' + houseTint(main.tempF) + '"/>';
+  s += '<path class="prop" d="M172 202v-17q0-7 7-7h2v-6q0-8 8-8h42q8 0 8 8v6h2q7 0 7 7v17h-6v-5h-64v5z"/>';
+  s += label(56, 148, 'Main floor', main);
+  s += '<rect class="fridge' + (fridgeWarm ? ' bad' : '') + '" x="270" y="133" width="66" height="69" rx="6"/><path class="fridge-line" d="M270 157h66M277 142v9M277 163v14"/>' +
+    T(306, 150, 13, 600, 'Fridge', ' text-anchor="middle" class="fridge-t"') + '<text x="306" y="184" text-anchor="middle" font-size="20" class="deg fridge-t">' + deg(fridge) + '</text>';
+  // basement
+  s += '<rect class="block" x="34" y="206" width="196" height="110"/><rect x="42" y="208" width="180" height="100" fill="' + houseTint(base.tempF) + '"/>';
+  s += '<path class="prop" d="M222 208v100h-64v-17h16v-17h16v-17h16v-17h10v-32z"/>';
+  s += label(56, 236, 'Basement', base);
+  // crawlspace: copper pipes along the top, the fan's grate in the basement wall
+  s += '<rect class="block" x="230" y="206" width="126" height="98"/><rect x="238" y="208" width="110" height="88" fill="' + (pipesCold ? '#B3261E' : houseTint(crawl.tempF)) + '"/>';
+  s += '<path class="pipe' + (cable ? ' cable' : '') + '" d="M238 213.5h110"/>';
+  s += T(248, 236, 14, 600, 'Crawlspace') + '<text class="deg" x="248" y="264" font-size="28" fill="#fff">' + deg(crawl) + '</text>' + T(248, 282, 13, 500, hum(crawl).replace('humidity', 'hum.'));
+  if (fan) s += '<g transform="translate(331 279)"><g class="spin"><path d="M0 0c0-4 1-8 4.5-8S7-4 0 0zM0 0c4 0 8 1 8 4.5S4 7 0 0zM0 0c0 4-1 8-4.5 8S-7 4 0 0zM0 0c-4 0-8-1-8-4.5S-4-7 0 0z" fill="#fff"/></g></g>';
+  if (lamp) s += '<circle class="glow" cx="331" cy="246" r="15"/><path class="hot" d="M327 252h8M328.5 255.5h5M331 238a5.5 5.5 0 0 0-3 10h6a5.5 5.5 0 0 0-3-10z"/>';
+
+  const asOf = ROOM_SNAPSHOT_AS_OF ? new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T')).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
+  const ageH = ROOM_SNAPSHOT_AS_OF ? (Date.now() - new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T'))) / 3600000 : 0;
+  const gap = typeof crawl.tempF === 'number' ? Math.abs(crawl.tempF - DRILL.pipeWatchF).toFixed(1) : null;
+  const state = gap === null ? 'No crawlspace reading' : 'Crawlspace is ' + gap + '° ' + (pipesCold ? 'below' : 'above') + ' the 40° pipe line';
+  const on = [fan && 'crawlspace fan', heater && 'bedroom heater', lamp && 'heat lamp', cable && 'heat cable'].filter(Boolean);
+  const said = [['Bedroom', bed], ['Main floor', main], ['Fridge', fridge], ['Basement', base], ['Crawlspace', crawl]].map(([n, r]) => n + ' ' + deg(r) + (hum(r) ? ', ' + hum(r) : '')).join('. ') + (on.length ? '. On: ' + on.join(', ') : '');
+  el.innerHTML = '<svg class="house" viewBox="0 0 390 328" role="img" aria-label="' + said + '">' + s + '</svg>' +
+    '<div class="house-foot"><b' + (pipesCold ? ' class="bad"' : '') + '>' + state + '</b><span>' + (fridgeWarm ? 'Fridge is above 40°. ' : '') + (asOf ? (ageH > 3 ? '<b class="late">Last reading ' + (ageH < 48 ? Math.floor(ageH) + ' h' : Math.floor(ageH / 24) + ' days') + ' ago</b>' : 'Read at ' + asOf) : '') + '</span></div>';
 }
 
 // Running now: plug-switched devices, live hours since midnight and cost. Devices that ran
@@ -1201,12 +1324,12 @@ function renderNowRunning() {
   const since = s => { const d = new Date(s.replace(' ', 'T')); return d.toDateString() === new Date().toDateString() ? 'since ' + t(s) : 'since ' + d.toLocaleDateString([], { weekday: 'short' }) + ' ' + t(s); };
   const est = document.getElementById('todayEstimate');
   const estTxt = est && /\$/.test(est.innerText) ? est.innerText : '–';
-  let html = `<div class="run-big"><div><div class="big-number" id="nowTodayVal">${estTxt}</div>
-    <div class="month-sub">whole house today, estimated from the forecast</div></div>
-    <div class="run-cap">${on.length ? on.length + ' on now' : 'Nothing on'}${cost > 0 ? '<br>tracked devices $' + cost.toFixed(2) : ''}</div></div>`;
+  let html = `<div class="big-number" id="nowTodayVal">${estTxt}</div>
+    <div class="month-sub">Whole house, electric and gas, estimated from the forecast</div>
+    <div class="run-head"><span>${on.length ? 'Plugs on now: ' + on.length : 'No tracked plugs on'}</span>${cost > 0 ? '<span>$' + cost.toFixed(2) + ' so far</span>' : ''}</div>`;
   if (!shown.length) html += '<div class="note">Nothing has been switched on today.</div>';
   shown.forEach(d => {
-    html += `<div class="run-row"><span class="run-dot" style="background:${d.on === 1 ? (DEVICE_COLORS[d.name] || 'var(--good)') : 'var(--track)'};"></span>
+    html += `<div class="run-row"><span class="ico${d.on === 1 ? ' on' : ''}" style="--c:${DEVICE_COLORS[d.name] || 'var(--good)'};"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${DEVICE_ICONS[d.name] || DEVICE_ICONS.plug}</svg></span>
       <span class="run-name">${d.name}<span class="run-sub">${d.on === 1 ? 'On ' + (d.onSince ? since(d.onSince) : '') : 'Off now'}${d.watts === null ? ' · watts not measured yet' : ''}</span></span>
       <span class="run-val"><b>${d.liveCost !== null ? '$' + d.liveCost.toFixed(2) : '–'}</b>${d.liveHours.toFixed(1)} h today</span></div>`;
   });
@@ -1235,12 +1358,16 @@ function renderNowLinks() {
 
 // ---------- TABS ----------
 const TAB_IDS = ['now', 'days', 'ahead', 'outage'];
+const TAB_TITLES = { now: 'House Power', days: 'Days', ahead: 'Ahead', outage: 'Outage' };
 function showTab(tab) {
   TAB_IDS.forEach(t => {
     const el = document.getElementById('tab-' + t);
     if (el) el.style.display = t === tab ? 'block' : 'none';
   });
   document.querySelectorAll('.tab-btn').forEach((b, i) => b.classList.toggle('active', TAB_IDS[i] === tab));
+  ['pageTitle', 'navCompact'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = TAB_TITLES[tab] || 'House Power'; });
+  const scene = document.getElementById('houseScene');
+  if (scene) scene.style.display = tab === 'now' ? 'block' : 'none';
   const ti = document.getElementById('tabIndicator');
   if (ti) ti.style.transform = 'translateX(' + (TAB_IDS.indexOf(tab) * 100) + '%)';
   window.scrollTo(0, 0);
@@ -1276,7 +1403,7 @@ function setTemp(t) {
 
 function drawChart(currentTemp, currentTotal, humidityPct) {
   const svg = document.getElementById('costChart');
-  const W = 700, H = 220, padL = 40, padR = 10, padT = 10, padB = 24;
+  const W = 360, H = 200, padL = 30, padR = 6, padT = 18, padB = 24;
   const minT = -10, maxT = 100;
   const pts = [];
   let maxCost = 0;
@@ -1299,12 +1426,12 @@ function drawChart(currentTemp, currentTotal, humidityPct) {
     <path d="${path} L ${x(maxT).toFixed(1)},${H-padB} L ${x(minT).toFixed(1)},${H-padB} Z" style="fill:var(--chart-line)" opacity="0.09" stroke="none"/>
     <path d="${path}" fill="none" style="stroke:var(--chart-line)" stroke-width="2.5"/>
     <line x1="${x(ELECTRIC.balance)}" y1="${padT}" x2="${x(ELECTRIC.balance)}" y2="${H-padB}" style="stroke:var(--chart-grid-strong)" stroke-width="1" stroke-dasharray="3,3"/>
-    <text x="${x(ELECTRIC.balance)}" y="${padT+10}" font-size="10" style="fill:var(--chart-text)" text-anchor="middle">${ELECTRIC.balance}°F</text>
+    <text x="${x(ELECTRIC.balance)}" y="${padT+10}" font-size="11" style="fill:var(--chart-text)" text-anchor="middle">${ELECTRIC.balance}°F</text>
     <circle cx="${curX}" cy="${curY}" r="6" style="fill:var(--bad);stroke:var(--surface-solid)" stroke-width="2"/>
-    <text x="${padL-6}" y="${padT+4}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$${maxCost}</text>
-    <text x="${padL-6}" y="${H-padB}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$0</text>
-    <text x="${x(minT)}" y="${H-6}" font-size="10" style="fill:var(--chart-text)" text-anchor="start">${minT}°F</text>
-    <text x="${x(maxT)}" y="${H-6}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">${maxT}°F</text>
+    <text x="${padL-6}" y="${padT+4}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">$${maxCost}</text>
+    <text x="${padL-6}" y="${H-padB}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">$0</text>
+    <text x="${x(minT)}" y="${H-6}" font-size="11" style="fill:var(--chart-text)" text-anchor="start">${minT}°F</text>
+    <text x="${x(maxT)}" y="${H-6}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">${maxT}°F</text>
   `;
 }
 
@@ -1441,7 +1568,7 @@ function updateApplianceCost() {
 function drawRealityChart() {
   const svg = document.getElementById('realityChart');
   if (!svg) return;
-  const W = 700, H = 220, padL = 40, padR = 10, padT = 10, padB = 24;
+  const W = 360, H = 200, padL = 30, padR = 6, padT = 18, padB = 24;
   const minT = -10, maxT = 95;
   let maxKwh = 0;
   const curvePts = [];
@@ -1460,8 +1587,8 @@ function drawRealityChart() {
   let dots = '';
   DAILY_RECORDS.forEach(r => {
     const isNew = r[0] >= SETTINGS_CHANGE_DATE;
-    const color = isNew ? 'var(--bad)' : 'var(--chart-soft)';
-    dots += `<circle cx="${x(r[1]).toFixed(1)}" cy="${y(r[3]).toFixed(1)}" r="2.6" style="fill:${color}" opacity="0.8"/>`;
+    const color = isNew ? 'var(--c-main)' : 'var(--chart-soft)';
+    dots += `<circle cx="${x(r[1]).toFixed(1)}" cy="${y(r[3]).toFixed(1)}" r="2" style="fill:${color}" opacity="0.8"/>`;
   });
 
   svg.innerHTML = `
@@ -1469,10 +1596,10 @@ function drawRealityChart() {
     <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${H-padB}" style="stroke:var(--chart-grid)" stroke-width="1"/>
     ${dots}
     <path d="${path}" fill="none" style="stroke:var(--chart-line)" stroke-width="2.5"/>
-    <text x="${padL-6}" y="${padT+4}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">${maxKwh} kWh</text>
-    <text x="${padL-6}" y="${H-padB}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">0</text>
-    <text x="${x(minT)}" y="${H-6}" font-size="10" style="fill:var(--chart-text)" text-anchor="start">${minT}°F</text>
-    <text x="${x(maxT)}" y="${H-6}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">${maxT}°F</text>
+    <text x="0" y="11" font-size="11" style="fill:var(--chart-text)">${maxKwh} kWh</text>
+    <text x="${padL-6}" y="${H-padB}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">0</text>
+    <text x="${x(minT)}" y="${H-6}" font-size="11" style="fill:var(--chart-text)" text-anchor="start">${minT}°F</text>
+    <text x="${x(maxT)}" y="${H-6}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">${maxT}°F</text>
   `;
 }
 
@@ -1594,29 +1721,28 @@ function renderMonthlyAccuracy() {
   const rows = computeMonthlyAccuracyRows();
   if (!rows.length) { svg.innerHTML = ''; if (detail) detail.innerHTML = '<div class="note">Not enough data yet.</div>'; return; }
 
-  const W = 700, H = 220, padL = 40, padR = 10, padT = 16, padB = 26;
+  const W = 360, H = 200, padL = 28, padR = 2, padT = 14, padB = 24;
   let maxC = 0;
   rows.forEach(r => { if (r.actual > maxC) maxC = r.actual; if (r.model > maxC) maxC = r.model; });
   maxC = Math.ceil(maxC / 2) * 2;
   const n = rows.length;
   const slot = (W - padL - padR) / n;
-  const barW = Math.min(34, slot * 0.6);
+  const barW = Math.min(22, slot * 0.66);
   const y = c => H - padB - (c / maxC) * (H - padT - padB);
   const anim = monthlyAccuracyAnimate ? ' animate' : '';
 
   let out = `
     <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" style="stroke:var(--chart-grid)"/>
-    <text x="${padL - 6}" y="${padT + 4}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$${maxC}</text>
-    <text x="${padL - 6}" y="${H - padB}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$0</text>`;
+    <text x="${padL - 6}" y="${padT + 4}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">$${maxC}</text>
+    <text x="${padL - 6}" y="${H - padB}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">$0</text>`;
   rows.forEach((r, i) => {
     const cx = padL + slot * i + slot / 2;
     const bx = cx - barW / 2;
     const sel = selectedMonthlyIdx === i;
-    const dim = selectedMonthlyIdx !== null && !sel;
-    const fill = sel ? 'var(--chart-line)' : 'var(--chart-soft)';
-    out += `<rect class="bar${anim}" x="${bx.toFixed(1)}" y="${y(r.actual).toFixed(1)}" width="${barW.toFixed(1)}" height="${(H - padB - y(r.actual)).toFixed(1)}" rx="3" style="fill:${fill};${dim ? 'opacity:0.4;' : ''} animation-delay:${(i * 35)}ms"/>`;
-    out += `<line x1="${(cx - barW / 2 - 3).toFixed(1)}" y1="${y(r.model).toFixed(1)}" x2="${(cx + barW / 2 + 3).toFixed(1)}" y2="${y(r.model).toFixed(1)}" style="stroke:var(--chart-strong);${dim ? 'opacity:0.4;' : ''}" stroke-width="2"/>`;
-    out += `<text x="${cx.toFixed(1)}" y="${H - padB + 14}" font-size="9" style="fill:var(--chart-text)" text-anchor="middle">${r.label}</text>`;
+      const fill = sel ? 'var(--chart-line)' : 'var(--chart-soft)';
+    out += `<rect class="bar${anim}" x="${bx.toFixed(1)}" y="${y(r.actual).toFixed(1)}" width="${barW.toFixed(1)}" height="${(H - padB - y(r.actual)).toFixed(1)}" rx="3" style="fill:${fill}; animation-delay:${(i * 35)}ms"/>`;
+    out += `<line x1="${(cx - barW / 2 - 1.5).toFixed(1)}" y1="${y(r.model).toFixed(1)}" x2="${(cx + barW / 2 + 1.5).toFixed(1)}" y2="${y(r.model).toFixed(1)}" style="stroke:var(--chart-strong);" stroke-width="2"/>`;
+    if ((n - 1 - i) % 4 === 0) out += `<text x="${Math.min(cx, W - 20).toFixed(1)}" y="${H - 6}" font-size="11" style="fill:var(--chart-text)" text-anchor="middle">${r.label}</text>`;
     out += `<rect class="tapzone" x="${(padL + slot * i).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${(H - padT - padB).toFixed(1)}" fill="transparent" onclick="selectMonthlyAccuracy(${i})"/>`;
   });
   svg.innerHTML = out;
@@ -2023,8 +2149,8 @@ function updateOutage() {
       const stationName = (STATIONS.find(s => s.id === sid) || {}).name || sid;
       const stationLoad = stationW[sid] || 0;
       return stationLoad > 0
-        ? '☀️ Adds roughly ' + wh.toFixed(0) + ' Wh/day (~' + (wh / stationLoad).toFixed(1) + ' extra hours/day) to the ' + stationName + ' station only — it can\'t help other stations.'
-        : '☀️ Adds roughly ' + wh.toFixed(0) + ' Wh/day to the ' + stationName + ' station (no load currently assigned there to offset).';
+        ? 'Adds roughly ' + wh.toFixed(0) + ' Wh/day (~' + (wh / stationLoad).toFixed(1) + ' extra hours/day) to the ' + stationName + ' station only — it can\'t help other stations.'
+        : 'Adds roughly ' + wh.toFixed(0) + ' Wh/day to the ' + stationName + ' station (no load currently assigned there to offset).';
     });
     solarNote.innerText = lines.join('\n');
   } else {
@@ -2056,19 +2182,21 @@ function updateOutage() {
 
     let hoursStr, statusColor, hoursVal = null;
     if (w <= 0) {
-      hoursStr = '— (no load here)';
+      hoursStr = 'Nothing to run';
       statusColor = 'var(--sub)';
     } else if (wh <= 0) {
-      hoursStr = '0h — no battery here';
+      hoursStr = 'No battery here';
       statusColor = 'var(--bad)';
       hoursVal = 0;
     } else {
       hoursVal = usableWh / (w + STATION_IDLE_W);
-      hoursStr = hoursVal.toFixed(1) + 'h (≈' + (hoursVal / 24).toFixed(1) + 'd)';
+      hoursStr = hoursVal.toFixed(1) + ' h' + (hoursVal >= 48 ? ' (' + (hoursVal / 24).toFixed(1) + ' days)' : '');
       statusColor = hoursVal >= 24 ? 'var(--good)' : (hoursVal >= 10 ? 'var(--warn)' : 'var(--bad)');
     }
 
-    rows += `<tr><td>${s.name}</td><td>${Math.round(wh).toLocaleString()} Wh</td><td>${w} W</td><td style="color:${statusColor}; font-weight:600;">${hoursStr}</td></tr>`;
+    rows += `<div class="rt-row"><div class="rt-head"><span class="rt-name">${s.name}</span><span class="rt-val" style="color:${statusColor};">${hoursStr}</span></div>
+      ${hoursVal !== null ? `<div class="rt-bar"><i style="width:${Math.min(100, hoursVal / 24 * 100).toFixed(0)}%;background:${statusColor};"></i></div>` : ''}
+      <div class="rt-sub">${Math.round(wh).toLocaleString()} Wh of battery, ${w} W to run</div></div>`;
 
     if (w > 0) {
       if (wh <= 0) {
@@ -2110,10 +2238,8 @@ function updateOutage() {
   }
 
   breakdown.innerHTML = `
-    <table class="mini-table">
-      <tr><th>Station</th><th>Battery Wh here</th><th>Load W here</th><th>Est. runtime</th></tr>
-      ${rows}
-    </table>
+    ${rows}
+    <div class="note">Bars run to 24 hours.</div>
   `;
   suggestionBox.innerHTML = suggestionHtml || '<div class="note">No station currently has both a battery and a load selected.</div>';
 }
@@ -2156,7 +2282,7 @@ const DRILL = {
   proWh: 3600, d3Wh: 1024,
   pipeWatchF: 40
 };
-const AH_COLORS = { out: 'var(--sub)', main: 'var(--tint)', base: 'var(--warn)', crawl: '#AF52DE' };
+const AH_COLORS = { out: 'var(--c-out)', main: 'var(--c-main)', base: 'var(--c-base)', crawl: 'var(--c-crawl)' };
 
 let AHEAD_WX = null;   // forecast in use (live, or the saved snapshot)
 
@@ -2260,12 +2386,12 @@ const ahMarginBar = (outLow, crawl, base) => {
   s += '<rect x="' + Math.min(x(DRILL.pipeWatchF), x(crawl)) + '" y="33" width="' + Math.abs(x(crawl) - x(DRILL.pipeWatchF)) +
        '" height="8" rx="4" style="fill:' + (safe ? 'var(--good)' : 'var(--bad)') + ';opacity:0.55;"/>';
   s += '<line x1="' + x(DRILL.pipeWatchF) + '" x2="' + x(DRILL.pipeWatchF) + '" y1="26" y2="48" style="stroke:var(--bad);stroke-width:2;"/>';
-  s += '<text x="' + x(DRILL.pipeWatchF) + '" y="62" text-anchor="middle" style="fill:var(--bad);font-size:10px;font-weight:700;">40° pipes</text>';
+  s += '<text x="' + x(DRILL.pipeWatchF) + '" y="62" text-anchor="middle" style="fill:var(--bad);font-size:11px;font-weight:650;">40° pipes</text>';
   const dots = [[outLow, AH_COLORS.out, 'Outside ' + ahDeg(outLow)], [crawl, AH_COLORS.crawl, 'Crawl ~' + ahDeg(crawl)], [base, AH_COLORS.base, 'Basement ' + ahDeg(base)]];
   dots.forEach(([v, c, label], i) => {
     s += '<circle cx="' + x(v) + '" cy="37" r="' + (i === 1 ? 8 : 6) + '" style="fill:' + c + ';stroke:var(--surface);stroke-width:2;"/>';
     const anchor = x(v) < 50 ? 'start' : (x(v) > W - 50 ? 'end' : 'middle');
-    s += '<text x="' + x(v) + '" y="' + (i === 1 ? 18 : (i === 0 ? 18 : 62)) + '" text-anchor="' + anchor + '" style="fill:' + c + ';font-size:11px;font-weight:700;">' + label + '</text>';
+    s += '<text x="' + x(v) + '" y="' + (i === 1 ? 18 : (i === 0 ? 18 : 62)) + '" text-anchor="' + anchor + '" style="fill:var(--ink);font-size:12px;font-weight:600;">' + label + '</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;margin:6px 0 4px;">' + s + '</svg>';
 };
@@ -2341,7 +2467,7 @@ function renderBriefing() {
 // ---------- Tomorrow's call, graded ----------
 // Predicted vs actual crawlspace low per graded day: hollow = call, filled = actual, purple = fan day.
 const ahGradeChart = (rows) => {
-  const W = 340, H = 120, padL = 26, padR = 8, padT = 8, padB = 18;
+  const W = 340, H = 130, padL = 28, padR = 8, padT = 8, padB = 18;
   const vals = rows.flatMap(p => [p.predCrawl, p.actCrawl]);
   const lo = Math.floor(Math.min(...vals) - 2), hi = Math.ceil(Math.max(...vals) + 2);
   const n = rows.length, step = (W - padL - padR) / Math.max(n, 1);
@@ -2350,18 +2476,18 @@ const ahGradeChart = (rows) => {
   let s = '';
   [lo, Math.round((lo + hi) / 2), hi].forEach(v => {
     s += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--chart-grid);"/>' +
-         '<text x="' + (padL - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end" style="fill:var(--chart-text);font-size:9px;">' + v + '°</text>';
+         '<text x="' + (padL - 4) + '" y="' + (y(v) + 3) + '" text-anchor="end" style="fill:var(--chart-text);font-size:11px;">' + v + '°</text>';
   });
   rows.forEach((p, i) => {
-    const c = p.fan ? AH_COLORS.crawl : 'var(--tint)';
+    const c = p.fan ? AH_COLORS.crawl : 'var(--neutral)';
     s += '<line x1="' + x(i) + '" x2="' + x(i) + '" y1="' + y(p.predCrawl) + '" y2="' + y(p.actCrawl) + '" style="stroke:' + c + ';stroke-width:2;opacity:0.5;"/>';
     s += '<circle cx="' + x(i) + '" cy="' + y(p.predCrawl) + '" r="4" style="fill:var(--surface);stroke:' + c + ';stroke-width:2;"/>';
     s += '<circle cx="' + x(i) + '" cy="' + y(p.actCrawl) + '" r="4.5" style="fill:' + c + ';"/>';
-    if (n <= 10 || i % 2 === n % 2) s += '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="middle" style="fill:var(--chart-text);font-size:9px;">' + ahDateShort(p.date).replace(/^\w+ /, '') + '</text>';
+    if (n <= 10 || i % 2 === n % 2) s += '<text x="' + x(i) + '" y="' + (H - 4) + '" text-anchor="middle" style="fill:var(--chart-text);font-size:11px;">' + ahDateShort(p.date).replace(/^\w+ /, '') + '</text>';
   });
   return '<svg viewBox="0 0 ' + W + ' ' + H + '" style="width:100%;height:auto;display:block;margin-top:10px;">' + s + '</svg>' +
-    '<div class="legend-row"><span><span class="legend-dot" style="background:transparent;border:2px solid var(--tint);width:7px;height:7px;"></span>Call</span>' +
-    '<span><span class="legend-dot" style="background:var(--tint);"></span>Actual</span><span><span class="legend-dot" style="background:' + AH_COLORS.crawl + ';"></span>Fan on</span></div>';
+    '<div class="legend-row"><span><span class="legend-dot" style="background:transparent;border:2px solid var(--sub);width:7px;height:7px;"></span>Call</span>' +
+    '<span><span class="legend-dot" style="background:var(--neutral);"></span>Actual</span><span><span class="legend-dot" style="background:' + AH_COLORS.crawl + ';"></span>Fan was on</span></div>';
 };
 
 function renderPredictionCard() {
@@ -2490,7 +2616,7 @@ function runDrill() {
   const end = series[series.length - 1];
   const minCrawl = Math.min(...series.map(s => s.crawl));
 
-  const W = 360, Hh = 230, padL = 28, padR = 6, padT = 10, padB = 22;
+  const W = 360, Hh = 230, padL = 28, padR = 30, padT = 10, padB = 22;
   const all = series.flatMap(s => [s.o, s.main, s.base, s.crawl]);
   let lo = Math.floor(Math.min(...all) - 2), hi = Math.ceil(Math.max(...all) + 2);
   if (minCrawl < DRILL.pipeWatchF + 8) lo = Math.min(lo, DRILL.pipeWatchF - 3);
@@ -2500,17 +2626,17 @@ function runDrill() {
   let svg = '';
   for (let v = Math.ceil(lo / 10) * 10; v <= hi; v += 10)
     svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(v) + '" y2="' + y(v) + '" style="stroke:var(--chart-grid);"/>' +
-      '<text x="' + (padL - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" style="fill:var(--chart-text);font-size:10px;">' + v + '°</text>';
+      '<text x="' + (padL - 5) + '" y="' + (y(v) + 4) + '" text-anchor="end" style="fill:var(--chart-text);font-size:11px;">' + v + '°</text>';
   if (DRILL.pipeWatchF >= lo && DRILL.pipeWatchF <= hi)
     svg += '<line x1="' + padL + '" x2="' + (W - padR) + '" y1="' + y(DRILL.pipeWatchF) + '" y2="' + y(DRILL.pipeWatchF) + '" style="stroke:var(--bad);stroke-dasharray:4 4;opacity:0.7;"/>' +
-      '<text x="' + (padL + 4) + '" y="' + (y(DRILL.pipeWatchF) - 4) + '" style="fill:var(--bad);font-size:10px;">40° pipes</text>';
+      '<text x="' + (padL + 4) + '" y="' + (y(DRILL.pipeWatchF) - 4) + '" style="fill:var(--bad);font-size:11px;">40° pipes</text>';
   for (let i = 0; i <= H; i += 6)
-    svg += '<text x="' + x(i) + '" y="' + (Hh - 6) + '" text-anchor="' + (i === 0 ? 'start' : (i === H ? 'end' : 'middle')) + '" style="fill:var(--chart-text);font-size:10px;">' + (i === 0 ? 'now' : ahHour(series[i].t)) + '</text>';
+    svg += '<text x="' + x(i) + '" y="' + (Hh - 6) + '" text-anchor="' + (i === 0 ? 'start' : 'middle') + '" style="fill:var(--chart-text);font-size:11px;">' + (i === 0 ? 'now' : ahHour(series[i].t)) + '</text>';
   const lines = [['o', AH_COLORS.out, '5 4', 'Outside'], ['main', AH_COLORS.main, '', 'Living room'], ['base', AH_COLORS.base, '', 'Basement'], ['crawl', AH_COLORS.crawl, '', 'Crawlspace']];
   lines.forEach(([k, c, dash]) => { svg += '<path class="drill-line" d="' + path(k) + '" style="fill:none;stroke:' + c + ';stroke-width:2.4;' + (dash ? 'stroke-dasharray:' + dash + ';' : '') + '"/>'; });
   const tags = lines.map(([k, c]) => ({ c, v: end[k], y: y(end[k]) })).sort((a, b) => a.y - b.y);
   for (let i = 1; i < tags.length; i++) if (tags[i].y - tags[i - 1].y < 12) tags[i].y = tags[i - 1].y + 12;
-  tags.forEach(t => { svg += '<text x="' + (W - padR) + '" y="' + (t.y - 4).toFixed(1) + '" text-anchor="end" style="fill:' + t.c + ';font-size:10.5px;font-weight:700;">' + Math.round(t.v) + '°</text>'; });
+  tags.forEach(t => { svg += '<circle cx="' + (W - padR) + '" cy="' + y(t.v).toFixed(1) + '" r="3.5" style="fill:' + t.c + ';"/><text x="' + (W - padR + 7) + '" y="' + (t.y + 4).toFixed(1) + '" style="fill:var(--ink);font-size:12px;font-weight:650;">' + Math.round(t.v) + '°</text>'; });
   chart.innerHTML = svg;
 
   const proHours = DRILL.proWh / loadW;
@@ -2633,7 +2759,7 @@ function renderRecentChart() {
   if (older) older.disabled = recentOffset >= maxOff;
   if (newer) newer.disabled = recentOffset === 0;
 
-  const W = 700, H = 240, padL = 40, padR = 10, padT = 16, padB = 30;
+  const W = 360, H = 200, padL = 28, padR = 2, padT = 20, padB = 26;
   let maxC = 0;
   const rows = recs.map(r => {
     const actual = actualElecCost(r[3]);
@@ -2645,28 +2771,26 @@ function renderRecentChart() {
   maxC = Math.ceil(maxC / 2) * 2;
   const n = rows.length;
   const slot = (W - padL - padR) / n;
-  const barW = Math.min(34, slot * 0.6);
+  const barW = slot * 0.62;
   const y = c => H - padB - (c / maxC) * (H - padT - padB);
   const anim = recentAnimate ? ' animate' : '';
-  let out = `
-    <line x1="${padL}" y1="${H - padB}" x2="${W - padR}" y2="${H - padB}" style="stroke:var(--chart-grid)"/>
-    <text x="${padL - 6}" y="${padT + 4}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$${maxC}</text>
-    <text x="${padL - 6}" y="${H - padB}" font-size="10" style="fill:var(--chart-text)" text-anchor="end">$0</text>`;
+  const missUsd = ELECTRIC.typicalMissUsd || 0;
+  let out = '';
+  [0, maxC / 2, maxC].forEach(v => {
+    out += `<line x1="${padL}" y1="${y(v).toFixed(1)}" x2="${W - padR}" y2="${y(v).toFixed(1)}" style="stroke:var(--chart-grid)"/>
+    <text x="${padL - 6}" y="${(y(v) + 4).toFixed(1)}" font-size="11" style="fill:var(--chart-text)" text-anchor="end">$${v}</text>`;
+  });
   rows.forEach((r, i) => {
     const cx = padL + slot * i + slot / 2;
-    const bx = cx - barW / 2;
     const sel = selectedRecentIdx === i;
-    const dim = selectedRecentIdx !== null && !sel;
-    const fill = sel ? 'var(--chart-line)' : 'var(--chart-soft)';
-    const missUsd = ELECTRIC.typicalMissUsd || 0;
-    if (missUsd > 0) {
-      const bandTop = y(Math.min(maxC, r.model + missUsd)), bandBot = y(Math.max(0, r.model - missUsd));
-      out += `<rect x="${(cx - barW / 2 - 3).toFixed(1)}" y="${bandTop.toFixed(1)}" width="${(barW + 6).toFixed(1)}" height="${Math.max(1, bandBot - bandTop).toFixed(1)}" rx="3" style="fill:var(--chart-line); opacity:${selectedRecentIdx !== null && selectedRecentIdx !== i ? 0.05 : 0.13};"/>`;
-    }
-    out += `<rect class="bar${anim}" x="${bx.toFixed(1)}" y="${y(r.actual).toFixed(1)}" width="${barW.toFixed(1)}" height="${(H - padB - y(r.actual)).toFixed(1)}" rx="3" style="fill:${fill};${dim ? 'opacity:0.4;' : ''} animation-delay:${(i * 35)}ms"/>`;
-    out += `<line x1="${(cx - barW / 2 - 3).toFixed(1)}" y1="${y(r.model).toFixed(1)}" x2="${(cx + barW / 2 + 3).toFixed(1)}" y2="${y(r.model).toFixed(1)}" style="stroke:var(--chart-strong);${dim ? 'opacity:0.4;' : ''}" stroke-width="2"/>`;
-    out += `<text x="${cx.toFixed(1)}" y="${H - padB + 14}" font-size="9" style="fill:var(--chart-text)" text-anchor="middle">${r.rec[0].slice(5).replace('-', '/')}</text>`;
-    out += `<rect class="tapzone" x="${(padL + slot * i).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${(H - padT - padB).toFixed(1)}" fill="transparent" onclick="selectRecentDay(${i})"/>`;
+    const over = r.actual - r.model > Math.max(missUsd, 0.5);
+    const fill = over ? 'var(--hot)' : (sel ? 'var(--chart-line)' : 'var(--chart-soft)');
+    if (sel) out += `<rect x="${(padL + slot * i).toFixed(1)}" y="${padT}" width="${slot.toFixed(1)}" height="${H - padT}" rx="6" style="fill:var(--tint-bg)"/>`;
+    out += `<rect class="bar${anim}" x="${(cx - barW / 2).toFixed(1)}" y="${y(r.actual).toFixed(1)}" width="${barW.toFixed(1)}" height="${(H - padB - y(r.actual)).toFixed(1)}" rx="3" style="fill:${fill}; animation-delay:${(i * 35)}ms"/>`;
+    out += `<line x1="${(cx - barW / 2 - 2).toFixed(1)}" y1="${y(r.model).toFixed(1)}" x2="${(cx + barW / 2 + 2).toFixed(1)}" y2="${y(r.model).toFixed(1)}" style="stroke:var(--chart-strong)" stroke-width="2"/>`;
+    if (sel) out += `<text x="${Math.min(cx, W - 18).toFixed(1)}" y="13" font-size="13" font-weight="700" style="fill:var(--ink)" text-anchor="middle">$${r.actual.toFixed(2)}</text>`;
+    out += `<text x="${cx.toFixed(1)}" y="${H - 8}" font-size="12" ${sel ? 'font-weight="700"' : ''} style="fill:var(${sel ? '--ink' : '--chart-text'})" text-anchor="middle">${parseInt(r.rec[0].slice(8), 10)}</text>`;
+    out += `<rect class="tapzone" x="${(padL + slot * i).toFixed(1)}" y="0" width="${slot.toFixed(1)}" height="${H}" fill="transparent" onclick="selectRecentDay(${i})"/>`;
   });
   svg.innerHTML = out;
   recentAnimate = false;
@@ -2679,7 +2803,15 @@ function renderRecentChart() {
 // ---------- DAY STORY: why was this day high or low? ----------
 // Compares the day's 24 hours of electric use with the median of the 30 days before it,
 // lists what the plug-switched devices did and anything logged that day.
-const DEVICE_COLORS = { 'Heat lamp': '#FFCC00', 'Front cable': '#FF9500', 'Rear cable': '#FF9500', 'Crawlspace fan': '#34C759', 'Bedroom heater': '#FF2D55' };
+const DEVICE_COLORS = { 'Heat lamp': 'var(--hot)', 'Front cable': 'var(--hot)', 'Rear cable': 'var(--hot)', 'Crawlspace fan': 'var(--c-crawl)', 'Bedroom heater': 'var(--c-main)' };
+const DEVICE_ICONS = {
+  'Heat lamp': '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2V16h5v-.1c0-.8.4-1.5 1-2A6 6 0 0 0 12 3z"/>',
+  'Front cable': '<path d="M13 3 6 13.5h5L10 21l8-11h-5.5z"/>',
+  'Rear cable': '<path d="M13 3 6 13.5h5L10 21l8-11h-5.5z"/>',
+  'Crawlspace fan': '<path d="M12 12c0-3 1-6 3.5-6S17 9 12 12zm0 0c3 0 6 1 6 3.5S15 17 12 12zm0 0c0 3-1 6-3.5 6S7 15 12 12zm0 0c-3 0-6-1-6-3.5S9 7 12 12z"/>',
+  'Bedroom heater': '<path d="M5 6.5v11M9.7 6.5v11M14.3 6.5v11M19 6.5v11M5 9h14M5 15h14"/>',
+  plug: '<path d="M9 3v5M15 3v5M6.5 8h11v3a5.5 5.5 0 0 1-11 0zM12 16.5V21"/>'
+};
 function usualHours(date) {
   const days = Object.keys(typeof DAY_HOURS !== 'undefined' ? DAY_HOURS : {}).filter(d => d < date).slice(-30);
   if (days.length < 7) return null;
@@ -2711,12 +2843,12 @@ function renderDayStory(date) {
     let svg = '';
     hrs.forEach((v, h) => {
       const x = L + h * slot, over = v - usual[h] > 0.6;
-      svg += `<rect x="${(x + 1).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(slot - 2).toFixed(1)}" height="${(H - B - y(v)).toFixed(1)}" rx="2" style="fill:${over ? 'var(--warn)' : 'var(--chart-soft)'}"/>`;
+      svg += `<rect x="${(x + 1).toFixed(1)}" y="${y(v).toFixed(1)}" width="${(slot - 2).toFixed(1)}" height="${(H - B - y(v)).toFixed(1)}" rx="2" style="fill:${over ? 'var(--hot)' : 'var(--chart-soft)'}"/>`;
       svg += `<line x1="${(x + 0.5).toFixed(1)}" x2="${(x + slot - 0.5).toFixed(1)}" y1="${y(usual[h]).toFixed(1)}" y2="${y(usual[h]).toFixed(1)}" style="stroke:var(--chart-strong)" stroke-width="1.6"/>`;
     });
-    [0, 6, 12, 18].forEach(h => { svg += `<text x="${(L + h * slot + 1).toFixed(1)}" y="${H - 4}" font-size="9" style="fill:var(--chart-text)">${h === 0 ? '12a' : h === 12 ? '12p' : (h % 12) + (h < 12 ? 'a' : 'p')}</text>`; });
+    [0, 6, 12, 18].forEach(h => { svg += `<text x="${(L + h * slot + 1).toFixed(1)}" y="${H - 4}" font-size="11" style="fill:var(--chart-text)">${hourLabel(h)}</text>`; });
     html += `<svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block;" role="img" aria-label="Electric use by hour on ${fmtDateNice(date)} compared with a usual day">${svg}</svg>
-      <div class="note" style="margin-top:2px;"><span class="legend-dot" style="background:var(--warn);"></span>hours well above usual &nbsp; <span class="legend-dot" style="background:var(--chart-strong);"></span>usual for that hour (last 30 days)</div>`;
+      <div class="legend-row"><span><span class="legend-dot" style="background:var(--hot);"></span>Well above usual</span><span><span class="legend-tick"></span>Usual for that hour (last 30 days)</span></div>`;
     // group consecutive above-usual hours into blocks
     const blocks = []; let cur = null;
     hrs.forEach((v, h) => {
@@ -2789,8 +2921,12 @@ function renderMonthSoFar() {
   const gasDay = (m[5] !== null && m[5] !== undefined) ? m[5] : gasDaily(m[1]);
   const projected = avgDay * daysInMonth + gasDay * daysInMonth;
   const diff = avgDay - typicalElecDay;
-  el.innerHTML = `<ul class="story-why">
-      <li><span class="k">So far</span><span>$${totalElec.toFixed(0)} electric over ${recs.length} metered day${recs.length === 1 ? '' : 's'}</span></li>
+  const metered = new Set(recs.map(r => parseInt(r[0].slice(8), 10)));
+  const strip = Array.from({ length: daysInMonth }, (_, i) => `<i${metered.has(i + 1) ? ' class="on"' : ''}></i>`).join('');
+  el.innerHTML = `<div class="month-strip" role="img" aria-label="${recs.length} of ${daysInMonth} days metered">${strip}</div>
+    <div class="month-sub">${recs.length} of ${daysInMonth} days metered, the rest estimated</div>
+    <ul class="story-why">
+      <li><span class="k">So far</span><span>$${totalElec.toFixed(0)} electric on the metered days</span></li>
       <li><span class="k">Per day</span><span>$${avgDay.toFixed(2)}, ${Math.abs(diff) < 0.25 ? 'about normal' : (diff > 0 ? '$' + diff.toFixed(2) + ' above' : '$' + Math.abs(diff).toFixed(2) + ' below')} a typical ${monthName} ($${typicalElecDay.toFixed(2)})</span></li>
     </ul>`;
 }
@@ -2903,7 +3039,7 @@ function renderToday() {
   const eb = document.getElementById('eyebrowDate');
   if (eb) eb.innerText = new Date().toLocaleDateString(undefined, { weekday: 'long', month: 'long', day: 'numeric' });
   const fl = document.getElementById('footerLine');
-  if (fl) fl.innerText = 'Personal reference tool — not a substitute for real-time monitoring during an actual outage. Electric data through ' + LAST_DATA_DATES.aep + '.';
+  if (fl) fl.innerText = 'Personal reference tool — not a substitute for real-time monitoring during an actual outage. Electric data through ' + fmtDateNice(LAST_DATA_DATES.aep) + '.';
 }
 
 // ---------- iOS SLIDER FILL ----------
@@ -2933,7 +3069,6 @@ let FORECAST_BY_DATE = {};
 
 function loadCurrentWeather() {
   const note = document.getElementById('liveWeatherNote');
-  const outsideTile = document.getElementById('outsideTile');
   const url = 'https://api.open-meteo.com/v1/forecast?latitude=' + HOME_COORDS.lat +
               '&longitude=' + HOME_COORDS.lon +
               '&current=temperature_2m,relative_humidity_2m' +
@@ -2955,14 +3090,8 @@ function loadCurrentWeather() {
     humEl.value = h;
     updateSim();
     const timeStr = new Date().toLocaleTimeString(undefined, { hour: 'numeric', minute: '2-digit' });
-    if (note) note.innerText = '🌤️ Showing today\'s actual conditions: ' + rawT + '°F, ' + rawH + '% humidity (as of ' + timeStr + ') — move the sliders to explore other scenarios.';
-    if (outsideTile) {
-      const dotColor = rawT >= 76 ? 'var(--bad)' : (rawT >= 72 ? 'var(--warn)' : 'var(--accent)');
-      outsideTile.innerHTML = `
-        <div class="room-name"><span class="room-dot" style="background:${dotColor};"></span>Outside</div>
-        <div class="room-temp">${rawT}°F</div>
-        <div class="room-hum">${rawH}% humidity · live, ${timeStr}</div>`;
-    }
+    if (note) note.innerText = 'Showing today\'s actual conditions: ' + rawT + '°F, ' + rawH + '% humidity (as of ' + timeStr + ') — move the sliders to explore other scenarios.';
+    setOutside(rawT, 'outside, ' + rawH + '% humidity');
 
     FORECAST_BY_DATE = {};
     const daily = data && data.daily;
@@ -2983,15 +3112,7 @@ function loadCurrentWeather() {
     const nowT = Date.now();
     const past = snap && snap.hours ? snap.hours.filter(h => new Date(h[0]).getTime() <= nowT) : [];
     const last = past.length ? past[past.length - 1] : null;
-    if (outsideTile) {
-      outsideTile.innerHTML = last
-        ? `<div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
-           <div class="room-temp">${Math.round(last[1])}°F</div>
-           <div class="room-hum">forecast, saved ${snap.fetched.slice(11)}</div>`
-        : `<div class="room-name"><span class="room-dot" style="background:var(--neutral);"></span>Outside</div>
-           <div class="room-temp">--°F</div>
-           <div class="room-hum">Weather unavailable</div>`;
-    }
+    setOutside(last ? Math.round(last[1]) : null, last ? 'outside, by forecast' : 'weather unavailable');
     FORECAST_BY_DATE = {};
     if (snap && snap.days) Object.entries(snap.days).forEach(([d, v]) => { FORECAST_BY_DATE[d] = { low: v[0], high: v[1] }; });
     renderTodaysPriceEstimate();
