@@ -1,11 +1,12 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v3
-// The house from the dashboard, cut open: each reading sits in its own room, coloured by
-// temperature, with a 2-hour trend arrow. The sky follows sunrise and sunset, and turns
-// orange when something needs a look, red on an alert, grey when readings stop.
-//   Small  - the reading that matters most right now, its 24 h line, outside, status
+// House Power widget for Scriptable (iOS) - v4
+// The same 3D-rendered cutaway as the dashboard: every reading is written in its own room, with a
+// 2-hour trend arrow, and whatever is switched on is lit where it stands. The picture follows
+// sunrise and sunset; it warms to amber when something needs a look, red on an alert, and dims
+// when readings stop.
+//   Small  - the whole house with outside and status
 //   Medium - the house, outside and tonight, what's on (recommended)
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
@@ -29,10 +30,9 @@ const THEMES = {
   alert: { bg: ["#330A0A", "#6A1616"], accent: "#FF453A" },
   stale: { bg: ["#1C1C1E", "#3A3A3C"], accent: "#AEAEB2" },
 };
-// sky (top, horizon) over the ground, for the small, medium and large widgets
+// plain sky (top, horizon) over the ground, only used until the picture has loaded once
 const SKY = {
   night: ["#0B1830", "#2B5282"], dusk: ["#232F5E", "#A65C55"], day: ["#1F64AB", "#4A8FCB"],
-  watch: ["#6B3A08", "#B8690F"], alert: ["#7A1512", "#B82A22"], stale: ["#33373D", "#5B6068"],
 };
 const EARTH = "#33281F";
 const PLACE = { crawl: "#5AA9F5", base: "#2CC79F", main: "#FF8A4C" };   // same colour per place as the page
@@ -160,43 +160,6 @@ function dashed(dc, x0, x1, y, color, width) {
   for (let x = x0; x < x1; x += 6) dc.fillRect(new Rect(x, y - width / 2, Math.min(3, x1 - x), width));
 }
 
-// 24 h sparkline of one history column, with a threshold line (e.g. 40°) when it's in view
-function sparkline(hist, col, w, h, accent, threshold) {
-  const pts = hist.filter((r) => r[col] !== null && r[col] !== undefined).map((r) => [parse(r[0]).getTime(), r[col]]);
-  const dc = new DrawContext();
-  dc.size = new Size(w, h);
-  dc.opaque = false;
-  dc.respectScreenScale = true;
-  if (pts.length < 2) return dc.getImage();
-  const t0 = pts[0][0], t1 = pts[pts.length - 1][0];
-  let lo = Math.min(...pts.map((p) => p[1])), hi = Math.max(...pts.map((p) => p[1]));
-  const showLine = threshold !== null && threshold !== undefined && Math.abs(lo - threshold) < 6;
-  if (showLine) { lo = Math.min(lo, threshold - 0.5); hi = Math.max(hi, threshold + 0.5); }
-  if (hi - lo < 2) { const m = (hi + lo) / 2; lo = m - 1; hi = m + 1; }
-  const X = (t) => 2 + (w - 6) * (t - t0) / Math.max(1, t1 - t0);
-  const Y = (v) => 3 + (h - 6) * (1 - (v - lo) / (hi - lo));
-  const area = new Path();
-  area.move(new Point(X(t0), h));
-  pts.forEach((p) => area.addLine(new Point(X(p[0]), Y(p[1]))));
-  area.addLine(new Point(X(t1), h));
-  area.closeSubpath();
-  dc.addPath(area);
-  dc.setFillColor(new Color(accent, 0.18));
-  dc.fillPath();
-  if (showLine) dashed(dc, 0, w, Y(threshold), new Color("#FF453A", 0.8), 1.5);
-  const line = new Path();
-  line.move(new Point(X(pts[0][0]), Y(pts[0][1])));
-  pts.slice(1).forEach((p) => line.addLine(new Point(X(p[0]), Y(p[1]))));
-  dc.addPath(line);
-  dc.setStrokeColor(new Color(accent));
-  dc.setLineWidth(2.2);
-  dc.strokePath();
-  const lx = X(t1), ly = Y(pts[pts.length - 1][1]);
-  dc.setFillColor(WHITE);
-  dc.fillEllipse(new Rect(lx - 3, ly - 3, 6, 6));
-  return dc.getImage();
-}
-
 // Large widget chart: crawl, basement and outside over 24 h, outside forecast ahead, 40° line
 function bigChart(s, w, h, accent) {
   const dc = new DrawContext();
@@ -207,8 +170,8 @@ function bigChart(s, w, h, accent) {
   const tonightT = s.tonight ? parse(s.tonight.at).getTime() : 0;
   const tStart = now - 24 * 3600000;
   const tEnd = Math.min(now + 20 * 3600000, Math.max(now + 12 * 3600000, tonightT + 2 * 3600000));
-  const crawl = s.hist.filter((r) => r[1] !== null).map((r) => [parse(r[0]).getTime(), r[1]]);
-  const base = s.hist.filter((r) => r[2] !== null).map((r) => [parse(r[0]).getTime(), r[2]]);
+  const crawl = s.hist.filter((r) => r[1] !== null && parse(r[0]).getTime() >= tStart).map((r) => [parse(r[0]).getTime(), r[1]]);
+  const base = s.hist.filter((r) => r[2] !== null && parse(r[0]).getTime() >= tStart).map((r) => [parse(r[0]).getTime(), r[2]]);
   const out = (s.outHours || []).map((r) => [parse(r[0]).getTime(), r[1]])
     .filter((p) => p[0] >= tStart && p[0] <= tEnd && p[1] !== null);
   const all = crawl.concat(base, out).map((p) => p[1]).concat([PIPE_LINE]);
@@ -275,21 +238,6 @@ function bigChart(s, w, h, accent) {
 }
 
 // ---------- the house ----------
-// room colour from temperature: blue = cold, green = cool, amber = warm (same scale as the page)
-function roomColor(t) {
-  const S = [[32, 36, 89, 160], [45, 38, 106, 158], [54, 38, 112, 134], [60, 62, 114, 88], [64, 122, 104, 44], [68, 150, 91, 30], [76, 168, 64, 28]];
-  let c = [84, 92, 102];
-  if (t !== null && t !== undefined) {
-    const v = Math.max(32, Math.min(76, t));
-    for (let i = 1; i < S.length; i++) if (v <= S[i][0]) {
-      const p = (v - S[i - 1][0]) / (S[i][0] - S[i - 1][0]);
-      c = [1, 2, 3].map((k) => S[i - 1][k] + p * (S[i][k] - S[i - 1][k]));
-      break;
-    }
-  }
-  return new Color("#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join(""));
-}
-
 // night, dusk (within 40 minutes of sunrise or sunset) or day
 function skyPhase() {
   const now = new Date(), rad = Math.PI / 180;
@@ -301,124 +249,166 @@ function skyPhase() {
   return off > half + 0.67 ? "night" : off > half - 0.67 ? "dusk" : "day";
 }
 
-// sky down to the horizon (0-1 from the top), then solid ground
-function scenery(s, stale, horizon) {
-  const c = SKY[stale ? "stale" : s.level === "alert" ? "alert" : s.level === "watch" ? "watch" : skyPhase()];
-  const g = new LinearGradient();
-  g.colors = [new Color(c[0]), new Color(c[1]), new Color(EARTH), new Color(EARTH)];
-  g.locations = [0, horizon, horizon + 0.001, 1];
-  g.startPoint = new Point(0, 0);
-  g.endPoint = new Point(0, 1);
-  return g;
+// The render, from the dashboard site. A copy is kept on the phone, so the house still shows
+// when the network doesn't answer; it is fetched again once a week in case the picture changes.
+async function housePhoto(phase) {
+  const fm = FileManager.local();
+  const path = fm.joinPath(fm.documentsDirectory(), "house-power-" + phase + ".jpg");
+  const have = fm.fileExists(path);
+  const fresh = have && Date.now() - fm.modificationDate(path).getTime() < 7 * 86400000;
+  if (!fresh) {
+    try {
+      const r = new Request(PAGE + "house-" + phase + "-widget.jpg");
+      r.timeoutInterval = 10;
+      const img = await r.loadImage();
+      if (img && img.size.width > 500) {
+        fm.write(path, Data.fromJPEG(img));
+        return img;
+      }
+    } catch (e) { /* use the saved copy */ }
+  }
+  return have ? fm.readImage(path) : null;
 }
 
-const HOUSE_W = 162, HOUSE_H = 134, GROUND = 82;   // ground line, measured from the image's top
+// Widget sizes in points by screen height (Apple's table); the nearest screen wins.
+function widgetSize(family) {
+  const T = { 667: [148, 321, 324], 736: [157, 348, 357], 812: [155, 329, 345], 844: [158, 338, 354], 852: [158, 338, 354],
+    874: [162, 344, 366], 896: [169, 360, 379], 912: [170, 364, 382], 926: [170, 364, 382], 932: [170, 364, 382], 956: [170, 364, 382] };
+  const sc = Device.screenSize(), h = Math.max(sc.width, sc.height);
+  const k = Object.keys(T).map(Number).reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a);
+  const [sm, wide, tall] = T[k];
+  return family === "small" ? [sm, sm] : family === "large" ? [wide, tall] : [wide, sm];
+}
 
-// The cutaway. `focus` (from pickHero) gets a bright outline when there's a reason to look at it.
-function houseImage(s, focus) {
+// The picture covers 40 x 17.6 "feet" of scene. A view says how many points one of those takes and
+// where the house's centre line and the picture's top edge fall in the widget. Spots in the house
+// are given in % of the middle 13.4 (the page's phone picture), the same numbers as the page's CSS.
+const view = (unit, cx, top) => ({ unit, cx, top,
+  x: (p) => cx + (p - 50) / 100 * 13.4 * unit, y: (p) => top + p / 100 * 17.6 * unit });
+
+function glow(dc, x, y, r, color, strength) {
+  for (let i = 9; i >= 1; i--) {
+    const q = r * i / 9;
+    dc.setFillColor(new Color(color, strength * (1 - i / 10) * 0.42));
+    dc.fillEllipse(new Rect(x - q, y - q, 2 * q, 2 * q));
+  }
+}
+
+// Background: the photo, what's on, a shade behind the words, and a wash when something is up.
+// `solidFrom` (large widget) is where the picture gives way to the plain panel under it.
+function backdrop(s, pic, W, H, v, o) {
   const dc = new DrawContext();
-  dc.size = new Size(HOUSE_W, HOUSE_H);
-  dc.opaque = false;
+  dc.size = new Size(W, H);
+  dc.opaque = true;
   dc.respectScreenScale = true;
   const on = (name) => (s.devices || []).some((d) => d.name === name && d.on === 1);
-  const m = metrics(s);
-  const rect = (x, y, w, h, c) => { dc.setFillColor(c); dc.fillRect(new Rect(x, y, w, h)); };
-  const poly = (pts, c) => {
-    const p = new Path();
-    p.move(new Point(pts[0][0], pts[0][1]));
-    pts.slice(1).forEach((q) => p.addLine(new Point(q[0], q[1])));
-    p.closeSubpath();
-    dc.addPath(p);
-    dc.setFillColor(c);
-    dc.fillPath();
-  };
-  const outline = (pts) => {
-    const p = new Path();
-    p.move(new Point(pts[0][0], pts[0][1]));
-    pts.slice(1).forEach((q) => p.addLine(new Point(q[0], q[1])));
-    p.closeSubpath();
-    dc.addPath(p);
-    dc.setStrokeColor(new Color("#FFD27A"));
-    dc.setLineWidth(2);
-    dc.strokePath();
-  };
-  const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
-  const roomText = (x, y, key, name) => {
-    const v = m[key].value;
-    dc.setTextAlignedLeft();
-    dc.setTextColor(new Color("#FFFFFF", 0.9));
-    dc.setFont(Font.semiboldSystemFont(9));
-    dc.drawTextInRect(name, new Rect(x, y, 60, 12));
-    dc.setTextColor(WHITE);
-    const tight = key === "crawl";
-    dc.setFont(Font.boldRoundedSystemFont(tight ? 15 : 16));
-    const str = fmt(v) + (v === null || v === undefined ? "" : "°");
-    dc.drawTextInRect(str, new Rect(x, y + 10, 60, 20));
-    const a = arrow(trend(s.hist, m[key].col));
-    if (a && a !== "→") {   // steady rooms show no arrow
-      dc.setFont(Font.boldSystemFont(10));
-      dc.drawTextInRect(a, new Rect(x + (tight ? 38 : 42), y + 14, 12, 14));
-    }
-  };
-
-  const brick = new Color("#8C4A38"), roof = new Color("#171D26"), trim = new Color("#D8D3C8"), wall = new Color("#B9B5AB"), block = new Color("#85868A");
-  rect(119, 1, 11, 18, brick);
-  rect(117, 0, 15, 3, trim);
-  poly([[2, 44], [31, 6], [131, 6], [160, 44]], roof);
-  const attic = [[36, 11], [126, 11], [148, 42], [14, 42]];
-  poly(attic, roomColor(s.bedroom));
-  rect(0, 42, 162, 4, trim);
-  rect(8, 46, 146, 36, wall);
-  rect(12, 49, 138, 31, roomColor(s.main));
-  rect(8, 82, 86, 51, block);
-  rect(12, 83, 79, 46, roomColor(s.basement));
-  poly([[91, 83], [91, 129], [67, 129], [67, 121], [73, 121], [73, 113], [79, 113], [79, 105], [85, 105], [85, 83]], new Color("#000000", 0.17));
-  rect(94, 82, 60, 47, block);
-  const pipesCold = s.crawl !== null && s.crawl < PIPE_LINE;
-  rect(97, 83, 53, 42, pipesCold ? new Color("#B3261E") : roomColor(s.crawl));
-  const cable = on("Front cable") || on("Rear cable");
-  rect(97, 85, 53, cable ? 3 : 2, new Color(cable ? "#FFC44D" : "#D98A54"));   // the pipes
-
-  // fridge
-  const f = new Path();
-  f.addRoundedRect(new Rect(110, 51, 36, 29), 3, 3);
-  dc.addPath(f);
-  dc.setFillColor(new Color(m.fridge.warn ? "#FFC9C3" : "#EDF1F4"));
-  dc.fillPath();
-  rect(110, 60, 36, 1, new Color("#9AA5B0"));
-  dc.setTextAlignedCenter();
-  dc.setTextColor(new Color(m.fridge.warn ? "#A3170F" : "#17202B"));
-  dc.setFont(Font.semiboldSystemFont(7));
-  dc.drawTextInRect("Fridge", new Rect(110, 51.5, 36, 9));
-  dc.setFont(Font.boldRoundedSystemFont(12));
-  dc.drawTextInRect(fmt(s.fridge) + (s.fridge === null ? "" : "°"), new Rect(108, 63, 40, 16));
-
-  roomText(38, 12, "bedroom", "Bedroom");
-  roomText(17, 50, "main", "Main");
-  roomText(17, 88, "basement", "Basement");
-  roomText(101, 89, "crawl", "Crawl");
-
-  // what's on, drawn where it is
-  if (on("Bedroom heater")) {
-    dc.setFillColor(new Color("#FFB23E", 0.35));
-    dc.fillEllipse(new Rect(110, 19, 21, 21));
-    [115, 119, 123, 127].forEach((x) => rect(x - 1, 24, 1.6, 11, new Color("#FFD58A")));
-    [26, 32].forEach((y) => rect(112.5, y, 16, 1.6, new Color("#FFD58A")));
+  const ground = v.y(70.4);
+  if (pic) {
+    dc.setFillColor(new Color("#0B0908"));
+    dc.fillRect(new Rect(0, 0, W, H));
+    dc.drawImageInRect(pic, new Rect(v.cx - 20 * v.unit, v.top, 40 * v.unit, 17.6 * v.unit));
+  } else {
+    const c = SKY[skyPhase()];
+    dc.setFillColor(new Color(c[0]));
+    dc.fillRect(new Rect(0, 0, W, ground));
+    dc.setFillColor(new Color(EARTH));
+    dc.fillRect(new Rect(0, ground, W, H - ground));
+  }
+  const u = v.unit;
+  if (on("Bedroom heater")) glow(dc, v.x(40.1), v.y(50.5), 1.5 * u, "#FF7A22", 1);
+  if (on("Heat lamp")) {
+    glow(dc, v.x(76), v.y(76), 1.25 * u, "#FF5526", 1.1);
+    dc.setFillColor(new Color("#FFF1DC"));
+    dc.fillEllipse(new Rect(v.x(76) - 0.14 * u, v.y(74.6) - 0.14 * u, 0.28 * u, 0.28 * u));
+  }
+  if (on("Front cable") || on("Rear cable")) {
+    [[0.34, 0.25], [0.2, 0.5], [0.09, 1]].forEach(([t, a]) => {
+      dc.setFillColor(new Color("#FFB340", a));
+      dc.fillRect(new Rect(v.x(61.8), v.y(72.95) - t * u / 2, v.x(86.3) - v.x(61.8), t * u));
+    });
   }
   if (on("Crawlspace fan")) {
-    dc.setFillColor(WHITE);
-    const cx = 142.5, cy = 95.5;
-    [[-1.8, -5, 3.6, 5], [0, -1.8, 5, 3.6], [-1.8, 0, 3.6, 5], [-5, -1.8, 5, 3.6]].forEach(([x, y, w, h]) => dc.fillEllipse(new Rect(cx + x, cy + y, w, h)));
+    const x = v.x(80.66), y = v.y(79.83), r = 0.27 * u;
+    dc.setFillColor(new Color("#DCEEFF", 0.22));
+    dc.fillEllipse(new Rect(x - r, y - r, 2 * r, 2 * r));
+    dc.setStrokeColor(new Color("#FFFFFF", 0.85));
+    dc.setLineWidth(1);
+    dc.strokeEllipse(new Rect(x - r, y - r, 2 * r, 2 * r));
   }
-  if (on("Heat lamp")) {
-    dc.setFillColor(new Color("#FFB23E", 0.35));
-    dc.fillEllipse(new Rect(124.5, 89, 13, 13));
-    dc.setFillColor(new Color("#FFE08A"));
-    dc.fillEllipse(new Rect(128, 91, 6, 6));
-    rect(129.4, 96.6, 3.2, 2.6, new Color("#FFE08A"));
+  // shade: from the left edge for the words beside the house, from the top for the small one
+  const reach = Math.round(o.shade === "left" ? W * 0.5 : H * 0.36);
+  for (let i = 0; i < reach; i += 2) {
+    dc.setFillColor(new Color("#050A14", 0.62 * Math.pow(1 - i / reach, 1.4)));
+    dc.fillRect(o.shade === "left" ? new Rect(i, 0, 2, H) : new Rect(0, i, W, 2));
   }
-  if (focus) outline({ bedroom: attic, main: box(12, 49, 138, 31), crawl: box(97, 83, 53, 42), fridge: box(110, 51, 36, 29) }[focus] || attic);
+  const wash = o.stale ? ["#15181C", 0.58] : s.level === "alert" ? ["#C21A10", 0.28] : s.level === "watch" ? ["#D97A00", 0.20] : null;
+  if (wash) {
+    dc.setFillColor(new Color(wash[0], wash[1]));
+    dc.fillRect(new Rect(0, 0, W, H));
+  }
+  if (o.solidFrom) {
+    for (let i = 0; i < 14; i++) {
+      dc.setFillColor(new Color(PANEL, (i + 1) / 14));
+      dc.fillRect(new Rect(0, o.solidFrom - 14 + i, W, 1));
+    }
+    dc.setFillColor(new Color(PANEL));
+    dc.fillRect(new Rect(0, o.solidFrom, W, H - o.solidFrom));
+  }
   return dc.getImage();
+}
+
+// Words are drawn on their own clear layer: iOS drops widget backgrounds in tinted and clear
+// modes, and this way every number is still there.
+function layer(W, H) {
+  const dc = new DrawContext();
+  dc.size = new Size(W, H);
+  dc.opaque = false;
+  dc.respectScreenScale = true;
+  const put = (str, x, y, size, o) => {
+    const f = { light: Font.lightSystemFont, reg: Font.regularSystemFont, med: Font.mediumSystemFont, semi: Font.semiboldSystemFont, bold: Font.boldSystemFont }[(o && o.w) || "semi"];
+    const w = (o && o.width) || 200;
+    dc.setFont(f(size));
+    if (o && o.center) dc.setTextAlignedCenter(); else dc.setTextAlignedLeft();
+    const at = (dx, dy) => dc.drawTextInRect(str, new Rect((o && o.center ? x - w / 2 : x) + dx, y + dy, w, size * 1.35));
+    if (!(o && o.flat)) {   // soft dark edge, so white holds up on any wall
+      dc.setTextColor(new Color("#000000", 0.30));
+      [[0.7, 0.7], [-0.7, 0.7], [0, 1.3], [0, -0.6]].forEach(([dx, dy]) => at(dx, dy));
+    }
+    dc.setTextColor((o && o.color) || WHITE);
+    at(0, 0);
+  };
+  return { dc, put };
+}
+
+const AMBER = new Color("#FFC062");
+const PANEL = "#14110F";
+
+// every reading on the wall of its own room; `focus` (from pickHero) is ringed when it needs a look
+function roomNumbers(L, s, v, size, focus) {
+  const m = metrics(s);
+  const pipesCold = s.crawl !== null && s.crawl < PIPE_LINE;
+  const one = (key, px, py, color, scale) => {
+    const sz = size * (scale || 1);
+    const val = m[key].value, str = fmt(val) + (val === null || val === undefined ? "" : "°");
+    L.put(str, v.x(px), v.y(py), sz, { color });
+    const a = arrow(trend(s.hist, m[key].col));
+    if (a && a !== "→") L.put(a, v.x(px) + str.length * sz * 0.56 + 1, v.y(py) + sz * 0.16, sz * 0.78, { w: "bold", color });
+  };
+  one("bedroom", 31, 44.4);
+  one("main", 19.2, 57.6);
+  one("basement", 19.2, 75.2);
+  one("crawl", 62.9, 75.2, pipesCold ? new Color("#FFB4AC") : null, 0.88);
+  L.put(fmt(s.fridge, 0) + (s.fridge === null || s.fridge === undefined ? "" : "°"), v.x(78.7), v.y(58.1), size * 0.76,
+    { w: "bold", flat: true, center: true, width: 40, color: new Color(m.fridge.warn ? "#C21A10" : "#17202B") });
+  const box = { bedroom: [27, 41, 73, 52.3], main: [13.4, 54.1, 56.8, 69.2], crawl: [61.9, 72.4, 86.6, 82.8], fridge: [73, 57.5, 84.4, 68.6] }[focus];
+  if (box) {
+    const p = new Path();
+    p.addRoundedRect(new Rect(v.x(box[0]), v.y(box[1]), v.x(box[2]) - v.x(box[0]), v.y(box[3]) - v.y(box[1])), 2.5, 2.5);
+    L.dc.addPath(p);
+    L.dc.setStrokeColor(new Color(pipesCold && focus === "crawl" ? "#FF5A4E" : "#FFC062"));
+    L.dc.setLineWidth(1.8);
+    L.dc.strokePath();
+  }
 }
 
 // ---------- what to show where ----------
@@ -451,39 +441,6 @@ function pickHero(s, stale) {
   if (on("Front cable") || on("Rear cable")) return ["crawl", "Cable on"];
   if (on("Bedroom heater") && s.bedroom !== null && s.bedroom !== undefined) return ["bedroom", "Heater on"];
   return ["main", null];
-}
-
-function heroBlock(parent, s, key, reason, theme, width, sparkH) {
-  const m = metrics(s)[key];
-  const col = vstack(parent, 2);
-  col.size = new Size(width, 0);
-  const head = hstack(col, 4);
-  sym(head, m.icon, 10, DIM);
-  text(head, m.label, 12, WHITE, "semi");
-  head.addSpacer();
-  const big = hstack(col, 2);
-  big.bottomAlignContent();
-  text(big, fmt(m.value), 34, WHITE, "heavy");
-  const unit = vstack(big);
-  text(unit, "°F", 13, DIM, "bold");
-  unit.addSpacer(5);
-  big.addSpacer();
-  const accent = "#FFFFFF";   // reads on every sky, orange and red included
-  const img = col.addImage(sparkline(s.hist || [], m.col, width, sparkH, accent, m.threshold));
-  img.imageSize = new Size(width, sparkH);
-  const cap = hstack(col, 3);
-  const d = trend(s.hist, m.col);
-  const lead = d === null ? "" : arrow(d) + fmt(Math.abs(d)) + "° 2h";
-  let tail = "";
-  if (reason) tail = reason;
-  else if (key === "crawl" && m.value !== null) {
-    const margin = m.value - PIPE_LINE;
-    tail = fmt(Math.abs(margin)) + (margin >= 0 ? "° above 40" : "° BELOW 40");
-  } else if (m.rh !== undefined && m.rh !== null) tail = fmt(m.rh, 0) + "% humidity";
-  const capColor = new Color(reason ? "#FFE1B0" : "#FFFFFF");
-  text(cap, [lead, tail].filter(Boolean).join(" · "), 10, capColor, "semi");
-  cap.addSpacer();
-  return col;
 }
 
 // ---------- CarPlay / whole-house ("car" in the widget's Parameter box) ----------
@@ -647,102 +604,91 @@ function base(theme) {
   return w;
 }
 
-function small(s, theme, age, stale) {
-  const w = base(theme);
-  w.backgroundGradient = scenery(s, stale, 0.8);
-  w.setPadding(12, 12, 8, 12);
-  const [hero, why] = pickHero(s, stale);
-  heroBlock(w, s, hero, why, theme, 134, 28);
-  w.addSpacer(5);
-  const o = hstack(w, 4);
-  text(o, "Outside " + fmt(s.outdoor, 0) + "°" + (hero === "crawl" ? (s.tonight ? ", low " + fmt(s.tonight.low, 0) + "°" : "")
-    : ", crawl " + fmt(s.crawl) + "°"), 11, WHITE, "semi");
-  o.addSpacer();
-  w.addSpacer();
-  const f = hstack(w, 3);
-  text(f, stale ? "No new reading" : s.message, 10, stale ? new Color("#FFC062") : WHITE, "semi");
-  f.addSpacer();
-  text(f, ageText(age), 10, stale ? new Color("#FFC062") : DIM, "med");
+// what needs a look, if anything (what's merely switched on is already lit in the picture)
+function flagged(s, stale) {
+  const [hero, reason] = pickHero(s, stale);
+  const why = reason && !/ on$/.test(reason) ? reason : null;
+  return [why ? hero : null, why];
+}
+
+function framed(img, layerImg, W, H) {
+  const w = new ListWidget();
+  w.url = PAGE;
+  w.setPadding(0, 0, 0, 0);
+  w.backgroundImage = img;
+  w.refreshAfterDate = new Date(Date.now() + 15 * 60000);
+  const words = w.addImage(layerImg);
+  words.imageSize = new Size(W, H);
   return w;
+}
+
+const statusLine = (s, stale, why) => stale ? "No new reading" : (s.level !== "ok" ? s.message.replace("Crawlspace", "Crawl") : why || s.message);
+
+function small(s, pic, age, stale) {
+  const [W, H] = widgetSize("small");
+  const unit = W / 13.4, v = view(unit, W / 2, -3.5 * unit);
+  const [focus, why] = flagged(s, stale);
+  const L = layer(W, H), k = W / 158;
+  L.put(fmt(s.outdoor, 0) + "°", 12 * k, 8 * k, 27 * k, { w: "light" });
+  L.put("outside", 13 * k, 39 * k, 9.5 * k, { w: "med" });
+  if (s.tonight) L.put("low " + fmt(s.tonight.low, 0) + "°", W - 50 * k, 13 * k, 10.5 * k, { w: "semi", width: 48 * k });
+  roomNumbers(L, s, v, 11.5 * k, focus);
+  const warn = stale || why || s.level !== "ok";
+  L.put(warn ? statusLine(s, stale, why) : s.message + ", " + ageText(age), W / 2, H - 16 * k, 9.5 * k, { center: true, width: W - 14, color: warn ? AMBER : WHITE });
+  return framed(backdrop(s, pic, W, H, v, { shade: "top", stale }), L.dc.getImage(), W, H);
 }
 
 // the words beside the house: outside and tonight in the sky, status and what's on in the ground
-function beside(parent, s, age, stale, why) {
-  const col = vstack(parent);
-  const sky = vstack(col, 1);
-  sky.size = new Size(0, GROUND);
-  const top = hstack(sky, 5);
-  text(top, fmt(s.outdoor, 0) + "°", 34, WHITE, "bold");
-  const what = vstack(top);
-  text(what, "outside", 11, WHITE, "semi");
-  text(what, s.outdoorLive ? "now" : "by forecast", 11, WHITE, "med");
-  top.addSpacer();
-  if (s.tonight) {
-    sky.addSpacer(1);
-    text(sky, "Low " + fmt(s.tonight.low, 0) + "° at " + clock(s.tonight.at), 11, WHITE, "semi");
-    if (s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) text(sky, "Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°", 11, WHITE, "med");
-  }
-  sky.addSpacer();
-  col.addSpacer(5);
-  const late = new Color("#FFC062");
-  const attention = stale || why || s.level !== "ok";
-  text(col, stale ? "No new reading" : (s.level !== "ok" ? s.message.replace("Crawlspace", "Crawl") : why || s.message), 12, attention ? late : WHITE, "semi");
+function beside(L, s, v, age, stale, why, k) {
+  const x = 15 * k, ground = v.y(70.4);
+  L.put(fmt(s.outdoor, 0) + "°", x - 1, 11 * k, 42 * k, { w: "light" });
+  L.put(s.outdoorLive ? "outside now" : "outside, by forecast", x, 60 * k, 11.5 * k, { w: "semi" });
+  if (s.tonight) L.put("Low " + fmt(s.tonight.low, 0) + "° at " + clock(s.tonight.at), x, 76 * k, 11 * k, { w: "med" });
+  if (s.tonight && s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) L.put("Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°", x, 90 * k, 11 * k, { w: "med" });
+  const warn = stale || why || s.level !== "ok";
   const names = { "Heat lamp": "lamp", "Front cable": "front cable", "Rear cable": "rear cable", "Crawlspace fan": "fan", "Bedroom heater": "heater" };
   const on = (s.devices || []).filter((d) => d.on === 1).map((d) => names[d.name] || d.name);
-  const list = on.length ? on.join(", ") + " on" : "nothing on";
-  text(col, list.charAt(0).toUpperCase() + list.slice(1), 11, WHITE, "med");
-  text(col, (s.costToday > 0 ? "$" + s.costToday.toFixed(2) + " today, " : "") + ageText(age), 11, stale ? late : new Color("#FFFFFF", 0.75), "med");
-  return col;
+  const list = on.length > 2 ? on.length + " plugs on" : on.length ? on.join(", ") + " on" : "nothing on";
+  const said = statusLine(s, stale, why), roomy = said.length < 14;   // a long message takes the first line to itself
+  const cost = s.costToday >= 0.005 && roomy ? ", $" + s.costToday.toFixed(2) + " today" : "";
+  L.put(roomy ? said + ", " + ageText(age) : said, x, ground + 6 * k, 12 * k, { color: warn ? AMBER : WHITE, width: 156 * k });
+  L.put(list.charAt(0).toUpperCase() + list.slice(1) + (roomy ? cost : ", " + ageText(age)), x, ground + 21.5 * k, 10.5 * k, { w: "med", width: 156 * k });
 }
 
-function medium(s, theme, age, stale) {
-  const w = base(theme);
-  w.backgroundGradient = scenery(s, stale, 0.6);
-  w.setPadding(0, 12, 0, 12);
-  const [hero, reason] = pickHero(s, stale);
-  const why = reason && !/ on$/.test(reason) ? reason : null;   // what's on is already drawn in the house
-  w.addSpacer();
-  const row = hstack(w, 12);
-  const img = row.addImage(houseImage(s, why ? hero : null));
-  img.imageSize = new Size(HOUSE_W, HOUSE_H);
-  beside(row, s, age, stale, why);
-  row.addSpacer();
-  w.addSpacer();
-  return w;
+function medium(s, pic, age, stale) {
+  const [W, H] = widgetSize("medium");
+  const k = H / 158, unit = H / 11.35, v = view(unit, W - 6.15 * unit, -4.0 * unit);
+  const [focus, why] = flagged(s, stale);
+  const L = layer(W, H);
+  beside(L, s, v, age, stale, why, k);
+  roomNumbers(L, s, v, 13.5 * k, focus);
+  return framed(backdrop(s, pic, W, H, v, { shade: "left", stale }), L.dc.getImage(), W, H);
 }
 
-function large(s, theme, age, stale) {
-  const w = base(theme);
-  const ground = new LinearGradient();
-  ground.colors = [new Color(EARTH), new Color(EARTH)];
-  ground.locations = [0, 1];
-  w.backgroundGradient = ground;
-  w.setPadding(0, 0, 12, 0);
-  const [hero, reason] = pickHero(s, stale);
-  const why = reason && !/ on$/.test(reason) ? reason : null;
-  const top = hstack(w, 12);
-  top.size = new Size(0, HOUSE_H + 18);
-  top.setPadding(14, 14, 4, 12);
-  top.backgroundGradient = scenery(s, stale, (14 + GROUND) / (HOUSE_H + 18));
-  const img = top.addImage(houseImage(s, why ? hero : null));
-  img.imageSize = new Size(HOUSE_W, HOUSE_H);
-  beside(top, s, age, stale, why);
-  top.addSpacer();
+function large(s, pic, age, stale) {
+  const [W, H] = widgetSize("large");
+  const k = W / 338, top = Math.round(166 * k), unit = 158 * k / 11.35, v = view(unit, W - 6.15 * unit, -3.75 * unit);
+  const [focus, why] = flagged(s, stale);
+  const L = layer(W, top);
+  beside(L, s, v, age, stale, why, k);
+  roomNumbers(L, s, v, 13.5 * k, focus);
+  const w = framed(backdrop(s, pic, W, H, v, { shade: "left", stale, solidFrom: top }), L.dc.getImage(), W, top);
 
   const body = vstack(w);
-  body.setPadding(8, 14, 0, 14);
+  body.setPadding(8, 15, 0, 15);
   const legend = hstack(body, 10);
   [["Crawl", PLACE.crawl], ["Basement", PLACE.base], ["Outside", "#FFFFFF"], ["40° pipe line", "#FF6B60"]].forEach(([n, c]) => {
     const l = hstack(legend, 3);
     const d = l.addText("●");
-    d.font = Font.systemFont(8);
+    d.font = Font.systemFont(7);
     d.textColor = new Color(c, n === "Outside" ? 0.6 : 1);
     text(l, n, 10, new Color("#FFFFFF", 0.8), "med");
   });
   legend.addSpacer();
   body.addSpacer(4);
-  const chart = body.addImage(bigChart(s, 306, 112, PLACE.crawl));
-  chart.imageSize = new Size(306, 112);
+  const cw = W - 32, ch = H - top - 90;
+  const chart = body.addImage(bigChart(s, cw, ch, PLACE.crawl));
+  chart.imageSize = new Size(cw, ch);
   body.addSpacer(6);
   const list = vstack(body, 4);
   const shown = (s.devices || []).filter((d) => d.on === 1 || d.hours > 0);
@@ -809,12 +755,13 @@ async function build(family) {
   const theme = THEMES[stale ? "stale" : s.level] || THEMES.ok;
   const param = String((typeof args !== "undefined" && args.widgetParameter) || "").trim().toLowerCase();
   if (param === "car" && !family.startsWith("accessory")) return car(s, age, stale);
-  if (family === "small") return small(s, theme, age, stale);
-  if (family === "large" || family === "extraLarge") return large(s, theme, age, stale);
   if (family === "accessoryRectangular") return lockRect(s, age, stale);
   if (family === "accessoryCircular") return lockCircle(s);
   if (family === "accessoryInline") return lockInline(s);
-  return medium(s, theme, age, stale);
+  const pic = await housePhoto(skyPhase());
+  if (family === "small") return small(s, pic, age, stale);
+  if (family === "large" || family === "extraLarge") return large(s, pic, age, stale);
+  return medium(s, pic, age, stale);
 }
 
 const family = config.widgetFamily || "medium";
