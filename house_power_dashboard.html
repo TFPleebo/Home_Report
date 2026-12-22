@@ -15,10 +15,11 @@
 <style>
   :root {
     color-scheme: light dark;
+    --serif: ui-serif, "New York", "Iowan Old Style", "Source Serif 4", Georgia, serif;
     /* light: white cards on warm stone. Dark: the same house at night. */
     --tint: #1767C9;
     --tint-bg: rgba(23,103,201,0.11);
-    --bg: #F1EFEB;
+    --bg: #F3F1EC;
     --surface: #FFFFFF;
     --surface-solid: #FFFFFF;
     --tile-bg: #F4F2EE;
@@ -52,10 +53,10 @@
     :root {
       --tint: #5AA5F5;
       --tint-bg: rgba(90,165,245,0.17);
-      --bg: #0D1218;
-      --surface: #19212B;
-      --surface-solid: #222C38;
-      --tile-bg: #232D39;
+      --bg: #0E1115;
+      --surface: #181C22;
+      --surface-solid: #20252D;
+      --tile-bg: #222830;
       --ink: #F1F4F7;
       --sub: #9DA8B5;
       --line: rgba(220,230,245,0.13);
@@ -547,54 +548,77 @@
      it, cut open, with every reading in its own room; the other tabs keep just the sky. */
   body { padding: 0 0 calc(118px + env(safe-area-inset-bottom, 0px)); }
   .wrap { max-width: 712px; padding: 16px 16px 0; }
-  .sky { color: #fff; overflow: hidden; margin-bottom: 0; padding-top: env(safe-area-inset-top, 0px); background: linear-gradient(#0B1830, #1D3D68 72%, #2B5282); }
-  .sky[data-phase="dusk"] { background: linear-gradient(#232F5E, #6A4A78 55%, #B5624F); }
-  .sky[data-phase="day"] { background: linear-gradient(#1F64AB, #3E86C6 75%, #5B9DD4); }
+  .sky { position: relative; color: #fff; overflow: hidden; margin-bottom: 0; padding-top: env(safe-area-inset-top, 0px); background: #050C18 top center / cover no-repeat; }
+  .sky[data-phase="dusk"] { background-color: #20325C; }
+  .sky[data-phase="day"] { background-color: #3F86BC; }
+  .sky:not([data-tab="now"]) { background-size: 220% auto; }
+  .sky:not([data-tab="now"])[data-phase="night"] { background-image: url(house-night.jpg); }
+  .sky:not([data-tab="now"])[data-phase="dusk"] { background-image: url(house-dusk.jpg); }
+  .sky:not([data-tab="now"])[data-phase="day"] { background-image: url(house-day.jpg); }
+  /* a soft shade behind the title, so white words hold up on a bright sky */
+  .sky::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(6,20,40,0.34), rgba(6,20,40,0.20) 60%, transparent); pointer-events: none; }
+  .sky[data-phase="day"]::before { background: linear-gradient(rgba(8,38,74,0.62), rgba(8,38,74,0.42) 60%, transparent); }
+  .sky-top, .sky-fresh { position: relative; z-index: 2; }
   .sky-top { max-width: 680px; margin: 0 auto; padding: 20px 20px 0; display: flex; justify-content: space-between; gap: 16px; }
-  .sky-date { font-size: 15px; font-weight: 600; color: rgba(255,255,255,0.86); }
-  .sky h1 { white-space: nowrap; color: #fff; font-size: 32px; margin: 1px 0 0; }
+  .sky-date { font-size: 14px; font-weight: 500; color: rgba(255,255,255,0.88); }
+  .sky h1 { white-space: nowrap; color: #fff; font: 500 33px/1.12 var(--serif); letter-spacing: -0.3px; margin: 2px 0 0; }
   .sky-out { text-align: right; }
-  .sky-temp { font: 700 44px/1 ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; letter-spacing: -1px; font-variant-numeric: tabular-nums; margin-right: -4px; }
-  .sky-sub { font-size: 13px; color: rgba(255,255,255,0.86); margin-top: 3px; max-width: 150px; margin-left: auto; line-height: 1.3; }
-  .sky-fresh { max-width: 680px; margin: 0 auto; padding: 8px 20px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
-  .sky .all-current { color: rgba(255,255,255,0.86); font-size: 13px; font-weight: 500; }
+  .sky-temp { font: 400 46px/1 var(--serif); letter-spacing: -1px; font-variant-numeric: lining-nums tabular-nums; margin-right: -5px; }
+  .sky-sub { font-size: 13px; color: rgba(255,255,255,0.88); margin-top: 3px; max-width: 160px; margin-left: auto; line-height: 1.3; }
+  .sky-fresh { max-width: 680px; margin: 0 auto; padding: 7px 20px 10px; display: flex; flex-wrap: wrap; gap: 8px; }
+  .sky .all-current { color: rgba(255,255,255,0.88); font-size: 13px; font-weight: 500; }
   .sky .all-current .dot[style*="good"] { background: #6FE39A !important; }
   .sky .all-current .dot[style*="warn"] { background: #FFC062 !important; }
-  .sky .confidence-badge { background: rgba(255,255,255,0.17); color: #fff; box-shadow: none; font-size: 13px; }
-  .sky .confidence-badge .sub { color: rgba(255,255,255,0.86); }
-  .house { display: block; width: min(100%, 540px); height: auto; margin: 4px auto 0; overflow: visible; }
-  .house .deg { font-family: ui-rounded, "SF Pro Rounded", -apple-system, system-ui, sans-serif; font-weight: 700; letter-spacing: -0.5px; }
-  .house .roof { fill: #2E3642; } .house .wall { fill: #E9E3D8; } .house .trim { fill: #F6F2EA; } .house .brick { fill: #8C4A38; }
-  .house .earth { fill: #4B392D; } .house .grass { fill: #7C8B5A; } .house .block { fill: #8B8C8C; }
-  .house .prop { fill: rgba(0,0,0,0.17); }
-  .house .fridge { fill: #EDF1F4; } .house .fridge.bad { fill: #FFD9D4; stroke: #CC2F26; stroke-width: 2.5; }
-  .house .fridge-line { fill: none; stroke: #9AA5B0; stroke-width: 1.6; stroke-linecap: round; } .house .fridge-t { fill: #17202B; }
-  .house .fridge.bad ~ .fridge-t { fill: #A3170F; }
-  .house .pipe { fill: none; stroke: #D98A54; stroke-width: 4; } .house .pipe.cable { stroke: #FFC44D; stroke-width: 6; }
-  .house .glow { fill: #FFB23E; opacity: 0.32; } .house .hot { fill: none; stroke: #FFD58A; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
-  .house .spin { animation: spin 2.6s linear infinite; }
-  @keyframes spin { to { transform: rotate(360deg); } }
-  .sky[data-phase="night"] .wall { fill: #A9A79F; } .sky[data-phase="night"] .trim { fill: #C4C1B8; } .sky[data-phase="night"] .roof { fill: #1B222D; }
-  .sky[data-phase="night"] .grass { fill: #46543C; } .sky[data-phase="night"] .earth { fill: #33281F; }
-  .house-foot { position: relative; background: #4B392D; color: #fff; padding: 6px 20px 16px; display: flex; flex-wrap: wrap; justify-content: center; gap: 2px 14px; font-size: 14px; }
-  .sky[data-phase="night"] .house-foot { background: #33281F; }
-  .house-foot b { font-weight: 600; } .house-foot b.bad { color: #FFB4AC; } .house-foot b.late { color: #FFC062; } .house-foot span { color: rgba(255,255,255,0.80); }
+  .sky .confidence-badge { background: rgba(16,24,36,0.46); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); color: #fff; box-shadow: none; font-size: 13px; }
+  .sky .confidence-badge .sub { color: rgba(255,255,255,0.88); }
 
-  .card, details.fold { border-radius: 18px; }
-  .card h2 { font-size: 19px; }
+  /* The picture. Everything over it is placed in % of the 1170x1537 render, and sized in cqw so
+     it grows with the picture. Wide screens get a wider view of the same render. */
+  .scene { position: relative; width: 100%; aspect-ratio: 1170 / 1537; margin: -117px auto 0; container-type: inline-size; }
+  .scene-img { position: absolute; top: 0; left: 0; width: 100%; height: 100%; max-width: none; }
+  @media (min-width: 560px) {
+    .scene { width: max(520px, 33.5vw); }
+    .scene-img { width: calc(100% * 40 / 13.4); left: 50%; transform: translateX(-50%); }
+  }
+  .reading { position: absolute; color: #fff; white-space: nowrap; line-height: 1; text-shadow: 0 0 2px rgba(0,0,0,0.55), 0 1px 5px rgba(0,0,0,0.75), 0 0 16px rgba(0,0,0,0.55); }
+  .reading span { display: block; font-size: 3.15cqw; font-weight: 600; margin-bottom: 0.7cqw; }
+  .reading b { font: 500 6.1cqw/1 var(--serif); letter-spacing: -0.15cqw; font-variant-numeric: lining-nums tabular-nums; }
+  .reading i { font-style: normal; font-size: 3.05cqw; font-weight: 600; margin-left: 1.3cqw; vertical-align: 1.75cqw; }
+  .reading i svg { width: 2cqw; height: 2.6cqw; margin-right: 0.6cqw; vertical-align: -0.25cqw; }
+  .t-bed { left: 31%; top: 42.4%; } .t-main { left: 16%; top: 56.4%; } .t-base { left: 16%; top: 74.1%; } .t-crawl { left: 63.4%; top: 74.5%; }
+  .t-crawl span { margin-bottom: 0.4cqw; } .t-crawl b { font-size: 5.7cqw; }
+  .t-fridge { left: 72.96%; width: 11.4%; top: 55.05%; text-align: center; }
+  .t-fridge span { margin: 0 -2cqw 1.3cqw; } .t-fridge b { font: 600 3.45cqw/1 -apple-system, system-ui, sans-serif; color: #17202B; text-shadow: none; }
+  .lit { position: absolute; pointer-events: none; mix-blend-mode: screen; }
+  .lit-heater { left: 40.1%; top: 50.5%; width: 24cqw; height: 24cqw; margin: -12cqw; background: radial-gradient(circle, rgba(255,138,48,0.95), rgba(255,104,24,0.42) 32%, transparent 68%); animation: breathe 5s ease-in-out infinite; }
+  .lit-cable { left: 61.7%; width: 24.4%; top: 72.75%; height: 0.9cqw; border-radius: 1cqw; background: #FFB340; box-shadow: 0 0 1.6cqw 0.7cqw rgba(255,150,30,0.75); }
+  .lit-lamp { left: 84%; top: 74.5%; width: 26cqw; height: 26cqw; margin: -13cqw; background: radial-gradient(circle, #fff 2.5%, rgba(255,120,60,0.95) 7%, rgba(255,64,24,0.42) 26%, transparent 62%); clip-path: inset(10.1cqw 10.3cqw 1.8cqw 0); }
+  .lit-fan { left: 80.66%; top: 79.83%; width: 3.9cqw; height: 3.9cqw; margin: -1.95cqw; border-radius: 50%; background: repeating-conic-gradient(rgba(255,255,255,0.05) 0 22deg, rgba(220,238,255,0.72) 50deg 62deg, rgba(255,255,255,0.05) 90deg); animation: spin 1.1s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  @keyframes breathe { 50% { opacity: 0.72; } }
+  .bad-room { position: absolute; box-shadow: inset 0 0 0 0.6cqw #FF5A4E, inset 0 0 6cqw rgba(255,60,45,0.75); background: rgba(190,24,16,0.34); }
+  .bad-crawl { left: 61.8%; top: 72.3%; width: 24.9%; height: 10.7%; } .bad-fridge { left: 72.96%; top: 57.42%; width: 11.4%; height: 11.2%; }
+  .house-foot { position: absolute; left: 0; right: 0; bottom: 3.4cqw; padding: 0 16px; text-align: center; color: #fff; font-size: 14px; line-height: 1.4; text-shadow: 0 1px 4px rgba(0,0,0,0.6); }
+  .house-foot > * { display: block; }
+  .house-foot b { font-weight: 600; } .house-foot b.bad { color: #FFB4AC; } .house-foot b.late { color: #FFC062; } .house-foot span { color: rgba(255,255,255,0.86); font-size: 13px; }
+
+  .card, details.fold { border-radius: 20px; border: 0.5px solid var(--line); box-shadow: 0 1px 2px rgba(50,40,25,0.04), 0 10px 30px -18px rgba(50,40,25,0.22); }
+  @media (prefers-color-scheme: dark) { .card, details.fold { box-shadow: none; } }
+  .card h2 { font: 500 21px/1.2 var(--serif); letter-spacing: -0.1px; }
   .card .card-title-row h2 { margin: 0; }
   .info-btn { width: 24px; height: 24px; border: none; background: var(--tile-bg); color: var(--sub); font: 700 13px/1 -apple-system, system-ui, sans-serif; }
   .note, .month-sub { line-height: 1.4; }
-  .big-number, .month-big { font-weight: 700; letter-spacing: -1px; }
-  .card-hero .big-number { font-size: 46px; font-weight: 700; letter-spacing: -1px; }
+  .big-number, .month-big { font-family: var(--serif); font-weight: 500; letter-spacing: -0.8px; font-variant-numeric: lining-nums; }
+  .card-hero .big-number { font-family: var(--serif); font-size: 50px; font-weight: 500; letter-spacing: -1px; }
   .month-hero { align-items: flex-end; }
   .stat-box .stat-label, .perf-label, .tp-label, .mini-table th, .ah-table th, .tag, .tp-chip { text-transform: none; letter-spacing: 0; font-size: 13px; font-weight: 600; }
-  .stat-box .stat-value, .brief-head, .twin-big, .story-cost { font-weight: 700; }
+  .stat-box .stat-value, .twin-big, .story-cost { font-family: var(--serif); font-weight: 500; font-variant-numeric: lining-nums; }
+  .brief-head { font-weight: 600; }
   .stat-box .stat-sub, .perf-sub, .legend-row, .chart-range, .brief-status { font-size: 13px; }
   .stat-box { border-radius: 14px; }
-  .run-head { border-top: 0.5px solid var(--line); margin-top: 14px; padding-top: 12px; font-size: 15px; font-weight: 600; color: var(--ink); }
+  .run-head { border-top: 0.5px solid var(--line); margin-top: 16px; padding-top: 14px; font-size: 15px; font-weight: 600; color: var(--ink); }
   .run-row { border-top: none; padding: 7px 0; }
-  .ico { width: 34px; height: 34px; border-radius: 10px; flex: 0 0 auto; display: grid; place-items: center; background: var(--tile-bg); color: var(--sub); }
+  .ico { width: 36px; height: 36px; border-radius: 50%; flex: 0 0 auto; display: grid; place-items: center; background: var(--tile-bg); color: var(--sub); }
   .ico svg { width: 21px; height: 21px; }
   .ico.on { color: var(--c); background: color-mix(in srgb, var(--c) 16%, transparent); }
   .lrow { gap: 12px; }
@@ -611,17 +635,17 @@
   .rt-bar i { display: block; height: 100%; border-radius: 4px; }
   .rt-sub { font-size: 13px; color: var(--sub); }
   .drill-btn { background: #C62F26; }
-  .nav-compact { background: rgba(241,239,235,0.86); }
-  @media (prefers-color-scheme: dark) { .nav-compact { background: rgba(13,18,24,0.86); } }
+  .nav-compact { font: 500 18px/1.2 var(--serif); background: rgba(243,241,236,0.88); }
+  @media (prefers-color-scheme: dark) { .nav-compact { background: rgba(14,17,21,0.88); } }
   @media (min-width: 700px) { .month-strip i { height: 16px; } }
-  @media (max-width: 420px) { .wrap { padding: 12px 12px 0; } .sky-top, .sky-fresh { padding-left: 16px; padding-right: 16px; } .card-hero .big-number { font-size: 46px; } }
+  @media (max-width: 420px) { .wrap { padding: 12px 12px 0; } .sky-top, .sky-fresh { padding-left: 16px; padding-right: 16px; } .card-hero .big-number { font-size: 50px; } }
   .preset-row { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); }
   .preset-row > :last-child:nth-child(odd) { grid-column: 1 / -1; }
 </style>
 </head>
 <body>
 <div class="nav-compact" id="navCompact">House Power</div>
-<header class="sky" id="sky" data-phase="night">
+<header class="sky" id="sky" data-phase="night" data-tab="now">
   <div class="sky-top">
     <div>
       <div class="sky-date" id="eyebrowDate"></div>
@@ -1220,20 +1244,11 @@ function allAppliances() { return APPLIANCES.concat(CUSTOM_APPLIANCES); }
 
 // ---------- ROOM SNAPSHOT ----------
 // ---------- THE HOUSE (top of the Now tab) ----------
-// A cutaway of the house with each reading drawn where its sensor is. Rooms are coloured by
-// temperature (blue = cold, amber = warm); the crawlspace and fridge turn red past their 40°F
-// lines. The sky follows the real sunrise and sunset. Outside is live from Open-Meteo, or the
-// saved forecast when that can't be reached (setOutside, called by loadCurrentWeather).
-const houseTint = t => {   // every stop keeps white text readable
-  const S = [[32, 36, 89, 160], [45, 38, 106, 158], [54, 38, 112, 134], [60, 62, 114, 88], [64, 122, 104, 44], [68, 150, 91, 30], [76, 168, 64, 28]];
-  if (typeof t !== 'number') return 'rgb(84,92,102)';
-  if (t <= S[0][0]) return 'rgb(' + S[0].slice(1).join() + ')';
-  for (let i = 1; i < S.length; i++) if (t <= S[i][0]) {
-    const p = (t - S[i - 1][0]) / (S[i][0] - S[i - 1][0]);
-    return 'rgb(' + [1, 2, 3].map(k => Math.round(S[i - 1][k] + p * (S[i][k] - S[i - 1][k]))).join() + ')';
-  }
-  return 'rgb(' + S[S.length - 1].slice(1).join() + ')';
-};
+// A 3D-rendered cutaway of the house (site/house-<night|dusk|day>.jpg, made by tools/house_scene.py)
+// with each reading written on the wall of its own room, and whatever is switched on lit up where
+// it stands. The picture follows the real sunrise and sunset. The crawlspace and fridge turn red
+// past their 40°F lines. Outside is live from Open-Meteo, or the saved forecast when that can't be
+// reached (setOutside, called by loadCurrentWeather).
 
 // night, dusk (within 40 minutes of sunrise or sunset) or day, for the house's location
 const skyPhase = now => {
@@ -1263,35 +1278,19 @@ function renderRoomSnapshot() {
   const pipesCold = typeof crawl.tempF === 'number' && crawl.tempF < DRILL.pipeWatchF;
   const fridgeWarm = typeof fridge.tempF === 'number' && fridge.tempF > 40;
   const heater = isOn('Bedroom heater'), fan = isOn('Crawlspace fan'), lamp = isOn('Heat lamp'), cable = isOn('Front cable') || isOn('Rear cable');
-  const T = (x, y, size, weight, str, extra) => '<text x="' + x + '" y="' + y + '" font-size="' + size + '" font-weight="' + weight + '"' + (extra || ' fill="#fff"') + '>' + str + '</text>';
-  const label = (x, y, name, r) => T(x, y, 14, 600, name) + '<text class="deg" x="' + x + '" y="' + (y + 28) + '" font-size="28" fill="#fff">' + deg(r) + '</text>' + T(x, y + 46, 13, 500, hum(r));
-
-  let s = '<rect class="earth" x="-2000" y="206" width="4400" height="400"/><rect class="grass" x="-2000" y="203" width="4400" height="5"/>';
-  // chimney, roof, walls
-  s += '<rect class="brick" x="286" y="4" width="26" height="50"/><rect class="trim" x="282" y="2" width="34" height="6" rx="1"/>';
-  s += '<path class="roof" d="M18 116 84 20h222l66 96z"/><path class="trim" d="M14 114h362v7H14z"/>';
-  s += '<rect class="wall" x="34" y="121" width="322" height="85"/>';
-  // bedroom, under the roof
-  s += '<path d="M96 32h198l51 76H45z" fill="' + houseTint(bed.tempF) + '"/>';
-  s += '<path class="prop" d="M200 108V82a4 4 0 0 1 8 0v8h50q14 0 14 12v6h-6v-5h-60v5zM212 80h16a5 5 0 0 1 5 5v3h-26v-3a5 5 0 0 1 5-5z"/>';
-  if (heater) s += '<circle class="glow" cx="303" cy="94" r="18"/><path class="hot" d="M294 86v16M300 86v16M306 86v16M312 86v16M292 89h22M292 99h22"/>';
-  s += label(100, 53, 'Bedroom', bed);
-  // main floor and fridge
-  s += '<rect x="42" y="127" width="306" height="75" fill="' + houseTint(main.tempF) + '"/>';
-  s += '<path class="prop" d="M172 202v-17q0-7 7-7h2v-6q0-8 8-8h42q8 0 8 8v6h2q7 0 7 7v17h-6v-5h-64v5z"/>';
-  s += label(56, 148, 'Main floor', main);
-  s += '<rect class="fridge' + (fridgeWarm ? ' bad' : '') + '" x="270" y="133" width="66" height="69" rx="6"/><path class="fridge-line" d="M270 157h66M277 142v9M277 163v14"/>' +
-    T(306, 150, 13, 600, 'Fridge', ' text-anchor="middle" class="fridge-t"') + '<text x="306" y="184" text-anchor="middle" font-size="20" class="deg fridge-t">' + deg(fridge) + '</text>';
-  // basement
-  s += '<rect class="block" x="34" y="206" width="196" height="110"/><rect x="42" y="208" width="180" height="100" fill="' + houseTint(base.tempF) + '"/>';
-  s += '<path class="prop" d="M222 208v100h-64v-17h16v-17h16v-17h16v-17h10v-32z"/>';
-  s += label(56, 236, 'Basement', base);
-  // crawlspace: copper pipes along the top, the fan's grate in the basement wall
-  s += '<rect class="block" x="230" y="206" width="126" height="98"/><rect x="238" y="208" width="110" height="88" fill="' + (pipesCold ? '#B3261E' : houseTint(crawl.tempF)) + '"/>';
-  s += '<path class="pipe' + (cable ? ' cable' : '') + '" d="M238 213.5h110"/>';
-  s += T(248, 236, 14, 600, 'Crawlspace') + '<text class="deg" x="248" y="264" font-size="28" fill="#fff">' + deg(crawl) + '</text>' + T(248, 282, 13, 500, hum(crawl).replace('humidity', 'hum.'));
-  if (fan) s += '<g transform="translate(331 279)"><g class="spin"><path d="M0 0c0-4 1-8 4.5-8S7-4 0 0zM0 0c4 0 8 1 8 4.5S4 7 0 0zM0 0c0 4-1 8-4.5 8S-7 4 0 0zM0 0c-4 0-8-1-8-4.5S-4-7 0 0z" fill="#fff"/></g></g>';
-  if (lamp) s += '<circle class="glow" cx="331" cy="246" r="15"/><path class="hot" d="M327 252h8M328.5 255.5h5M331 238a5.5 5.5 0 0 0-3 10h6a5.5 5.5 0 0 0-3-10z"/>';
+  const drop = '<svg viewBox="0 0 10 13" aria-hidden="true"><path d="M5 .8C6.6 3.2 9 5.700 9 8.300a4 4 0 0 1-8 0C1 5.700 3.400 3.200 5 .8z" fill="currentColor"/></svg>';
+  const tag = (cls, name, r) => '<div class="reading ' + cls + '"><span>' + name + '</span><b>' + deg(r) + '</b>' +
+    (typeof r.humidityPct === 'number' ? '<i>' + drop + Math.round(r.humidityPct) + '%</i>' : '') + '</div>';
+  const phase = skyPhase(new Date());
+  let s = '<picture><source media="(min-width: 560px)" srcset="house-' + phase + '-wide.jpg"><img class="scene-img" src="house-' + phase + '.jpg" alt=""></picture>';
+  if (heater) s += '<div class="lit lit-heater"></div>';
+  if (cable) s += '<div class="lit lit-cable"></div>';
+  if (lamp) s += '<div class="lit lit-lamp"></div>';
+  if (fan) s += '<div class="lit lit-fan"></div>';
+  if (pipesCold) s += '<div class="bad-room bad-crawl"></div>';
+  if (fridgeWarm) s += '<div class="bad-room bad-fridge"></div>';
+  s += tag('t-bed', 'Bedroom', bed) + tag('t-main', 'Main floor', main) + tag('t-fridge', 'Fridge', { tempF: fridge.tempF }) +
+    tag('t-base', 'Basement', base) + tag('t-crawl', 'Crawlspace', crawl);
 
   const asOf = ROOM_SNAPSHOT_AS_OF ? new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T')).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' }) : '';
   const ageH = ROOM_SNAPSHOT_AS_OF ? (Date.now() - new Date(ROOM_SNAPSHOT_AS_OF.replace(' ', 'T'))) / 3600000 : 0;
@@ -1299,9 +1298,22 @@ function renderRoomSnapshot() {
   const state = gap === null ? 'No crawlspace reading' : 'Crawlspace is ' + gap + '° ' + (pipesCold ? 'below' : 'above') + ' the 40° pipe line';
   const on = [fan && 'crawlspace fan', heater && 'bedroom heater', lamp && 'heat lamp', cable && 'heat cable'].filter(Boolean);
   const said = [['Bedroom', bed], ['Main floor', main], ['Fridge', fridge], ['Basement', base], ['Crawlspace', crawl]].map(([n, r]) => n + ' ' + deg(r) + (hum(r) ? ', ' + hum(r) : '')).join('. ') + (on.length ? '. On: ' + on.join(', ') : '');
-  el.innerHTML = '<svg class="house" viewBox="0 0 390 328" role="img" aria-label="' + said + '">' + s + '</svg>' +
-    '<div class="house-foot"><b' + (pipesCold ? ' class="bad"' : '') + '>' + state + '</b><span>' + (fridgeWarm ? 'Fridge is above 40°. ' : '') + (asOf ? (ageH > 3 ? '<b class="late">Last reading ' + (ageH < 48 ? Math.floor(ageH) + ' h' : Math.floor(ageH / 24) + ' days') + ' ago</b>' : 'Read at ' + asOf) : '') + '</span></div>';
+  el.innerHTML = '<div class="scene"><div role="img" aria-label="' + said + '">' + s + '</div>' +
+    '<div class="house-foot"><b' + (pipesCold ? ' class="bad"' : '') + '>' + state + '</b><span>' + (fridgeWarm ? 'Fridge is above 40°. ' : '') + (asOf ? (ageH > 3 ? '<b class="late">Last reading ' + (ageH < 48 ? Math.floor(ageH) + ' h' : Math.floor(ageH / 24) + ' days') + ' ago</b>' : 'Read at ' + asOf) : '') + '</span></div></div>';
+  fitScene();
 }
+
+// The title sits in the picture's own sky. Slide the picture up under it, but never so far that
+// the words reach the chimney (they can run to several lines when readings are late).
+function fitScene() {
+  const sky = document.getElementById('sky'), el = document.getElementById('houseScene');
+  if (!el || !el.querySelector || !sky.getBoundingClientRect) return;
+  const scene = el.querySelector('.scene');
+  if (!scene || !scene.offsetHeight) return;
+  const words = document.getElementById('dataStalenessRow').getBoundingClientRect().bottom - sky.getBoundingClientRect().top;
+  scene.style.marginTop = -Math.round(Math.min(words, scene.offsetHeight * 0.235)) + 'px';
+}
+if (window.addEventListener) window.addEventListener('resize', fitScene);
 
 // Running now: plug-switched devices, live hours since midnight and cost. Devices that ran
 // under 15 minutes today and are off now are hidden.
@@ -1368,6 +1380,9 @@ function showTab(tab) {
   ['pageTitle', 'navCompact'].forEach(id => { const el = document.getElementById(id); if (el) el.innerText = TAB_TITLES[tab] || 'House Power'; });
   const scene = document.getElementById('houseScene');
   if (scene) scene.style.display = tab === 'now' ? 'block' : 'none';
+  const sky = document.getElementById('sky');
+  if (sky) sky.setAttribute('data-tab', tab);
+  fitScene();
   const ti = document.getElementById('tabIndicator');
   if (ti) ti.style.transform = 'translateX(' + (TAB_IDS.indexOf(tab) * 100) + '%)';
   window.scrollTo(0, 0);
