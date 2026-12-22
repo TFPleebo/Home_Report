@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v5
+// House Power widget for Scriptable (iOS) - v6
 // The same 3D-rendered cutaway as the dashboard: every reading is written in its own room, with a
 // 2-hour trend arrow, and whatever is switched on is lit where it stands. The picture follows
 // sunrise and sunset; it warms to amber when something needs a look, red on an alert, and dims
@@ -479,76 +479,57 @@ function carTheme(s, stale) {
 // ---- car dials: each spot gets a 270° dial over its own range ----
 // Shaded arc = that spot's normal zone, dot = now, red tick = danger line. Edit the numbers to taste.
 const DIALS = {
-  main:     { label: "Main",   lo: 55, hi: 80, zone: [66, 72], color: "#64D2FF" },
-  bedroom:  { label: "Bed",    lo: 55, hi: 80, zone: [64, 72], color: "#FF9F0A" },
-  basement: { label: "Base",   lo: 50, hi: 75, zone: [58, 66], color: "#BF5AF2" },
-  crawl:    { label: "Crawl",  lo: 30, hi: 65, zone: [45, 65], color: "#64D2FF", danger: 40, bad: "below" },
-  fridge:   { label: "Fridge", lo: 30, hi: 50, zone: [33, 40], color: "#5AC8FA", danger: 40, bad: "above" },
-  outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#FFD60A", danger: 32 },
+  main:     { label: "Main",   lo: 55, hi: 80, zone: [66, 72], color: "#FF9A5C" },
+  bedroom:  { label: "Bed",    lo: 55, hi: 80, zone: [64, 72], color: "#FFC95E" },
+  basement: { label: "Base",   lo: 50, hi: 75, zone: [58, 66], color: "#3FD6AC" },
+  crawl:    { label: "Crawl",  lo: 30, hi: 65, zone: [45, 65], color: "#62B0FF", danger: 40, bad: "below" },
+  fridge:   { label: "Fridge", lo: 30, hi: 50, zone: [33, 40], color: "#B9E3FF", danger: 40, bad: "above" },
+  outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#E3E8EE", danger: 32 },
 };
+const CAR_RED = "#FF6257", CAR_AMBER = "#FFB340", SOFT = new Color("#FFFFFF", 0.8);
 
-function dialImage(v, d, W, H, trend) {
-  const dc = new DrawContext();
-  dc.size = new Size(W, H);
-  dc.opaque = false;
-  dc.respectScreenScale = true;
-  const cx = W / 2, cy = 21, R = 17, A0 = 135, SPAN = 270;
-  const ang = (t) => A0 + SPAN * Math.max(0, Math.min(1, (t - d.lo) / (d.hi - d.lo)));
-  const pt = (a, r) => new Point(cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180));
-  const stroke = (a1, a2, color, width) => {
-    const path = new Path();
-    const n = Math.max(2, Math.ceil(Math.abs(a2 - a1) / 4));
-    const pts = [];
-    for (let i = 0; i <= n; i++) pts.push(pt(a1 + (a2 - a1) * i / n, R));
-    path.addLines(pts);
-    dc.addPath(path);
-    dc.setStrokeColor(color);
-    dc.setLineWidth(width);
-    dc.strokePath();
+// colour of the number: red past the danger line, amber outside the normal zone, otherwise white (null)
+function dialAlarm(d, v) {
+  if (d.danger !== undefined && (d.bad === "above" ? v > d.danger : v < d.danger)) return CAR_RED;
+  return d.bad && (v < d.zone[0] || v > d.zone[1]) ? CAR_AMBER : null;
+}
+
+// one dial on the drawing L: zone, danger tick, dot for now, number, 2 h change, name
+function drawDial(L, d, v, trend, cx, cy) {
+  const R = 21.5, known = v !== null && v !== undefined, alarm = known ? dialAlarm(d, v) : null;
+  const tone = alarm === CAR_RED ? CAR_RED : d.color;
+  const ang = (t) => 135 + 270 * Math.max(0, Math.min(1, (t - d.lo) / (d.hi - d.lo)));
+  const arc = (r, width, a0, a1, color) => {
+    const p = new Path(), n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3)), pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      pts.push(new Point(cx + r * Math.cos(a), cy + r * Math.sin(a)));
+    }
+    p.addLines(pts);
+    L.dc.addPath(p);
+    L.dc.setStrokeColor(color);
+    L.dc.setLineWidth(width);
+    L.dc.strokePath();
   };
-  stroke(A0, A0 + SPAN, new Color("#FFFFFF", 0.16), 3.5);                       // track
-  stroke(ang(d.zone[0]), ang(d.zone[1]), new Color(d.color, 0.55), 3.5);         // normal zone
-  if (d.danger !== undefined) {                                                  // danger tick
-    const a = ang(d.danger), p1 = pt(a, R - 3), p2 = pt(a, R + 5);
-    const tk = new Path();
-    tk.move(p1);
-    tk.addLine(p2);
-    dc.addPath(tk);
-    dc.setStrokeColor(new Color("#FF453A"));
-    dc.setLineWidth(2);
-    dc.strokePath();
-  }
-  let valueColor = WHITE;
-  if (v !== null && v !== undefined) {
-    const dangerNow = d.danger !== undefined && (d.bad === "above" ? v > d.danger : v < d.danger);
-    const outside = v < d.zone[0] || v > d.zone[1];
-    if (dangerNow) valueColor = new Color("#FF453A");
-    else if (outside && d.bad) valueColor = new Color("#FF9F0A");
-    const p = pt(ang(v), R);                                                     // "now" dot
-    dc.setFillColor(new Color(d.color));
-    dc.fillEllipse(new Rect(p.x - 4.2, p.y - 4.2, 8.4, 8.4));
-    dc.setFillColor(WHITE);
-    dc.fillEllipse(new Rect(p.x - 2.6, p.y - 2.6, 5.2, 5.2));
-  }
-  dc.setTextAlignedCenter();
-  dc.setFont(Font.boldRoundedSystemFont(12));
-  dc.setTextColor(valueColor);
-  dc.drawTextInRect((v === null || v === undefined) ? "--" : Math.round(v) + "°", new Rect(0, cy - 9, W, 18));
-  // trend arrow under the number: change over the last ~2 h
+  const dot = (r, color) => {
+    const a = ang(v) * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    L.dc.setFillColor(new Color(color));
+    L.dc.fillEllipse(new Rect(x - r, y - r, 2 * r, 2 * r));
+  };
+  arc(R, 4.5, 135, 405, new Color("#FFFFFF", 0.17));
+  arc(R, 4.5, ang(d.zone[0]), ang(d.zone[1]), new Color(tone, 0.7));
+  if (known) dot(6.3, "#0B0D10");
+  if (d.danger !== undefined) arc(R + 1, 9.5, ang(d.danger) - 3.2, ang(d.danger) + 3.2, new Color("#FF453A"));
+  if (known) { dot(4.3, tone); dot(2.5, "#FFFFFF"); }
+  const put = (str, x, y, size, w, color) => L.put(str, x, y, size, { w, center: true, width: 60, flat: true, color });
+  const str = known ? Math.round(v) + "°" : "--", size = str.length > 3 ? 14 : 17;
+  put(str, cx + (known ? 1.5 : 0), cy - 13 + (17 - size) * 0.6, size, "semi", alarm ? new Color(alarm) : WHITE);
   if (trend !== null && trend !== undefined) {
-    const a = Math.abs(trend) < 0.5 ? "→" : trend > 0 ? "↑" : "↓";
-    let tc = DIM;
-    if (Math.abs(trend) >= 0.5) tc = new Color(d.color);
-    if (d.bad === "below" && trend <= -0.5) tc = new Color("#FF9F0A");
-    if (d.bad === "above" && trend >= 0.5) tc = new Color("#FF9F0A");
-    dc.setFont(Font.boldSystemFont(9));
-    dc.setTextColor(tc);
-    dc.drawTextInRect(a + (Math.abs(trend) >= 0.5 ? " " + Math.abs(trend).toFixed(1) : ""), new Rect(0, cy + 7, W, 11));
+    const moving = Math.abs(trend) >= 0.5, wrongWay = moving && ((d.bad === "below" && trend < 0) || (d.bad === "above" && trend > 0));
+    put(!moving ? "→" : (trend > 0 ? "↑" : "↓") + Math.abs(trend).toFixed(1), cx, cy + 6, 10.5, "bold",
+      wrongWay ? new Color(CAR_AMBER) : moving ? new Color(d.color) : new Color("#FFFFFF", 0.6));
   }
-  dc.setFont(Font.semiboldSystemFont(9));
-  dc.setTextColor(DIM);
-  dc.drawTextInRect(d.label, new Rect(0, H - 12, W, 12));
-  return dc.getImage();
+  put(d.label, cx, cy + 19.4, 11, "semi", SOFT);
 }
 
 // change over roughly the last 2 hours for one spot (null if not enough data)
@@ -568,47 +549,42 @@ function carTrend(s, m, key) {
 }
 
 function car(s, age, stale) {
-  const theme = carTheme(s, stale);
-  const w = base(theme);
-  w.setPadding(10, 12, 8, 12);
-  const m = metrics(s);
-  const order = ["main", "bedroom", "basement", "crawl", "fridge", "outside"];
-  const grid = vstack(w, 2);
-  for (let i = 0; i < order.length; i += 3) {
-    const row = hstack(grid, 1);
-    for (const key of order.slice(i, i + 3)) {
-      const tr = carTrend(s, m, key);
-      const img = row.addImage(dialImage(m[key].value, DIALS[key], 44, 54, tr));
-      img.imageSize = new Size(44, 54);
-    }
-  }
+  const theme = carTheme(s, stale), w = base(theme), m = metrics(s);
+  const W = 154, H = 123, L = layer(W, H);
+  w.setPadding(0, 0, 0, 0);
+  ["main", "bedroom", "basement", "crawl", "fridge", "outside"].forEach((key, i) =>
+    drawDial(L, DIALS[key], m[key].value, carTrend(s, m, key), 26 + (i % 3) * 51, 27 + Math.floor(i / 3) * 61));
   w.addSpacer();
-  const line = w.addStack();
+  const across = hstack(w, 0);
+  across.addSpacer();
+  const tile = vstack(across, 0);
+  across.addSpacer();
+  w.addSpacer();
+  tile.addImage(L.dc.getImage()).imageSize = new Size(W, H);
   // CarPlay drops the widget background, so the status colour also rides on this line
-  line.size = new Size(134, 2);
-  line.cornerRadius = 1;
-  line.backgroundColor = new Color(theme.accent, theme === THEMES.ok ? 0.45 : 0.95);
-  w.addSpacer(5);
-  const bottom = hstack(w, 2);
+  const line = tile.addStack();
+  line.size = new Size(W, 3);
+  line.cornerRadius = 1.5;
+  line.backgroundColor = theme === THEMES.ok ? new Color("#34D27B", 0.75) : new Color(theme.accent);
+  tile.addSpacer(5);
+  const bottom = hstack(tile, 2);
+  bottom.size = new Size(W, 23);
+  bottom.addSpacer(6);   // clear of the rounded corner
   const byName = {};
   (s.devices || []).forEach((d) => { byName[d.name] = d; });
   for (const [name, , icon, color] of DEVICES) {
     const on = byName[name] && byName[name].on === 1;
     const chip = hstack(bottom, 0);
-    chip.size = new Size(16, 16);
-    chip.cornerRadius = 5;
-    chip.backgroundColor = on ? new Color(color, 0.30) : new Color("#FFFFFF", 0.07);
-    sym(chip, icon, 8, on ? new Color(color) : FAINT);
+    chip.size = new Size(17, 20);
+    chip.cornerRadius = 5.5;
+    chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
+    sym(chip, icon, 9, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
   }
   bottom.addSpacer();
   const cost = vstack(bottom, 0);
-  if (stale) {
-    text(cost, Math.floor(age / 60) + "h old", 13, new Color("#FF9F0A"), "bold");
-    text(cost, "no reading", 8, DIM, "med");
-  } else {
-    text(cost, "$" + (s.costToday || 0).toFixed(2), 13, WHITE, "bold");
-    text(cost, "on today", 8, DIM, "med");
-  }
+  text(cost, stale ? Math.floor(age / 60) + "h old" : "$" + (s.costToday || 0).toFixed(2), 14, stale ? new Color(CAR_AMBER) : WHITE, "bold");
+  text(cost, stale ? "reading" : "on today", 8.5, SOFT, "med");
+  bottom.addSpacer(4);
   return w;
 }
 
