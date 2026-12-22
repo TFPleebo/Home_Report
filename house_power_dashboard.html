@@ -552,9 +552,9 @@
   .sky[data-phase="dusk"] { background-color: #20325C; }
   .sky[data-phase="day"] { background-color: #3F86BC; }
   .sky:not([data-tab="now"]) { background-size: 220% auto; }
-  .sky:not([data-tab="now"])[data-phase="night"] { background-image: url(house-night.jpg); }
-  .sky:not([data-tab="now"])[data-phase="dusk"] { background-image: url(house-dusk.jpg); }
-  .sky:not([data-tab="now"])[data-phase="day"] { background-image: url(house-day.jpg); }
+  .sky:not([data-tab="now"])[data-phase="night"] { background-image: url(house-night.jpg?v=2); }
+  .sky:not([data-tab="now"])[data-phase="dusk"] { background-image: url(house-dusk.jpg?v=2); }
+  .sky:not([data-tab="now"])[data-phase="day"] { background-image: url(house-day.jpg?v=2); }
   /* a soft shade behind the title, so white words hold up on a bright sky */
   .sky::before { content: ""; position: absolute; z-index: 1; inset: 0 0 auto; height: 150px; background: linear-gradient(rgba(6,20,40,0.34), rgba(6,20,40,0.20) 60%, transparent); pointer-events: none; }
   .sky[data-phase="day"]::before { background: linear-gradient(rgba(8,38,74,0.62), rgba(8,38,74,0.42) 60%, transparent); }
@@ -1246,7 +1246,8 @@ function allAppliances() { return APPLIANCES.concat(CUSTOM_APPLIANCES); }
 
 // ---------- ROOM SNAPSHOT ----------
 // ---------- THE HOUSE (top of the Now tab) ----------
-// A 3D-rendered cutaway of the house (site/house-<night|dusk|day>.jpg, made by tools/house_scene.py)
+// A 3D-rendered cutaway of the house (site/house-<night|dusk|day>.jpg, made by tools/house_scene.py).
+// New pictures need a new ?v= number here and in the .sky styles, or phones keep showing the old ones.
 // with each reading written on the wall of its own room, and whatever is switched on lit up where
 // it stands. The picture follows the real sunrise and sunset. The crawlspace and fridge turn red
 // past their 40°F lines. Outside is live from Open-Meteo, or the saved forecast when that can't be
@@ -1284,7 +1285,7 @@ function renderRoomSnapshot() {
   const tag = (cls, name, r) => '<div class="reading ' + cls + '"><span>' + name + '</span><b>' + deg(r) + '</b>' +
     (typeof r.humidityPct === 'number' ? '<i>' + drop + Math.round(r.humidityPct) + '%</i>' : '') + '</div>';
   const phase = skyPhase(new Date());
-  let s = '<picture><source media="(min-width: 560px)" srcset="house-' + phase + '-wide.jpg"><img class="scene-img" src="house-' + phase + '.jpg" alt=""></picture>';
+  let s = '<picture><source media="(min-width: 560px)" srcset="house-' + phase + '-wide.jpg?v=2"><img class="scene-img" src="house-' + phase + '.jpg?v=2" alt=""></picture>';
   if (heater) s += '<div class="lit lit-heater"></div>';
   if (cable) s += '<div class="lit lit-cable"></div>';
   if (lamp) s += '<div class="lit lit-lamp"></div>';
