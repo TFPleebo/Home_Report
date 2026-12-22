@@ -1,11 +1,12 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v2
-// Everything at a glance: crawlspace with its 24-hour trend and tonight's outlook,
-// outside / main / basement / fridge tiles with trend arrows, and what's switched on.
-//   Small  - crawlspace, trend line, status
-//   Medium - everything above (recommended)
+// House Power widget for Scriptable (iOS) - v3
+// The house from the dashboard, cut open: each reading sits in its own room, coloured by
+// temperature, with a 2-hour trend arrow. The sky follows sunrise and sunset, and turns
+// orange when something needs a look, red on an alert, grey when readings stop.
+//   Small  - the reading that matters most right now, its 24 h line, outside, status
+//   Medium - the house, outside and tonight, what's on (recommended)
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
 //   CarPlay / whole house - add a small widget and type  car  in its Parameter box:
@@ -28,10 +29,16 @@ const THEMES = {
   alert: { bg: ["#330A0A", "#6A1616"], accent: "#FF453A" },
   stale: { bg: ["#1C1C1E", "#3A3A3C"], accent: "#AEAEB2" },
 };
+// sky (top, horizon) over the ground, for the small, medium and large widgets
+const SKY = {
+  night: ["#0B1830", "#2B5282"], dusk: ["#232F5E", "#A65C55"], day: ["#1F64AB", "#4A8FCB"],
+  watch: ["#6B3A08", "#B8690F"], alert: ["#7A1512", "#B82A22"], stale: ["#33373D", "#5B6068"],
+};
+const EARTH = "#33281F";
+const PLACE = { crawl: "#5AA9F5", base: "#2CC79F", main: "#FF8A4C" };   // same colour per place as the page
 const WHITE = Color.white();
 const DIM = new Color("#FFFFFF", 0.62);
 const FAINT = new Color("#FFFFFF", 0.28);
-const TILE = new Color("#FFFFFF", 0.10);
 const ON = { lamp: "#FFD60A", cable: "#FF9F0A", fan: "#30D158", heater: "#FF6B6B" };
 const DEVICES = [   // name in status.json -> short label, symbol, colour when on
   ["Heat lamp", "Lamp", "lightbulb.fill", ON.lamp],
@@ -249,7 +256,7 @@ function bigChart(s, w, h, accent) {
     }
   };
   draw(out, new Color("#FFFFFF", 0.55), 1.6, true);
-  draw(base, new Color("#BF5AF2"), 1.8, false);
+  draw(base, new Color(PLACE.base), 1.8, false);
   draw(crawl, new Color(accent), 2.4, false);
   if (crawl.length) {
     const p = crawl[crawl.length - 1];
@@ -264,6 +271,153 @@ function bigChart(s, w, h, accent) {
       dc.strokeEllipse(new Rect(X(t) - 4, Y(s.tonight.crawlLow) - 4, 8, 8));
     }
   }
+  return dc.getImage();
+}
+
+// ---------- the house ----------
+// room colour from temperature: blue = cold, green = cool, amber = warm (same scale as the page)
+function roomColor(t) {
+  const S = [[32, 36, 89, 160], [45, 38, 106, 158], [54, 38, 112, 134], [60, 62, 114, 88], [64, 122, 104, 44], [68, 150, 91, 30], [76, 168, 64, 28]];
+  let c = [84, 92, 102];
+  if (t !== null && t !== undefined) {
+    const v = Math.max(32, Math.min(76, t));
+    for (let i = 1; i < S.length; i++) if (v <= S[i][0]) {
+      const p = (v - S[i - 1][0]) / (S[i][0] - S[i - 1][0]);
+      c = [1, 2, 3].map((k) => S[i - 1][k] + p * (S[i][k] - S[i - 1][k]));
+      break;
+    }
+  }
+  return new Color("#" + c.map((x) => Math.round(x).toString(16).padStart(2, "0")).join(""));
+}
+
+// night, dusk (within 40 minutes of sunrise or sunset) or day
+function skyPhase() {
+  const now = new Date(), rad = Math.PI / 180;
+  const doy = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+  const decl = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)) * rad, lat = LAT * rad;
+  const half = Math.acos((Math.sin(-0.83 * rad) - Math.sin(lat) * Math.sin(decl)) / (Math.cos(lat) * Math.cos(decl))) / rad / 15;
+  const noon = 12 - LON / 15 - now.getTimezoneOffset() / 60;
+  const off = Math.abs(now.getHours() + now.getMinutes() / 60 - noon);
+  return off > half + 0.67 ? "night" : off > half - 0.67 ? "dusk" : "day";
+}
+
+// sky down to the horizon (0-1 from the top), then solid ground
+function scenery(s, stale, horizon) {
+  const c = SKY[stale ? "stale" : s.level === "alert" ? "alert" : s.level === "watch" ? "watch" : skyPhase()];
+  const g = new LinearGradient();
+  g.colors = [new Color(c[0]), new Color(c[1]), new Color(EARTH), new Color(EARTH)];
+  g.locations = [0, horizon, horizon + 0.001, 1];
+  g.startPoint = new Point(0, 0);
+  g.endPoint = new Point(0, 1);
+  return g;
+}
+
+const HOUSE_W = 162, HOUSE_H = 134, GROUND = 82;   // ground line, measured from the image's top
+
+// The cutaway. `focus` (from pickHero) gets a bright outline when there's a reason to look at it.
+function houseImage(s, focus) {
+  const dc = new DrawContext();
+  dc.size = new Size(HOUSE_W, HOUSE_H);
+  dc.opaque = false;
+  dc.respectScreenScale = true;
+  const on = (name) => (s.devices || []).some((d) => d.name === name && d.on === 1);
+  const m = metrics(s);
+  const rect = (x, y, w, h, c) => { dc.setFillColor(c); dc.fillRect(new Rect(x, y, w, h)); };
+  const poly = (pts, c) => {
+    const p = new Path();
+    p.move(new Point(pts[0][0], pts[0][1]));
+    pts.slice(1).forEach((q) => p.addLine(new Point(q[0], q[1])));
+    p.closeSubpath();
+    dc.addPath(p);
+    dc.setFillColor(c);
+    dc.fillPath();
+  };
+  const outline = (pts) => {
+    const p = new Path();
+    p.move(new Point(pts[0][0], pts[0][1]));
+    pts.slice(1).forEach((q) => p.addLine(new Point(q[0], q[1])));
+    p.closeSubpath();
+    dc.addPath(p);
+    dc.setStrokeColor(new Color("#FFD27A"));
+    dc.setLineWidth(2);
+    dc.strokePath();
+  };
+  const box = (x, y, w, h) => [[x, y], [x + w, y], [x + w, y + h], [x, y + h]];
+  const roomText = (x, y, key, name) => {
+    const v = m[key].value;
+    dc.setTextAlignedLeft();
+    dc.setTextColor(new Color("#FFFFFF", 0.9));
+    dc.setFont(Font.semiboldSystemFont(9));
+    dc.drawTextInRect(name, new Rect(x, y, 60, 12));
+    dc.setTextColor(WHITE);
+    const tight = key === "crawl";
+    dc.setFont(Font.boldRoundedSystemFont(tight ? 15 : 16));
+    const str = fmt(v) + (v === null || v === undefined ? "" : "°");
+    dc.drawTextInRect(str, new Rect(x, y + 10, 60, 20));
+    const a = arrow(trend(s.hist, m[key].col));
+    if (a && a !== "→") {   // steady rooms show no arrow
+      dc.setFont(Font.boldSystemFont(10));
+      dc.drawTextInRect(a, new Rect(x + (tight ? 38 : 42), y + 14, 12, 14));
+    }
+  };
+
+  const brick = new Color("#8C4A38"), roof = new Color("#171D26"), trim = new Color("#D8D3C8"), wall = new Color("#B9B5AB"), block = new Color("#85868A");
+  rect(119, 1, 11, 18, brick);
+  rect(117, 0, 15, 3, trim);
+  poly([[2, 44], [31, 6], [131, 6], [160, 44]], roof);
+  const attic = [[36, 11], [126, 11], [148, 42], [14, 42]];
+  poly(attic, roomColor(s.bedroom));
+  rect(0, 42, 162, 4, trim);
+  rect(8, 46, 146, 36, wall);
+  rect(12, 49, 138, 31, roomColor(s.main));
+  rect(8, 82, 86, 51, block);
+  rect(12, 83, 79, 46, roomColor(s.basement));
+  poly([[91, 83], [91, 129], [67, 129], [67, 121], [73, 121], [73, 113], [79, 113], [79, 105], [85, 105], [85, 83]], new Color("#000000", 0.17));
+  rect(94, 82, 60, 47, block);
+  const pipesCold = s.crawl !== null && s.crawl < PIPE_LINE;
+  rect(97, 83, 53, 42, pipesCold ? new Color("#B3261E") : roomColor(s.crawl));
+  const cable = on("Front cable") || on("Rear cable");
+  rect(97, 85, 53, cable ? 3 : 2, new Color(cable ? "#FFC44D" : "#D98A54"));   // the pipes
+
+  // fridge
+  const f = new Path();
+  f.addRoundedRect(new Rect(110, 51, 36, 29), 3, 3);
+  dc.addPath(f);
+  dc.setFillColor(new Color(m.fridge.warn ? "#FFC9C3" : "#EDF1F4"));
+  dc.fillPath();
+  rect(110, 60, 36, 1, new Color("#9AA5B0"));
+  dc.setTextAlignedCenter();
+  dc.setTextColor(new Color(m.fridge.warn ? "#A3170F" : "#17202B"));
+  dc.setFont(Font.semiboldSystemFont(7));
+  dc.drawTextInRect("Fridge", new Rect(110, 51.5, 36, 9));
+  dc.setFont(Font.boldRoundedSystemFont(12));
+  dc.drawTextInRect(fmt(s.fridge) + (s.fridge === null ? "" : "°"), new Rect(108, 63, 40, 16));
+
+  roomText(38, 12, "bedroom", "Bedroom");
+  roomText(17, 50, "main", "Main");
+  roomText(17, 88, "basement", "Basement");
+  roomText(101, 89, "crawl", "Crawl");
+
+  // what's on, drawn where it is
+  if (on("Bedroom heater")) {
+    dc.setFillColor(new Color("#FFB23E", 0.35));
+    dc.fillEllipse(new Rect(110, 19, 21, 21));
+    [115, 119, 123, 127].forEach((x) => rect(x - 1, 24, 1.6, 11, new Color("#FFD58A")));
+    [26, 32].forEach((y) => rect(112.5, y, 16, 1.6, new Color("#FFD58A")));
+  }
+  if (on("Crawlspace fan")) {
+    dc.setFillColor(WHITE);
+    const cx = 142.5, cy = 95.5;
+    [[-1.8, -5, 3.6, 5], [0, -1.8, 5, 3.6], [-1.8, 0, 3.6, 5], [-5, -1.8, 5, 3.6]].forEach(([x, y, w, h]) => dc.fillEllipse(new Rect(cx + x, cy + y, w, h)));
+  }
+  if (on("Heat lamp")) {
+    dc.setFillColor(new Color("#FFB23E", 0.35));
+    dc.fillEllipse(new Rect(124.5, 89, 13, 13));
+    dc.setFillColor(new Color("#FFE08A"));
+    dc.fillEllipse(new Rect(128, 91, 6, 6));
+    rect(129.4, 96.6, 3.2, 2.6, new Color("#FFE08A"));
+  }
+  if (focus) outline({ bedroom: attic, main: box(12, 49, 138, 31), crawl: box(97, 83, 53, 42), fridge: box(110, 51, 36, 29) }[focus] || attic);
   return dc.getImage();
 }
 
@@ -289,13 +443,13 @@ function pickHero(s, stale) {
   const on = (name) => (s.devices || []).some((d) => d.name === name && d.on === 1);
   const t = s.tonight || {};
   if (stale) return ["crawl", null];
-  if (s.crawl !== null && s.crawl < 45) return ["crawl", s.crawl < PIPE_LINE ? "BELOW 40°" : "UNDER 45°"];
-  if (s.fridgeWarm !== undefined ? s.fridgeWarm : (s.fridge !== null && s.fridge > 40)) return ["fridge", "TOO WARM"];
-  if (t.crawlLow !== undefined && t.crawlLow !== null && t.crawlLow < 45) return ["crawl", "COLD NIGHT AHEAD"];
-  if (t.low !== undefined && t.low !== null && t.low <= 25) return ["crawl", "HARD FREEZE TONIGHT"];
-  if (on("Heat lamp")) return ["crawl", "LAMP ON"];
-  if (on("Front cable") || on("Rear cable")) return ["crawl", "CABLE ON"];
-  if (on("Bedroom heater") && s.bedroom !== null && s.bedroom !== undefined) return ["bedroom", "HEATER ON"];
+  if (s.crawl !== null && s.crawl < 45) return ["crawl", s.crawl < PIPE_LINE ? "Below 40°" : "Under 45°"];
+  if (s.fridgeWarm !== undefined ? s.fridgeWarm : (s.fridge !== null && s.fridge > 40)) return ["fridge", "Too warm"];
+  if (t.crawlLow !== undefined && t.crawlLow !== null && t.crawlLow < 45) return ["crawl", "Cold night ahead"];
+  if (t.low !== undefined && t.low !== null && t.low <= 25) return ["crawl", "Hard freeze tonight"];
+  if (on("Heat lamp")) return ["crawl", "Lamp on"];
+  if (on("Front cable") || on("Rear cable")) return ["crawl", "Cable on"];
+  if (on("Bedroom heater") && s.bedroom !== null && s.bedroom !== undefined) return ["bedroom", "Heater on"];
   return ["main", null];
 }
 
@@ -305,7 +459,7 @@ function heroBlock(parent, s, key, reason, theme, width, sparkH) {
   col.size = new Size(width, 0);
   const head = hstack(col, 4);
   sym(head, m.icon, 10, DIM);
-  text(head, m.label.toUpperCase(), 10, DIM, "semi");
+  text(head, m.label, 12, WHITE, "semi");
   head.addSpacer();
   const big = hstack(col, 2);
   big.bottomAlignContent();
@@ -314,7 +468,7 @@ function heroBlock(parent, s, key, reason, theme, width, sparkH) {
   text(unit, "°F", 13, DIM, "bold");
   unit.addSpacer(5);
   big.addSpacer();
-  const accent = key === "crawl" ? theme.accent : (m.warn ? "#FF453A" : m.tint);
+  const accent = "#FFFFFF";   // reads on every sky, orange and red included
   const img = col.addImage(sparkline(s.hist || [], m.col, width, sparkH, accent, m.threshold));
   img.imageSize = new Size(width, sparkH);
   const cap = hstack(col, 3);
@@ -326,73 +480,10 @@ function heroBlock(parent, s, key, reason, theme, width, sparkH) {
     const margin = m.value - PIPE_LINE;
     tail = fmt(Math.abs(margin)) + (margin >= 0 ? "° above 40" : "° BELOW 40");
   } else if (m.rh !== undefined && m.rh !== null) tail = fmt(m.rh, 0) + "% humidity";
-  const capColor = reason ? new Color(key === "crawl" && s.crawl !== null && s.crawl < PIPE_LINE ? "#FF453A" : "#FF9F0A")
-    : (key === "crawl" ? crawlColor(m.value) : new Color(accent));
+  const capColor = new Color(reason ? "#FFE1B0" : "#FFFFFF");
   text(cap, [lead, tail].filter(Boolean).join(" · "), 10, capColor, "semi");
   cap.addSpacer();
   return col;
-}
-
-function tile(parent, w, h, m, s) {
-  const t = vstack(parent, 1);
-  t.size = new Size(w, h);
-  t.backgroundColor = TILE;
-  t.cornerRadius = 10;
-  t.setPadding(5, 7, 5, 6);
-  const top = hstack(t, 3);
-  sym(top, m.icon, 9, new Color(m.tint));
-  text(top, m.short || m.label, 9, DIM, "semi");
-  top.addSpacer();
-  const v = hstack(t, 3);
-  v.bottomAlignContent();
-  text(v, fmt(m.value, m.digits) + "°", 16, m.color || WHITE, "bold");
-  const sub = m.warn ? "warm!" : (m.col === null ? m.sub : arrow(trend(s.hist, m.col)));
-  if (sub) text(v, sub, 10, DIM, "semi");
-  v.addSpacer();
-  return t;
-}
-
-// four tiles: everything except the hero (the bedroom only ever appears as the hero)
-function tiles(parent, s, heroKey, w, h, gap) {
-  const all = metrics(s);
-  let keys = ["outside", "main", "crawl", "basement", "fridge"].filter((k) => k !== heroKey);
-  if (keys.length > 4) keys = keys.filter((k) => k !== "basement");
-  const grid = vstack(parent, gap);
-  const r1 = hstack(grid, gap), r2 = hstack(grid, gap);
-  const tw = (w - gap) / 2;
-  keys.slice(0, 4).forEach((k, i) => tile(i < 2 ? r1 : r2, tw, h, all[k], s));
-  return grid;
-}
-
-function deviceRow(parent, s, showCost) {
-  const row = hstack(parent, 9);
-  const byName = {};
-  (s.devices || []).forEach((d) => { byName[d.name] = d; });
-  for (const [name, short, icon, color] of DEVICES) {
-    const d = byName[name];
-    const on = d && d.on === 1;
-    const chip = hstack(row, 2);
-    sym(chip, icon, 8, on ? new Color(color) : FAINT);
-    text(chip, short, 9, on ? WHITE : FAINT, on ? "semi" : "med");
-  }
-  row.addSpacer();
-  if (showCost && s.costToday > 0) text(row, "$" + s.costToday.toFixed(2), 9, DIM, "semi");
-  return row;
-}
-
-function footer(parent, s, age, stale, theme, noTonight) {
-  const f = hstack(parent, 4);
-  const dot = f.addText("●");
-  dot.font = Font.systemFont(7);
-  dot.textColor = new Color(theme.accent);
-  text(f, stale ? "No new reading" : s.message, 9, stale ? new Color("#FF9F0A") : WHITE, "semi");
-  f.addSpacer();
-  if (!noTonight && s.tonight && s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) {
-    text(f, "Tonight crawl ~" + fmt(s.tonight.crawlLow, 0) + "°", 9, DIM, "med");
-    text(f, "·", 9, FAINT, "med");
-  }
-  text(f, ageText(age), 9, stale ? new Color("#FF9F0A") : DIM, "med");
-  return f;
 }
 
 // ---------- CarPlay / whole-house ("car" in the widget's Parameter box) ----------
@@ -558,90 +649,114 @@ function base(theme) {
 
 function small(s, theme, age, stale) {
   const w = base(theme);
-  w.setPadding(12, 12, 10, 12);
+  w.backgroundGradient = scenery(s, stale, 0.8);
+  w.setPadding(12, 12, 8, 12);
   const [hero, why] = pickHero(s, stale);
-  heroBlock(w, s, hero, why, theme, 134, 30);
-  w.addSpacer(6);
+  heroBlock(w, s, hero, why, theme, 134, 28);
+  w.addSpacer(5);
   const o = hstack(w, 4);
-  sym(o, s.outdoorLive ? "cloud.sun.fill" : "cloud.fill", 9, new Color("#FFD60A"));
-  text(o, "Out " + fmt(s.outdoor, 0) + "°" + (hero === "crawl" ? (s.tonight ? " · low " + fmt(s.tonight.low, 0) + "°" : "")
-    : " · Crawl " + fmt(s.crawl) + "°"), 10, WHITE, "semi");
+  text(o, "Outside " + fmt(s.outdoor, 0) + "°" + (hero === "crawl" ? (s.tonight ? ", low " + fmt(s.tonight.low, 0) + "°" : "")
+    : ", crawl " + fmt(s.crawl) + "°"), 11, WHITE, "semi");
   o.addSpacer();
   w.addSpacer();
-  footerSmall(w, s, age, stale, theme);
+  const f = hstack(w, 3);
+  text(f, stale ? "No new reading" : s.message, 10, stale ? new Color("#FFC062") : WHITE, "semi");
+  f.addSpacer();
+  text(f, ageText(age), 10, stale ? new Color("#FFC062") : DIM, "med");
   return w;
 }
-function footerSmall(parent, s, age, stale, theme) {
-  const f = hstack(parent, 3);
-  const dot = f.addText("●");
-  dot.font = Font.systemFont(7);
-  dot.textColor = new Color(theme.accent);
-  text(f, stale ? "No new reading" : s.message, 9, WHITE, "semi");
-  f.addSpacer();
-  text(f, ageText(age), 9, stale ? new Color("#FF9F0A") : DIM, "med");
+
+// the words beside the house: outside and tonight in the sky, status and what's on in the ground
+function beside(parent, s, age, stale, why) {
+  const col = vstack(parent);
+  const sky = vstack(col, 1);
+  sky.size = new Size(0, GROUND);
+  const top = hstack(sky, 5);
+  text(top, fmt(s.outdoor, 0) + "°", 34, WHITE, "bold");
+  const what = vstack(top);
+  text(what, "outside", 11, WHITE, "semi");
+  text(what, s.outdoorLive ? "now" : "by forecast", 11, WHITE, "med");
+  top.addSpacer();
+  if (s.tonight) {
+    sky.addSpacer(1);
+    text(sky, "Low " + fmt(s.tonight.low, 0) + "° at " + clock(s.tonight.at), 11, WHITE, "semi");
+    if (s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null) text(sky, "Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°", 11, WHITE, "med");
+  }
+  sky.addSpacer();
+  col.addSpacer(5);
+  const late = new Color("#FFC062");
+  const attention = stale || why || s.level !== "ok";
+  text(col, stale ? "No new reading" : (s.level !== "ok" ? s.message.replace("Crawlspace", "Crawl") : why || s.message), 12, attention ? late : WHITE, "semi");
+  const names = { "Heat lamp": "lamp", "Front cable": "front cable", "Rear cable": "rear cable", "Crawlspace fan": "fan", "Bedroom heater": "heater" };
+  const on = (s.devices || []).filter((d) => d.on === 1).map((d) => names[d.name] || d.name);
+  const list = on.length ? on.join(", ") + " on" : "nothing on";
+  text(col, list.charAt(0).toUpperCase() + list.slice(1), 11, WHITE, "med");
+  text(col, (s.costToday > 0 ? "$" + s.costToday.toFixed(2) + " today, " : "") + ageText(age), 11, stale ? late : new Color("#FFFFFF", 0.75), "med");
+  return col;
 }
 
 function medium(s, theme, age, stale) {
   const w = base(theme);
-  w.setPadding(12, 14, 10, 14);
-  const top = hstack(w, 10);
-  top.topAlignContent();
-  const [hero, why] = pickHero(s, stale);
-  heroBlock(top, s, hero, why, theme, 126, 24);
-  tiles(top, s, hero, 176, 42, 6);
-  w.addSpacer(8);
-  deviceRow(w, s, true);
-  w.addSpacer(4);
-  footer(w, s, age, stale, theme);
+  w.backgroundGradient = scenery(s, stale, 0.6);
+  w.setPadding(0, 12, 0, 12);
+  const [hero, reason] = pickHero(s, stale);
+  const why = reason && !/ on$/.test(reason) ? reason : null;   // what's on is already drawn in the house
+  w.addSpacer();
+  const row = hstack(w, 12);
+  const img = row.addImage(houseImage(s, why ? hero : null));
+  img.imageSize = new Size(HOUSE_W, HOUSE_H);
+  beside(row, s, age, stale, why);
+  row.addSpacer();
+  w.addSpacer();
   return w;
 }
 
 function large(s, theme, age, stale) {
   const w = base(theme);
-  w.setPadding(14, 14, 12, 14);
-  const top = hstack(w, 10);
-  top.topAlignContent();
-  const [hero, why] = pickHero(s, stale);
-  heroBlock(top, s, hero, why, theme, 126, 24);
-  tiles(top, s, hero, 176, 42, 6);
-  w.addSpacer(10);
-  const legend = hstack(w, 10);
-  [["Crawl", theme.accent], ["Basement", "#BF5AF2"], ["Outside", "#FFFFFF"], ["40° line", "#FF453A"]].forEach(([n, c]) => {
+  const ground = new LinearGradient();
+  ground.colors = [new Color(EARTH), new Color(EARTH)];
+  ground.locations = [0, 1];
+  w.backgroundGradient = ground;
+  w.setPadding(0, 0, 12, 0);
+  const [hero, reason] = pickHero(s, stale);
+  const why = reason && !/ on$/.test(reason) ? reason : null;
+  const top = hstack(w, 12);
+  top.size = new Size(0, HOUSE_H + 18);
+  top.setPadding(14, 14, 4, 12);
+  top.backgroundGradient = scenery(s, stale, (14 + GROUND) / (HOUSE_H + 18));
+  const img = top.addImage(houseImage(s, why ? hero : null));
+  img.imageSize = new Size(HOUSE_W, HOUSE_H);
+  beside(top, s, age, stale, why);
+  top.addSpacer();
+
+  const body = vstack(w);
+  body.setPadding(8, 14, 0, 14);
+  const legend = hstack(body, 10);
+  [["Crawl", PLACE.crawl], ["Basement", PLACE.base], ["Outside", "#FFFFFF"], ["40° pipe line", "#FF6B60"]].forEach(([n, c]) => {
     const l = hstack(legend, 3);
     const d = l.addText("●");
     d.font = Font.systemFont(8);
     d.textColor = new Color(c, n === "Outside" ? 0.6 : 1);
-    text(l, n, 9, DIM, "med");
+    text(l, n, 10, new Color("#FFFFFF", 0.8), "med");
   });
   legend.addSpacer();
-  if (s.tonight) text(legend, "○ tonight's crawl call", 9, DIM, "med");
-  w.addSpacer(4);
-  const chart = w.addImage(bigChart(s, 310, 118, theme.accent));
-  chart.imageSize = new Size(310, 118);
-  if (s.tonight) {
-    w.addSpacer(6);
-    const tn = hstack(w, 5);
-    sym(tn, "moon.stars.fill", 11, new Color("#FFD60A"));
-    text(tn, "Tonight", 11, WHITE, "semi");
-    text(tn, "outside low " + fmt(s.tonight.low, 0) + "° around " + clock(s.tonight.at) +
-      (s.tonight.crawlLow !== undefined && s.tonight.crawlLow !== null ? " · crawl ~" + fmt(s.tonight.crawlLow, 0) + "°" : ""), 11, DIM, "med");
-    tn.addSpacer();
-  }
-  w.addSpacer(8);
-  const list = vstack(w, 4);
+  body.addSpacer(4);
+  const chart = body.addImage(bigChart(s, 306, 112, PLACE.crawl));
+  chart.imageSize = new Size(306, 112);
+  body.addSpacer(6);
+  const list = vstack(body, 4);
   const shown = (s.devices || []).filter((d) => d.on === 1 || d.hours > 0);
   if (!shown.length) text(list, "Nothing switched on today", 11, DIM, "med");
-  shown.slice(0, 4).forEach((d) => {
+  shown.slice(0, 3).forEach((d) => {
     const def = DEVICES.find((x) => x[0] === d.name) || [d.name, d.name, "power", "#FFFFFF"];
     const r = hstack(list, 6);
-    sym(r, def[2], 11, d.on === 1 ? new Color(def[3]) : FAINT);
-    text(r, d.name, 11, WHITE, "semi");
-    text(r, d.on === 1 ? (d.onSince ? "on since " + clock(d.onSince) : "on") : "off now", 10, DIM, "med");
+    sym(r, def[2], 11, d.on === 1 ? new Color("#FFC44D") : FAINT);
+    text(r, d.name, 12, WHITE, "semi");
+    text(r, d.on === 1 ? (d.onSince ? "since " + (parse(d.onSince).toDateString() === new Date().toDateString() ? clock(d.onSince) : parse(d.onSince).toLocaleDateString("en-US", { month: "short", day: "numeric" })) : "on") : "off now", 11, DIM, "med");
     r.addSpacer();
-    text(r, "~" + d.hours.toFixed(1) + " h" + (d.cost !== null ? " · $" + d.cost.toFixed(2) : ""), 10, DIM, "semi");
+    text(r, d.hours.toFixed(1) + " h" + (d.cost !== null ? ", $" + d.cost.toFixed(2) : ""), 11, WHITE, "med");
   });
   w.addSpacer();
-  footer(w, s, age, stale, theme, true);
   return w;
 }
 
