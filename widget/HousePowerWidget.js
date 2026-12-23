@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v10
+// House Power widget for Scriptable (iOS) - v11
 // The same 3D-rendered cutaway as the dashboard, with whatever is switched on lit where it stands.
 // The picture follows sunrise and sunset; it warms to amber when something needs a look, red on an
 // alert, and dims when readings stop. Arrows are the change over about 2 hours.
@@ -767,22 +767,19 @@ function medium(s, age, stale) {
   });
   w.addImage(L.dc.getImage()).imageSize = new Size(W, 117 * k);
 
-  // what's on: the CarPlay icons, with a name beside the ones that are on while there's room
+  // what's on: the CarPlay icons, lit when on
   const row = hstack(w, 0);
   row.size = new Size(W, 24 * k);
   row.addSpacer(edge);
-  const named = (s.devices || []).filter((d) => d.on === 1).length <= 3;
-  DEVICES.forEach(([name, short, icon, color]) => {
+  DEVICES.forEach(([name, , icon, color]) => {
     const on = (s.devices || []).some((d) => d.name === name && d.on === 1);
-    const chip = hstack(row, 3 * k);
-    chip.size = new Size(0, 21 * k);   // as wide as it needs: a fixed width cut the names off
-    chip.setPadding(0, 6.5 * k, 0, 6.5 * k);
+    const chip = hstack(row, 0);
+    chip.size = new Size(0, 22 * k);
+    chip.setPadding(0, 8 * k, 0, 8 * k);
     chip.cornerRadius = 7 * k;
     chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
-    const ink = on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42);
-    sym(chip, icon, 11 * k, ink);
-    if (on && named) text(chip, short, 11 * k, ink, "semi");
-    row.addSpacer(4 * k);
+    sym(chip, icon, 13 * k, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
+    row.addSpacer(5 * k);
   });
   row.addSpacer();
   text(row, "$" + (s.costToday || 0).toFixed(2), 13 * k, WHITE, "semi");
