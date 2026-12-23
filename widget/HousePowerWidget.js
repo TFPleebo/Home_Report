@@ -1,13 +1,12 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v6
-// The same 3D-rendered cutaway as the dashboard: every reading is written in its own room, with a
-// 2-hour trend arrow, and whatever is switched on is lit where it stands. The picture follows
-// sunrise and sunset; it warms to amber when something needs a look, red on an alert, and dims
-// when readings stop.
+// House Power widget for Scriptable (iOS) - v7
+// The same 3D-rendered cutaway as the dashboard, with whatever is switched on lit where it stands.
+// The picture follows sunrise and sunset; it warms to amber when something needs a look, red on an
+// alert, and dims when readings stop. Arrows are the change over about 2 hours.
 //   Small  - the whole house with outside and status
-//   Medium - the house, outside and tonight, what's on (recommended)
+//   Medium - big numbers on plain dark beside the house, what's on, today's cost (recommended)
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
 //   CarPlay / whole house - add a small widget and type  car  in its Parameter box:
@@ -357,7 +356,7 @@ function backdrop(s, pic, W, H, v, o) {
     dc.strokeEllipse(new Rect(x - r, y - r, 2 * r, 2 * r));
   }
   // shade: from the left edge for the words beside the house, from the top for the small one
-  const reach = Math.round(o.shade === "left" ? W * 0.5 : H * 0.36);
+  const reach = Math.round(o.shade === "left" ? W * 0.5 : o.shade === "top" ? H * 0.36 : 0);
   for (let i = 0; i < reach; i += 2) {
     dc.setFillColor(new Color("#050A14", 0.62 * Math.pow(1 - i / reach, 1.4)));
     dc.fillRect(o.shade === "left" ? new Rect(i, 0, 2, H) : new Rect(0, i, W, 2));
@@ -366,6 +365,14 @@ function backdrop(s, pic, W, H, v, o) {
   if (wash) {
     dc.setFillColor(new Color(wash[0], wash[1]));
     dc.fillRect(new Rect(0, 0, W, H));
+  }
+  if (o.plainFrom) {   // medium widget: the picture fades into a plain panel on the right
+    for (let i = 0; i < 26; i++) {
+      dc.setFillColor(new Color(PLAIN, (i + 1) / 26));
+      dc.fillRect(new Rect(o.plainFrom - 26 + i, 0, 1, H));
+    }
+    dc.setFillColor(new Color(PLAIN));
+    dc.fillRect(new Rect(o.plainFrom, 0, W - o.plainFrom, H));
   }
   if (o.solidFrom) {
     for (let i = 0; i < 14; i++) {
@@ -389,8 +396,9 @@ function layer(W, H) {
     const f = { light: Font.lightSystemFont, reg: Font.regularSystemFont, med: Font.mediumSystemFont, semi: Font.semiboldSystemFont, bold: Font.boldSystemFont }[(o && o.w) || "semi"];
     const w = (o && o.width) || 200;
     dc.setFont(f(size));
-    if (o && o.center) dc.setTextAlignedCenter(); else dc.setTextAlignedLeft();
-    const at = (dx, dy) => dc.drawTextInRect(str, new Rect((o && o.center ? x - w / 2 : x) + dx, y + dy, w, size * 1.35));
+    if (o && o.center) dc.setTextAlignedCenter(); else if (o && o.right) dc.setTextAlignedRight(); else dc.setTextAlignedLeft();
+    const left = o && o.center ? x - w / 2 : o && o.right ? x - w : x;
+    const at = (dx, dy) => dc.drawTextInRect(str, new Rect(left + dx, y + dy, w, size * 1.35));
     if (!(o && o.flat)) {   // soft dark edge, so white holds up on any wall
       dc.setTextColor(new Color("#000000", 0.30));
       [[0.7, 0.7], [-0.7, 0.7], [0, 1.3], [0, -0.6]].forEach(([dx, dy]) => at(dx, dy));
@@ -402,7 +410,7 @@ function layer(W, H) {
 }
 
 const AMBER = new Color("#FFC062");
-const PANEL = "#14110F";
+const PANEL = "#14110F", PLAIN = "#0D1218";
 
 // every reading on the wall of its own room; `focus` (from pickHero) is ringed when it needs a look
 function roomNumbers(L, s, v, size, focus) {
@@ -578,7 +586,9 @@ function car(s, age, stale) {
     chip.size = new Size(17, 20);
     chip.cornerRadius = 5.5;
     chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
+    chip.addSpacer();
     sym(chip, icon, 9, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
+    chip.addSpacer();
   }
   bottom.addSpacer();
   const cost = vstack(bottom, 0);
@@ -644,7 +654,6 @@ function small(s, pic, age, stale) {
   return framed(backdrop(s, pic, W, H, v, { shade: "top", stale }), L.dc.getImage(), W, H);
 }
 
-// the words beside the house: outside and tonight in the sky, status and what's on in the ground
 // the forecast low, never above what it already is outside, and gone once its hour has passed
 function lowText(s, short) {
   if (!s.tonight || s.tonight.low === null || s.tonight.low === undefined) return "";
@@ -655,6 +664,7 @@ function lowText(s, short) {
   return short ? "low " + fmt(low, 0) + "°" : "Low " + fmt(low, 0) + "° at " + clock(s.tonight.at);
 }
 
+// large: the words beside the house, outside and tonight in the sky, status and what's on in the ground
 function beside(L, s, v, age, stale, why, k) {
   const x = 15 * k, ground = v.y(70.4);
   L.put(fmt(s.outdoor, 0) + "°", x - 1, 11 * k, 42 * k, { w: "light" });
@@ -672,14 +682,73 @@ function beside(L, s, v, age, stale, why, k) {
   L.put(list.charAt(0).toUpperCase() + list.slice(1) + (roomy ? cost : ", " + ageText(age)), x, ground + 21.5 * k, 10.5 * k, { w: "med", width: 156 * k });
 }
 
+// Medium: made to be read at a glance, so whole degrees, large, and never on top of the picture.
+const CELLS = [["outside", "Outside"], ["crawl", "Crawl"], ["main", "Main"], ["bedroom", "Bedroom"], ["basement", "Basement"], ["fridge", "Fridge"]];
+
+function bigNumber(L, s, m, key, label, x, y, w, k, stale) {
+  const v = m[key].value, none = v === null || v === undefined;
+  const red = key === "fridge" ? m.fridge.warn : key === "crawl" && !none && v < PIPE_LINE;
+  const amber = key === "crawl" && !none && !red && v < 45;
+  const block = (bx, by, bw, bh, r, color) => {
+    const p = new Path();
+    p.addRoundedRect(new Rect(bx, by, bw, bh), r, r);
+    L.dc.addPath(p);
+    L.dc.setFillColor(new Color(color));
+    L.dc.fillPath();
+  };
+  if (red || amber) block(x - 5 * k, y - 3 * k, w - k, 49 * k, 9 * k, red ? "#D92D20" : "#B26200");
+  else block(x, y + 2.5 * k, 3.5 * k, 10 * k, 1.75 * k, DIALS[key].color);
+  const lit = red || amber, old = stale && key !== "outside";   // outside is fetched live
+  L.put(label, x + (lit ? 0 : 8 * k), y, 11.5 * k, { flat: true, color: lit ? WHITE : SOFT });
+  const str = none ? "--" : Math.round(v) + "°";
+  const size = (str.length > 3 ? 24 : 30) * k, top = y + 11.5 * k + (30 * k - size) * 0.9;
+  L.put(str, x - k, top, size, { flat: true, color: old ? new Color("#FFFFFF", 0.6) : WHITE });
+  const t = key === "outside" ? carTrend(s, m, key) : trend(s.hist, m[key].col);
+  const a = none || old || t === null ? "→" : key === "outside" && Math.abs(t) < 0.5 ? "→" : arrow(t);
+  if (a !== "→") L.put(a, x + ((str.length - 1) * 0.63 + 0.43) * size, y + 23 * k, 14 * k, { w: "bold", flat: true, color: lit ? WHITE : new Color(DIALS[key].color) });
+}
+
 function medium(s, pic, age, stale) {
-  const [W, H] = widgetSize("medium");
-  const k = H / 158, unit = H / s.look.wide[0], v = view(unit, W - 6.15 * unit, s.look.wide[1] * unit);
-  const [focus, why] = flagged(s, stale);
-  const L = layer(W, H);
-  beside(L, s, v, age, stale, why, k);
-  roomNumbers(L, s, v, 13.5 * k, focus);
-  return framed(backdrop(s, pic, W, H, v, { shade: "left", stale }), L.dc.getImage(), W, H);
+  const [W, H] = widgetSize("medium"), k = H / 165, m = metrics(s);
+  const x = W - 213 * k, right = W - 14 * k, unit = 9.9 * k;
+  const why = flagged(s, stale)[1];
+
+  // three layers from top to bottom, 162 of 165 high: numbers, what's on, status
+  const numbers = layer(W, 109 * k);
+  CELLS.forEach(([key, label], i) =>
+    bigNumber(numbers, s, m, key, label, x + (i % 3) * 71 * k, (10 + Math.floor(i / 3) * 50) * k, 71 * k, k, stale));
+  const w = framed(backdrop(s, pic, W, H, view(unit, 60 * k, -0.6 * unit), { stale, plainFrom: Math.round(132 * k) }), numbers.dc.getImage(), W, 109 * k);
+
+  const row = hstack(w, 0);
+  row.size = new Size(W, 25 * k);
+  row.addSpacer(x);
+  DEVICES.forEach(([name, , icon, color]) => {
+    const on = (s.devices || []).some((d) => d.name === name && d.on === 1);
+    const chip = hstack(row, 0);
+    chip.size = new Size(26 * k, 23 * k);
+    chip.cornerRadius = 7 * k;
+    chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
+    chip.addSpacer();
+    sym(chip, icon, 12.5 * k, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
+    chip.addSpacer();
+    row.addSpacer(5 * k);
+  });
+  row.addSpacer();
+  text(row, "$" + (s.costToday || 0).toFixed(2), 14 * k, WHITE, "semi");
+  row.addSpacer(W - right);
+
+  const foot = layer(W, 28 * k), warn = stale || why || s.level !== "ok";
+  let said = statusLine(s, stale, why).replace("°F", "°").replace(" twice", "");
+  if (said === "Cold night ahead") said = "Crawl low ~" + fmt(s.tonight.crawlLow, 0) + "°";   // the number says more
+  if (said === "Hard freeze tonight") said = "Low " + fmt(s.tonight.low, 0) + "° tonight";
+  const line = said + ", " + ageText(age);
+  const low = lowText(s, true);
+  foot.dc.setFillColor(new Color(!warn ? "#34D27B" : s.level === "alert" && !stale ? CAR_RED : CAR_AMBER));
+  foot.dc.fillEllipse(new Rect(x, 9 * k, 7.5 * k, 7.5 * k));
+  foot.put(line, x + 12 * k, 4.5 * k, 12 * k, { flat: true, width: right - x - 12 * k });
+  if (/^low/.test(low) && line.length < 21) foot.put("L" + low.slice(1), right, 4.5 * k, 12 * k, { flat: true, right: true, width: 60 * k, color: SOFT });
+  w.addImage(foot.dc.getImage()).imageSize = new Size(W, 28 * k);
+  return w;
 }
 
 function large(s, pic, age, stale) {
