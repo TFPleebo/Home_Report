@@ -1,7 +1,7 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v9
+// House Power widget for Scriptable (iOS) - v10
 // The same 3D-rendered cutaway as the dashboard, with whatever is switched on lit where it stands.
 // The picture follows sunrise and sunset; it warms to amber when something needs a look, red on an
 // alert, and dims when readings stop. Arrows are the change over about 2 hours.
@@ -579,9 +579,9 @@ function car(s, age, stale) {
     chip.size = new Size(17, 20);
     chip.cornerRadius = 5.5;
     chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
-    chip.addSpacer();
+    chip.addSpacer(3);
     sym(chip, icon, 9, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
-    chip.addSpacer();
+    chip.addSpacer(3);
   }
   bottom.addSpacer();
   const cost = vstack(bottom, 0);
@@ -727,8 +727,9 @@ function dayLine(L, hist, col, x, y, w, h, color) {
 }
 
 function medium(s, age, stale) {
-  const [W, H] = widgetSize("medium"), k = H / 165, m = metrics(s);
-  const edge = 12 * k, right = W - edge, left = 19 * k;
+  const [full, H] = widgetSize("medium"), k = H / 165, m = metrics(s);
+  // Scriptable keeps 8 points free after a row; anything wider gets pushed off the left side
+  const W = full - 8, edge = 12 * k, right = full - edge, left = 19 * k;
   const hero = pickHero(s, stale)[0], why = flagged(s, stale)[1];
   const old = (key) => stale && key !== "outside";   // outside is fetched live
   const low = lowText(s, true), soon = /^low/.test(low), crawlLow = s.tonight ? s.tonight.crawlLow : null;
@@ -766,26 +767,26 @@ function medium(s, age, stale) {
   });
   w.addImage(L.dc.getImage()).imageSize = new Size(W, 117 * k);
 
-  // what's on: the CarPlay icons, with a name beside the ones that are on
+  // what's on: the CarPlay icons, with a name beside the ones that are on while there's room
   const row = hstack(w, 0);
   row.size = new Size(W, 24 * k);
   row.addSpacer(edge);
+  const named = (s.devices || []).filter((d) => d.on === 1).length <= 3;
   DEVICES.forEach(([name, short, icon, color]) => {
     const on = (s.devices || []).some((d) => d.name === name && d.on === 1);
     const chip = hstack(row, 3 * k);
-    chip.size = new Size((on ? { Lamp: 53, Front: 54, Rear: 51, Fan: 44, Heater: 61 }[short] : 26) * k, 21 * k);
+    chip.size = new Size(0, 21 * k);   // as wide as it needs: a fixed width cut the names off
+    chip.setPadding(0, 6.5 * k, 0, 6.5 * k);
     chip.cornerRadius = 7 * k;
     chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
     const ink = on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42);
-    chip.addSpacer();
     sym(chip, icon, 11 * k, ink);
-    if (on) text(chip, short, 11 * k, ink, "semi");
-    chip.addSpacer();
+    if (on && named) text(chip, short, 11 * k, ink, "semi");
     row.addSpacer(4 * k);
   });
   row.addSpacer();
   text(row, "$" + (s.costToday || 0).toFixed(2), 13 * k, WHITE, "semi");
-  row.addSpacer(edge + 3 * k);
+  row.addSpacer(W - right + 3 * k);
 
   const foot = layer(W, 19 * k), warn = stale || why || s.level !== "ok";
   const said = statusLine(s, stale, why).replace("°F", "°").replace(" twice", "");
