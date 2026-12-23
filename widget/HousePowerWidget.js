@@ -1,13 +1,12 @@
 // Variables used by Scriptable.
 // These must be at the very top of the file. Do not edit.
 // icon-color: light-brown; icon-glyph: sf:wand.and.stars;
-// House Power widget for Scriptable (iOS) - v5
-// The same 3D-rendered cutaway as the dashboard: every reading is written in its own room, with a
-// 2-hour trend arrow, and whatever is switched on is lit where it stands. The picture follows
-// sunrise and sunset; it warms to amber when something needs a look, red on an alert, and dims
-// when readings stop.
+// House Power widget for Scriptable (iOS) - v11
+// The same 3D-rendered cutaway as the dashboard, with whatever is switched on lit where it stands.
+// The picture follows sunrise and sunset; it warms to amber when something needs a look, red on an
+// alert, and dims when readings stop. Arrows are the change over about 2 hours.
 //   Small  - the whole house with outside and status
-//   Medium - the house, outside and tonight, what's on (recommended)
+//   Medium - no picture: one main number with its day, five tiles, what's on, today's cost (recommended)
 //   Large  - plus a 24 h chart (crawl, basement, outside + forecast) and device run times
 //   Lock screen (rectangular / circular / inline) - crawlspace and outside
 //   CarPlay / whole house - add a small widget and type  car  in its Parameter box:
@@ -294,6 +293,7 @@ function widgetSize(family) {
   const sc = Device.screenSize(), h = Math.max(sc.width, sc.height);
   const k = Object.keys(T).map(Number).reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a);
   const [sm, wide, tall] = T[k];
+  if (family === "medium" && k === 874) return [349, 164];   // measured on the phone; the table runs small there
   return family === "small" ? [sm, sm] : family === "large" ? [wide, tall] : [wide, sm];
 }
 
@@ -389,8 +389,9 @@ function layer(W, H) {
     const f = { light: Font.lightSystemFont, reg: Font.regularSystemFont, med: Font.mediumSystemFont, semi: Font.semiboldSystemFont, bold: Font.boldSystemFont }[(o && o.w) || "semi"];
     const w = (o && o.width) || 200;
     dc.setFont(f(size));
-    if (o && o.center) dc.setTextAlignedCenter(); else dc.setTextAlignedLeft();
-    const at = (dx, dy) => dc.drawTextInRect(str, new Rect((o && o.center ? x - w / 2 : x) + dx, y + dy, w, size * 1.35));
+    if (o && o.center) dc.setTextAlignedCenter(); else if (o && o.right) dc.setTextAlignedRight(); else dc.setTextAlignedLeft();
+    const left = o && o.center ? x - w / 2 : o && o.right ? x - w : x;
+    const at = (dx, dy) => dc.drawTextInRect(str, new Rect(left + dx, y + dy, w, size * 1.35));
     if (!(o && o.flat)) {   // soft dark edge, so white holds up on any wall
       dc.setTextColor(new Color("#000000", 0.30));
       [[0.7, 0.7], [-0.7, 0.7], [0, 1.3], [0, -0.6]].forEach(([dx, dy]) => at(dx, dy));
@@ -479,76 +480,57 @@ function carTheme(s, stale) {
 // ---- car dials: each spot gets a 270° dial over its own range ----
 // Shaded arc = that spot's normal zone, dot = now, red tick = danger line. Edit the numbers to taste.
 const DIALS = {
-  main:     { label: "Main",   lo: 55, hi: 80, zone: [66, 72], color: "#64D2FF" },
-  bedroom:  { label: "Bed",    lo: 55, hi: 80, zone: [64, 72], color: "#FF9F0A" },
-  basement: { label: "Base",   lo: 50, hi: 75, zone: [58, 66], color: "#BF5AF2" },
-  crawl:    { label: "Crawl",  lo: 30, hi: 65, zone: [45, 65], color: "#64D2FF", danger: 40, bad: "below" },
-  fridge:   { label: "Fridge", lo: 30, hi: 50, zone: [33, 40], color: "#5AC8FA", danger: 40, bad: "above" },
-  outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#FFD60A", danger: 32 },
+  main:     { label: "Main",   lo: 55, hi: 80, zone: [66, 72], color: "#FF9A5C" },
+  bedroom:  { label: "Bed",    lo: 55, hi: 80, zone: [64, 72], color: "#FFC95E" },
+  basement: { label: "Base",   lo: 50, hi: 75, zone: [58, 66], color: "#3FD6AC" },
+  crawl:    { label: "Crawl",  lo: 30, hi: 65, zone: [45, 65], color: "#62B0FF", danger: 40, bad: "below" },
+  fridge:   { label: "Fridge", lo: 30, hi: 50, zone: [33, 40], color: "#B9E3FF", danger: 40, bad: "above" },
+  outside:  { label: "Out",    lo: 0,  hi: 90, zone: [32, 90], color: "#E3E8EE", danger: 32 },
 };
+const CAR_RED = "#FF6257", CAR_AMBER = "#FFB340", SOFT = new Color("#FFFFFF", 0.8);
 
-function dialImage(v, d, W, H, trend) {
-  const dc = new DrawContext();
-  dc.size = new Size(W, H);
-  dc.opaque = false;
-  dc.respectScreenScale = true;
-  const cx = W / 2, cy = 21, R = 17, A0 = 135, SPAN = 270;
-  const ang = (t) => A0 + SPAN * Math.max(0, Math.min(1, (t - d.lo) / (d.hi - d.lo)));
-  const pt = (a, r) => new Point(cx + r * Math.cos(a * Math.PI / 180), cy + r * Math.sin(a * Math.PI / 180));
-  const stroke = (a1, a2, color, width) => {
-    const path = new Path();
-    const n = Math.max(2, Math.ceil(Math.abs(a2 - a1) / 4));
-    const pts = [];
-    for (let i = 0; i <= n; i++) pts.push(pt(a1 + (a2 - a1) * i / n, R));
-    path.addLines(pts);
-    dc.addPath(path);
-    dc.setStrokeColor(color);
-    dc.setLineWidth(width);
-    dc.strokePath();
+// colour of the number: red past the danger line, amber outside the normal zone, otherwise white (null)
+function dialAlarm(d, v) {
+  if (d.danger !== undefined && (d.bad === "above" ? v > d.danger : v < d.danger)) return CAR_RED;
+  return d.bad && (v < d.zone[0] || v > d.zone[1]) ? CAR_AMBER : null;
+}
+
+// one dial on the drawing L: zone, danger tick, dot for now, number, 2 h change, name
+function drawDial(L, d, v, trend, cx, cy) {
+  const R = 21.5, known = v !== null && v !== undefined, alarm = known ? dialAlarm(d, v) : null;
+  const tone = alarm === CAR_RED ? CAR_RED : d.color;
+  const ang = (t) => 135 + 270 * Math.max(0, Math.min(1, (t - d.lo) / (d.hi - d.lo)));
+  const arc = (r, width, a0, a1, color) => {
+    const p = new Path(), n = Math.max(2, Math.ceil(Math.abs(a1 - a0) / 3)), pts = [];
+    for (let i = 0; i <= n; i++) {
+      const a = (a0 + (a1 - a0) * i / n) * Math.PI / 180;
+      pts.push(new Point(cx + r * Math.cos(a), cy + r * Math.sin(a)));
+    }
+    p.addLines(pts);
+    L.dc.addPath(p);
+    L.dc.setStrokeColor(color);
+    L.dc.setLineWidth(width);
+    L.dc.strokePath();
   };
-  stroke(A0, A0 + SPAN, new Color("#FFFFFF", 0.16), 3.5);                       // track
-  stroke(ang(d.zone[0]), ang(d.zone[1]), new Color(d.color, 0.55), 3.5);         // normal zone
-  if (d.danger !== undefined) {                                                  // danger tick
-    const a = ang(d.danger), p1 = pt(a, R - 3), p2 = pt(a, R + 5);
-    const tk = new Path();
-    tk.move(p1);
-    tk.addLine(p2);
-    dc.addPath(tk);
-    dc.setStrokeColor(new Color("#FF453A"));
-    dc.setLineWidth(2);
-    dc.strokePath();
-  }
-  let valueColor = WHITE;
-  if (v !== null && v !== undefined) {
-    const dangerNow = d.danger !== undefined && (d.bad === "above" ? v > d.danger : v < d.danger);
-    const outside = v < d.zone[0] || v > d.zone[1];
-    if (dangerNow) valueColor = new Color("#FF453A");
-    else if (outside && d.bad) valueColor = new Color("#FF9F0A");
-    const p = pt(ang(v), R);                                                     // "now" dot
-    dc.setFillColor(new Color(d.color));
-    dc.fillEllipse(new Rect(p.x - 4.2, p.y - 4.2, 8.4, 8.4));
-    dc.setFillColor(WHITE);
-    dc.fillEllipse(new Rect(p.x - 2.6, p.y - 2.6, 5.2, 5.2));
-  }
-  dc.setTextAlignedCenter();
-  dc.setFont(Font.boldRoundedSystemFont(12));
-  dc.setTextColor(valueColor);
-  dc.drawTextInRect((v === null || v === undefined) ? "--" : Math.round(v) + "°", new Rect(0, cy - 9, W, 18));
-  // trend arrow under the number: change over the last ~2 h
+  const dot = (r, color) => {
+    const a = ang(v) * Math.PI / 180, x = cx + R * Math.cos(a), y = cy + R * Math.sin(a);
+    L.dc.setFillColor(new Color(color));
+    L.dc.fillEllipse(new Rect(x - r, y - r, 2 * r, 2 * r));
+  };
+  arc(R, 4.5, 135, 405, new Color("#FFFFFF", 0.17));
+  arc(R, 4.5, ang(d.zone[0]), ang(d.zone[1]), new Color(tone, 0.7));
+  if (known) dot(6.3, "#0B0D10");
+  if (d.danger !== undefined) arc(R + 1, 9.5, ang(d.danger) - 3.2, ang(d.danger) + 3.2, new Color("#FF453A"));
+  if (known) { dot(4.3, tone); dot(2.5, "#FFFFFF"); }
+  const put = (str, x, y, size, w, color) => L.put(str, x, y, size, { w, center: true, width: 60, flat: true, color });
+  const str = known ? Math.round(v) + "°" : "--", size = str.length > 3 ? 14 : 17;
+  put(str, cx + (known ? 1.5 : 0), cy - 13 + (17 - size) * 0.6, size, "semi", alarm ? new Color(alarm) : WHITE);
   if (trend !== null && trend !== undefined) {
-    const a = Math.abs(trend) < 0.5 ? "→" : trend > 0 ? "↑" : "↓";
-    let tc = DIM;
-    if (Math.abs(trend) >= 0.5) tc = new Color(d.color);
-    if (d.bad === "below" && trend <= -0.5) tc = new Color("#FF9F0A");
-    if (d.bad === "above" && trend >= 0.5) tc = new Color("#FF9F0A");
-    dc.setFont(Font.boldSystemFont(9));
-    dc.setTextColor(tc);
-    dc.drawTextInRect(a + (Math.abs(trend) >= 0.5 ? " " + Math.abs(trend).toFixed(1) : ""), new Rect(0, cy + 7, W, 11));
+    const moving = Math.abs(trend) >= 0.5, wrongWay = moving && ((d.bad === "below" && trend < 0) || (d.bad === "above" && trend > 0));
+    put(!moving ? "→" : (trend > 0 ? "↑" : "↓") + Math.abs(trend).toFixed(1), cx, cy + 6, 10.5, "bold",
+      wrongWay ? new Color(CAR_AMBER) : moving ? new Color(d.color) : new Color("#FFFFFF", 0.6));
   }
-  dc.setFont(Font.semiboldSystemFont(9));
-  dc.setTextColor(DIM);
-  dc.drawTextInRect(d.label, new Rect(0, H - 12, W, 12));
-  return dc.getImage();
+  put(d.label, cx, cy + 19.4, 11, "semi", SOFT);
 }
 
 // change over roughly the last 2 hours for one spot (null if not enough data)
@@ -568,47 +550,44 @@ function carTrend(s, m, key) {
 }
 
 function car(s, age, stale) {
-  const theme = carTheme(s, stale);
-  const w = base(theme);
-  w.setPadding(10, 12, 8, 12);
-  const m = metrics(s);
-  const order = ["main", "bedroom", "basement", "crawl", "fridge", "outside"];
-  const grid = vstack(w, 2);
-  for (let i = 0; i < order.length; i += 3) {
-    const row = hstack(grid, 1);
-    for (const key of order.slice(i, i + 3)) {
-      const tr = carTrend(s, m, key);
-      const img = row.addImage(dialImage(m[key].value, DIALS[key], 44, 54, tr));
-      img.imageSize = new Size(44, 54);
-    }
-  }
+  const theme = carTheme(s, stale), w = base(theme), m = metrics(s);
+  const W = 154, H = 123, L = layer(W, H);
+  w.setPadding(0, 0, 0, 0);
+  ["main", "bedroom", "basement", "crawl", "fridge", "outside"].forEach((key, i) =>
+    drawDial(L, DIALS[key], m[key].value, carTrend(s, m, key), 26 + (i % 3) * 51, 27 + Math.floor(i / 3) * 61));
   w.addSpacer();
-  const line = w.addStack();
+  const across = hstack(w, 0);
+  across.addSpacer();
+  const tile = vstack(across, 0);
+  across.addSpacer();
+  w.addSpacer();
+  tile.addImage(L.dc.getImage()).imageSize = new Size(W, H);
   // CarPlay drops the widget background, so the status colour also rides on this line
-  line.size = new Size(134, 2);
-  line.cornerRadius = 1;
-  line.backgroundColor = new Color(theme.accent, theme === THEMES.ok ? 0.45 : 0.95);
-  w.addSpacer(5);
-  const bottom = hstack(w, 2);
+  const line = tile.addStack();
+  line.size = new Size(W, 3);
+  line.cornerRadius = 1.5;
+  line.backgroundColor = theme === THEMES.ok ? new Color("#34D27B", 0.75) : new Color(theme.accent);
+  tile.addSpacer(5);
+  const bottom = hstack(tile, 2);
+  bottom.size = new Size(W, 23);
+  bottom.addSpacer(6);   // clear of the rounded corner
   const byName = {};
   (s.devices || []).forEach((d) => { byName[d.name] = d; });
   for (const [name, , icon, color] of DEVICES) {
     const on = byName[name] && byName[name].on === 1;
     const chip = hstack(bottom, 0);
-    chip.size = new Size(16, 16);
-    chip.cornerRadius = 5;
-    chip.backgroundColor = on ? new Color(color, 0.30) : new Color("#FFFFFF", 0.07);
-    sym(chip, icon, 8, on ? new Color(color) : FAINT);
+    chip.size = new Size(17, 20);
+    chip.cornerRadius = 5.5;
+    chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
+    chip.addSpacer(3);
+    sym(chip, icon, 9, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
+    chip.addSpacer(3);
   }
   bottom.addSpacer();
   const cost = vstack(bottom, 0);
-  if (stale) {
-    text(cost, Math.floor(age / 60) + "h old", 13, new Color("#FF9F0A"), "bold");
-    text(cost, "no reading", 8, DIM, "med");
-  } else {
-    text(cost, "$" + (s.costToday || 0).toFixed(2), 13, WHITE, "bold");
-    text(cost, "on today", 8, DIM, "med");
-  }
+  text(cost, stale ? Math.floor(age / 60) + "h old" : "$" + (s.costToday || 0).toFixed(2), 14, stale ? new Color(CAR_AMBER) : WHITE, "bold");
+  text(cost, stale ? "reading" : "on today", 8.5, SOFT, "med");
+  bottom.addSpacer(4);
   return w;
 }
 
@@ -668,7 +647,6 @@ function small(s, pic, age, stale) {
   return framed(backdrop(s, pic, W, H, v, { shade: "top", stale }), L.dc.getImage(), W, H);
 }
 
-// the words beside the house: outside and tonight in the sky, status and what's on in the ground
 // the forecast low, never above what it already is outside, and gone once its hour has passed
 function lowText(s, short) {
   if (!s.tonight || s.tonight.low === null || s.tonight.low === undefined) return "";
@@ -679,6 +657,7 @@ function lowText(s, short) {
   return short ? "low " + fmt(low, 0) + "°" : "Low " + fmt(low, 0) + "° at " + clock(s.tonight.at);
 }
 
+// large: the words beside the house, outside and tonight in the sky, status and what's on in the ground
 function beside(L, s, v, age, stale, why, k) {
   const x = 15 * k, ground = v.y(70.4);
   L.put(fmt(s.outdoor, 0) + "°", x - 1, 11 * k, 42 * k, { w: "light" });
@@ -696,14 +675,124 @@ function beside(L, s, v, age, stale, why, k) {
   L.put(list.charAt(0).toUpperCase() + list.slice(1) + (roomy ? cost : ", " + ageText(age)), x, ground + 21.5 * k, 10.5 * k, { w: "med", width: 156 * k });
 }
 
-function medium(s, pic, age, stale) {
-  const [W, H] = widgetSize("medium");
-  const k = H / 158, unit = H / s.look.wide[0], v = view(unit, W - 6.15 * unit, s.look.wide[1] * unit);
-  const [focus, why] = flagged(s, stale);
-  const L = layer(W, H);
-  beside(L, s, v, age, stale, why, k);
-  roomNumbers(L, s, v, 13.5 * k, focus);
-  return framed(backdrop(s, pic, W, H, v, { shade: "left", stale }), L.dc.getImage(), W, H);
+// Medium: made to be read at a glance, so whole degrees, large, on a plain dark background.
+// The big spot is the main floor unless pickHero says something else needs watching.
+const CELLS = [["outside", "Outside"], ["crawl", "Crawl"], ["main", "Main floor"], ["basement", "Basement"], ["fridge", "Fridge"], ["bedroom", "Bedroom"]];
+
+function box(L, x, y, w, h, r, color) {
+  const p = new Path();
+  p.addRoundedRect(new Rect(x, y, w, h), r, r);
+  L.dc.addPath(p);
+  L.dc.setFillColor(color);
+  L.dc.fillPath();
+}
+
+// red or amber behind a reading that needs a look, else null
+function alarmColor(m, key) {
+  const v = m[key].value;
+  if (v === null || v === undefined) return null;
+  if (key === "fridge" ? m.fridge.warn : key === "crawl" && v < PIPE_LINE) return new Color("#D92D20");
+  return key === "crawl" && v < 45 ? new Color("#B26200") : null;
+}
+
+// a whole-degree number with its 2-hour arrow
+function degrees(L, s, m, key, x, y, size, old, plain) {
+  const v = m[key].value, none = v === null || v === undefined;
+  const str = none ? "--" : Math.round(v) + "°";
+  const sz = str.length > 3 ? size * 0.8 : size;
+  L.put(str, x - size * 0.04, y + (size - sz) * 0.9, sz, { flat: true, color: old ? new Color("#FFFFFF", 0.6) : WHITE });
+  const t = key === "outside" ? carTrend(s, m, key) : trend(s.hist, m[key].col);
+  if (none || old || t === null || Math.abs(t) < (key === "outside" ? 0.5 : 0.3)) return;
+  const a = Math.max(14, size * 0.36);
+  L.put(arrow(t), x + ((str.length - 1) * 0.63 + 0.43) * sz, y + size * 0.42, a, { w: "bold", flat: true, color: plain ? WHITE : new Color(DIALS[key].color) });
+}
+
+// the last 24 hours of one reading
+function dayLine(L, hist, col, x, y, w, h, color) {
+  const pts = (hist || []).filter((r) => r[col] !== null && r[col] !== undefined).map((r) => [parse(r[0]).getTime(), r[col]]);
+  if (pts.length < 2) return;
+  const t0 = pts[0][0], t1 = pts[pts.length - 1][0], v = pts.map((p) => p[1]);
+  const mid = (Math.max(...v) + Math.min(...v)) / 2, span = Math.max(2, Math.max(...v) - Math.min(...v));
+  const at = (p) => new Point(x + (w - 4) * (p[0] - t0) / Math.max(1, t1 - t0), y + h / 2 - (p[1] - mid) / span * h);
+  const line = new Path();
+  line.move(at(pts[0]));
+  pts.slice(1).forEach((p) => line.addLine(at(p)));
+  L.dc.addPath(line);
+  L.dc.setStrokeColor(color);
+  L.dc.setLineWidth(2.2);
+  L.dc.strokePath();
+  const end = at(pts[pts.length - 1]);
+  L.dc.setFillColor(WHITE);
+  L.dc.fillEllipse(new Rect(end.x - 3, end.y - 3, 6, 6));
+}
+
+function medium(s, age, stale) {
+  const [full, H] = widgetSize("medium"), k = H / 165, m = metrics(s);
+  // Scriptable keeps 8 points free after a row; anything wider gets pushed off the left side
+  const W = full - 8, edge = 12 * k, right = full - edge, left = 19 * k;
+  const hero = pickHero(s, stale)[0], why = flagged(s, stale)[1];
+  const old = (key) => stale && key !== "outside";   // outside is fetched live
+  const low = lowText(s, true), soon = /^low/.test(low), crawlLow = s.tonight ? s.tonight.crawlLow : null;
+  const lows = { outside: soon && low !== "low " + fmt(s.outdoor, 0) + "°" ? low : "", crawl: soon && crawlLow !== null && crawlLow !== undefined ? "low ~" + fmt(crawlLow, 0) + "°" : "" };
+  const others = CELLS.filter(([key]) => key !== hero);
+
+  const w = base({ bg: ["#0A1422", "#0F2036"] });
+  w.setPadding(0, 0, 0, 0);
+
+  // the big spot, top left
+  const L = layer(W, 117 * k), tile = new Color("#FFFFFF", 0.09);
+  const tw = 98 * k, th = 50.5 * k, gap = 5 * k, y0 = 7 * k, bottom = y0 + 2 * th + gap;
+  const pw = right - 2 * (tw + gap) - edge, hw = pw - 13 * k, split = 68 * k;
+  const alarm = alarmColor(m, hero), tint = new Color(DIALS[hero].color), rh = m[hero].rh;
+  box(L, edge, y0, pw, split, 11 * k, alarm || tile);
+  L.put(CELLS.find(([key]) => key === hero)[1], left, 10 * k, 12.5 * k, { flat: true, color: alarm ? WHITE : tint });
+  if (lows[hero]) L.put(lows[hero], left + hw, 11 * k, 11.5 * k, { flat: true, right: true, width: 70 * k, color: alarm ? WHITE : SOFT });
+  else if (rh !== null && rh !== undefined) L.put(fmt(rh, 0) + "% RH", left + hw, 12 * k, 10 * k, { flat: true, right: true, width: 60 * k, color: SOFT });
+  degrees(L, s, m, hero, left, 19 * k, 42 * k, old(hero), alarm);
+  if (hero !== "outside") dayLine(L, s.hist, m[hero].col, left, 65.5 * k, hw - 2 * k, 5.5 * k, alarm ? WHITE : tint);
+
+  // under it a wide tile, name and number side by side (the bedroom, unless that is the big spot)
+  const [wide, wideName] = others[4], wy = y0 + split + gap, wh = bottom - wy, wideBad = alarmColor(m, wide);
+  box(L, edge, wy, pw, wh, 11 * k, wideBad || tile);
+  L.put(wideName, left, wy + wh / 2 - 7.5 * k, 11.5 * k, { flat: true, color: wideBad ? WHITE : new Color(DIALS[wide].color) });
+  degrees(L, s, m, wide, left + 55 * k, wy + wh / 2 - 17 * k, 27 * k, old(wide), wideBad);
+
+  // four tiles
+  others.slice(0, 4).forEach(([key, name], i) => {
+    const x = right - 2 * tw - gap + (i % 2) * (tw + gap), y = y0 + Math.floor(i / 2) * (th + gap), bad = alarmColor(m, key);
+    box(L, x, y, tw, th, 11 * k, bad || tile);
+    L.put(name, x + 8 * k, y + 4 * k, 11.5 * k, { flat: true, color: bad ? WHITE : new Color(DIALS[key].color) });
+    if (lows[key]) L.put(lows[key], x + tw - 6 * k, y + 4.5 * k, 10.5 * k, { flat: true, right: true, width: 60 * k, color: bad ? WHITE : SOFT });
+    degrees(L, s, m, key, x + 8 * k, y + 14.5 * k, 31 * k, old(key), bad);
+  });
+  w.addImage(L.dc.getImage()).imageSize = new Size(W, 117 * k);
+
+  // what's on: the CarPlay icons, lit when on
+  const row = hstack(w, 0);
+  row.size = new Size(W, 24 * k);
+  row.addSpacer(edge);
+  DEVICES.forEach(([name, , icon, color]) => {
+    const on = (s.devices || []).some((d) => d.name === name && d.on === 1);
+    const chip = hstack(row, 0);
+    chip.size = new Size(0, 22 * k);
+    chip.setPadding(0, 8 * k, 0, 8 * k);
+    chip.cornerRadius = 7 * k;
+    chip.backgroundColor = on ? new Color(color) : new Color("#FFFFFF", 0.09);
+    sym(chip, icon, 13 * k, on ? new Color("#0B0D10") : new Color("#FFFFFF", 0.42));
+    row.addSpacer(5 * k);
+  });
+  row.addSpacer();
+  text(row, "$" + (s.costToday || 0).toFixed(2), 13 * k, WHITE, "semi");
+  row.addSpacer(W - right + 3 * k);
+
+  const foot = layer(W, 19 * k), warn = stale || why || s.level !== "ok";
+  const said = statusLine(s, stale, why).replace("°F", "°").replace(" twice", "");
+  foot.dc.setFillColor(new Color(!warn ? "#34D27B" : s.level === "alert" && !stale ? CAR_RED : CAR_AMBER));
+  foot.dc.fillEllipse(new Rect(edge + 4 * k, 5 * k, 7.5 * k, 7.5 * k));
+  foot.put(said, edge + 16 * k, 0.5 * k, 12 * k, { flat: true, width: 200 * k });
+  foot.put(ageText(age), right - 3 * k, 0.5 * k, 12 * k, { flat: true, right: true, width: 110 * k, color: stale ? new Color(CAR_AMBER) : SOFT });
+  w.addImage(foot.dc.getImage()).imageSize = new Size(W, 19 * k);
+  return w;
 }
 
 function large(s, pic, age, stale) {
@@ -799,11 +888,10 @@ async function build(family) {
   if (family === "accessoryRectangular") return lockRect(s, age, stale);
   if (family === "accessoryCircular") return lockCircle(s);
   if (family === "accessoryInline") return lockInline(s);
+  if (family === "medium") return medium(s, age, stale);
   s.look = Object.assign({}, LOOK, s.look || {});
   const pic = await housePhoto(skyPhase(), s.look.id);
-  if (family === "small") return small(s, pic, age, stale);
-  if (family === "large" || family === "extraLarge") return large(s, pic, age, stale);
-  return medium(s, pic, age, stale);
+  return family === "small" ? small(s, pic, age, stale) : large(s, pic, age, stale);
 }
 
 const family = config.widgetFamily || "medium";
