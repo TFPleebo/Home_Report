@@ -134,7 +134,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 ## 7. House facts and rates
 
 - **Electric:** AEP Ohio, **$0.1892/kWh** all-in (from a real bill; the dashboard's `rate`; AEP's own cost column works out to ~$0.1896. The older $0.1833 is out of date). Typical days 24–41 kWh in Nov–Dec 2026. Overnight detection floor in interval data ≈ ±80 W (500 W lamp and 1500 W heaters are visible; furnace blower and fans aren't).
-- **Gas:** Columbia Gas, **$49.63/mo fixed + $0.9404/Ccf**. Weather model for a bill: **Ccf ≈ 0.53 × days + 0.109 × HDD**. Furnace set to **68 °F**; gas log fireplace used some mornings. Latest bill 11/13/2026: 27 Ccf, $81.07.
+- **Gas:** Columbia Gas, **$49.63/mo fixed + $0.9404/Ccf**. Weather model for a bill: **Ccf ≈ 0.53 × days + 0.109 × HDD**. Furnace set to **68 °F**; gas log fireplace used some mornings. Latest bill 12/16/2026: 76 Ccf, $122.50 (22% under the formula's 97 Ccf).
 - **Range/oven is electric (240 V)** — can't run on the EcoFlows. **Crock-Pot** is the outage cooker (Low 194 W, Keep Warm 54 W).
 - Key measured loads: deep freeze **72 W avg** (115 h plug-meter test; defrost would save $19–60/yr), main fridge ~80 W, standby ~295 W, bedroom space heaters (one smart-plugged), two window ACs in summer, pool pump in summer.
 - **Dehumidifier:** compressor unit, normally spring–summer. Ran 12-06 ~12:30 → 12-08 01:15 for a damp basement floor + heavy rain; basement RH 66% → low 50s. Meter: 7.312 kWh over 31.4 h (~233 W avg, ~364 W while running nonstop, ~$1.34 total). Rainy-winter episode only — do not annualize.
@@ -168,7 +168,7 @@ data/*.csv → merge.py → home_climate_log.csv → update_dashboard_data.py
 - [ ] First genuinely cold night (teens or below): compare crawl-vs-outdoor with the fan on vs earlier no-fan nights.
 - [ ] Yardstick sensor further into the crawl; leak sensor at the grate; 38–40 °F crawl alert.
 - [x] Dehumidifier meter test done 12-08: compressor unit, ~364 W running, 7.312 kWh over 31.4 h.
-- [ ] December gas bill: compare with 0.53 × days + 0.109 × HDD.
+- [x] December gas bill compared 12-26: 76 Ccf vs 97 predicted (33 days, 731 HDD). Check again on the January bill before changing the formula.
 - [ ] Deep-freeze defrost, then a 48 h before/after meter test started at the same time of day.
 - [ ] Oil radiator: check its smart plug's rating.
 - [ ] Flaky accessories stalling the Shortcut: living-room Onvis sensor, bedroom heater plug, and HomePods (Lee 12-08: several HomePods "just being a pain"; the living-room HomePod showed No Response at 03:53). HomePod temperature readings were already known to be biased (read ~5.6°F low vs the Aqara in summer). Option: drop HomePod reads from Home Temp Report or move them to a separate Shortcut so one HomePod can't block the whole report.
