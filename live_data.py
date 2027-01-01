@@ -24,8 +24,8 @@ STATUS = ROOT / "status.json"
 # Watts while on. None = not measured yet (the page then shows hours but no cost).
 DEVICES = [
     ("HeatLamp_On",  "Heat lamp",      500,  "two 250 W bulbs"),
-    ("FrontCable_On", "Front cable",   None, "not metered yet"),
-    ("RearCable_On",  "Rear cable",    None, "not metered yet"),
+    ("FrontCable_On", "Front cable",   148, "metered 2027-01-01: 148.1 W just after switch-on"),
+    ("RearCable_On",  "Rear cable",    478, "metered 2027-01-01: 478.3 W after about an hour on"),
     ("CrawlFan_On",   "Crawlspace fan", 4.6, "measured on quiet setting"),
     ("BedHeater_On",  "Bedroom heater", 590,  "metered 12-10: ~590 W on heat setting I of III (oil-filled radiator); II likely ~900 W, III ~1500 W - meter II someday"),
 ]
